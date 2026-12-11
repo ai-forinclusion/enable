@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html>
+<html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -8,42 +8,42 @@
 </head>
 <body>
 <header class="top">
-  <img src="img/logo.svg" class="logo">
+  <img src="img/logo.svg" class="logo" alt="Logo جامعة الأمل Université El Amal — site de démonstration">
   <div>
     <div class="uni-ar">جامعة الأمل</div>
-    <div class="uni-fr">Université El Amal — site de démonstration</div>
+    <div class="uni-fr" lang="fr">Université El Amal — site de démonstration</div>
   </div>
 </header>
 
 <main class="card">
-  <h1>التسجيل الجامعي 2026-2027 <span class="fr">Inscription universitaire</span></h1>
-  <p class="intro">عمّر الاستمارة باش تتحصّل على رقم التسجيل متاعك. <span class="fr">Remplissez le formulaire pour obtenir votre numéro d'inscription.</span></p>
+  <h1>التسجيل الجامعي 2026-2027 <span class="fr" lang="fr">Inscription universitaire</span></h1>
+  <p class="intro">عمّر الاستمارة باش تتحصّل على رقم التسجيل متاعك. <span class="fr" lang="fr">Remplissez le formulaire pour obtenir votre numéro d'inscription.</span></p>
 
   <form id="inscription" novalidate>
     <div class="row">
-      <div class="lbl">اللقب / Nom</div>
-      <input type="text" id="nom" autocomplete="family-name">
+      <div class="lbl" id="lbl-nom">اللقب / Nom</div>
+      <input type="text" id="nom" autocomplete="family-name" aria-labelledby="lbl-nom">
     </div>
     <div class="row">
-      <div class="lbl">الاسم / Prénom</div>
-      <input type="text" id="prenom" autocomplete="given-name">
+      <div class="lbl" id="lbl-prenom">الاسم / Prénom</div>
+      <input type="text" id="prenom" autocomplete="given-name" aria-labelledby="lbl-prenom">
     </div>
     <div class="row">
-      <div class="lbl">رقم بطاقة التعريف / N° CIN</div>
-      <input type="text" id="cin" inputmode="numeric" maxlength="8">
-      <img src="img/carte-cin.svg" class="cin-help">
+      <div class="lbl" id="lbl-cin">رقم بطاقة التعريف / N° CIN</div>
+      <input type="text" id="cin" inputmode="numeric" maxlength="8" aria-labelledby="lbl-cin">
+      <img src="img/carte-cin.svg" class="cin-help" alt="رقم بطاقة التعريف / N° CIN : exemple (carte cin)">
     </div>
     <div class="row">
-      <div class="lbl">البريد الإلكتروني / E-mail</div>
-      <input type="email" id="email" autocomplete="email">
+      <div class="lbl" id="lbl-email">البريد الإلكتروني / E-mail</div>
+      <input type="email" id="email" autocomplete="email" aria-labelledby="lbl-email">
     </div>
     <div class="row">
-      <div class="lbl">رقم الهاتف / Téléphone</div>
-      <input type="tel" id="tel" autocomplete="tel">
+      <div class="lbl" id="lbl-tel">رقم الهاتف / Téléphone</div>
+      <input type="tel" id="tel" autocomplete="tel" aria-labelledby="lbl-tel">
     </div>
     <div class="row">
-      <div class="lbl">الكلية / Faculté</div>
-      <select id="faculte">
+      <div class="lbl" id="lbl-faculte">الكلية / Faculté</div>
+      <select id="faculte" aria-labelledby="lbl-faculte">
         <option value="">—</option>
         <option value="fst">كلية العلوم / Faculté des sciences</option>
         <option value="fdsp">كلية الحقوق / Faculté de droit</option>
@@ -51,17 +51,17 @@
       </select>
     </div>
     <div class="row check">
-      <input type="checkbox" id="accord">
-      <span>نوافق على شروط التسجيل / J'accepte les conditions d'inscription</span>
+      <input type="checkbox" id="accord" aria-labelledby="lbl-accord">
+      <span id="lbl-accord">نوافق على شروط التسجيل / J'accepte les conditions d'inscription</span>
     </div>
 
-    <div class="btn" onclick="envoyer()">تأكيد التسجيل / Valider l'inscription</div>
+    <button type="button" class="btn" onclick="envoyer()">تأكيد التسجيل / Valider l'inscription</button>
   </form>
 
-  <div id="resultat" class="resultat"></div>
+  <div id="resultat" class="resultat" role="status" aria-live="polite"></div>
 </main>
 
-<footer class="foot">© 2026 Université El Amal — démo hackathon AI for Inclusion</footer>
+<footer class="foot" lang="fr">© 2026 Université El Amal — démo hackathon AI for Inclusion</footer>
 
 <script>
 function envoyer() {

@@ -1,0 +1,13 @@
+{
+  "taskBefore": false,
+  "taskAfter": true,
+  "stepsBefore": "0/7",
+  "stepsAfter": "7/7",
+  "fixes": 13,
+  "verified": true,
+  "verdict": "ACCEPTÉ — relecture humaine des textes IA",
+  "changedFiles": [
+    "demo-site/index.html"
+  ],
+  "applied": true
+}

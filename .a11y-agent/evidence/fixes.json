@@ -1,0 +1,182 @@
+{
+  "fixes": [
+    {
+      "file": "index.html",
+      "rule": "lang-dir",
+      "rgaa": [
+        "8.3",
+        "8.10"
+      ],
+      "wcag": "3.1.1",
+      "kind": "safe",
+      "source": "règle",
+      "what": "Langue et sens de lecture déclarés sur <html> (lang=\"ar\" dir=\"rtl\") : NVDA/JAWS lisent l'arabe avec une voix arabe.",
+      "before": "<html>",
+      "after": "<html lang=\"ar\" dir=\"rtl\">"
+    },
+    {
+      "file": "index.html",
+      "rule": "lang-fr",
+      "rgaa": [
+        "8.7"
+      ],
+      "wcag": "3.1.2",
+      "kind": "safe",
+      "source": "règle",
+      "what": "4 passage(s) en français marqué(s) lang=\"fr\" : le lecteur d'écran change de voix au bon moment.",
+      "before": "<div class=\"…\">",
+      "after": "<div class=\"…\" lang=\"fr\">"
+    },
+    {
+      "file": "index.html",
+      "rule": "label",
+      "rgaa": [
+        "11.1"
+      ],
+      "wcag": "1.3.1 / 4.1.2",
+      "kind": "safe",
+      "source": "règle",
+      "what": "Champ relié à son étiquette visible « اللقب / Nom ».",
+      "before": "<input type=\"text\" id=\"nom\" autocomplete=\"family-name\">",
+      "after": "<input type=\"text\" id=\"nom\" autocomplete=\"family-name\" aria-labelledby=\"lbl-nom\">"
+    },
+    {
+      "file": "index.html",
+      "rule": "label",
+      "rgaa": [
+        "11.1"
+      ],
+      "wcag": "1.3.1 / 4.1.2",
+      "kind": "safe",
+      "source": "règle",
+      "what": "Champ relié à son étiquette visible « الاسم / Prénom ».",
+      "before": "<input type=\"text\" id=\"prenom\" autocomplete=\"given-name\">",
+      "after": "<input type=\"text\" id=\"prenom\" autocomplete=\"given-name\" aria-labelledby=\"lbl-prenom\">"
+    },
+    {
+      "file": "index.html",
+      "rule": "label",
+      "rgaa": [
+        "11.1"
+      ],
+      "wcag": "1.3.1 / 4.1.2",
+      "kind": "safe",
+      "source": "règle",
+      "what": "Champ relié à son étiquette visible « رقم بطاقة التعريف / N° CIN ».",
+      "before": "<input type=\"text\" id=\"cin\" inputmode=\"numeric\" maxlength=\"8\">",
+      "after": "<input type=\"text\" id=\"cin\" inputmode=\"numeric\" maxlength=\"8\" aria-labelledby=\"lbl-cin\">"
+    },
+    {
+      "file": "index.html",
+      "rule": "label",
+      "rgaa": [
+        "11.1"
+      ],
+      "wcag": "1.3.1 / 4.1.2",
+      "kind": "safe",
+      "source": "règle",
+      "what": "Champ relié à son étiquette visible « البريد الإلكتروني / E-mail ».",
+      "before": "<input type=\"email\" id=\"email\" autocomplete=\"email\">",
+      "after": "<input type=\"email\" id=\"email\" autocomplete=\"email\" aria-labelledby=\"lbl-email\">"
+    },
+    {
+      "file": "index.html",
+      "rule": "label",
+      "rgaa": [
+        "11.1"
+      ],
+      "wcag": "1.3.1 / 4.1.2",
+      "kind": "safe",
+      "source": "règle",
+      "what": "Champ relié à son étiquette visible « رقم الهاتف / Téléphone ».",
+      "before": "<input type=\"tel\" id=\"tel\" autocomplete=\"tel\">",
+      "after": "<input type=\"tel\" id=\"tel\" autocomplete=\"tel\" aria-labelledby=\"lbl-tel\">"
+    },
+    {
+      "file": "index.html",
+      "rule": "label",
+      "rgaa": [
+        "11.1"
+      ],
+      "wcag": "1.3.1 / 4.1.2",
+      "kind": "safe",
+      "source": "règle",
+      "what": "Champ relié à son étiquette visible « الكلية / Faculté ».",
+      "before": "<select id=\"faculte\">",
+      "after": "<select id=\"faculte\" aria-labelledby=\"lbl-faculte\">"
+    },
+    {
+      "file": "index.html",
+      "rule": "label",
+      "rgaa": [
+        "11.1"
+      ],
+      "wcag": "1.3.1 / 4.1.2",
+      "kind": "safe",
+      "source": "règle",
+      "what": "Champ relié à son étiquette visible « نوافق على شروط التسجيل / J'accepte les conditions d'inscription ».",
+      "before": "<input type=\"checkbox\" id=\"accord\">",
+      "after": "<input type=\"checkbox\" id=\"accord\" aria-labelledby=\"lbl-accord\">"
+    },
+    {
+      "file": "index.html",
+      "rule": "clickable-div",
+      "rgaa": [
+        "7.1",
+        "7.3"
+      ],
+      "wcag": "2.1.1 / 4.1.2",
+      "kind": "safe",
+      "source": "règle",
+      "what": "<div> cliquable « تأكيد التسجيل / Valider l'inscription » remplacé par un vrai <button> : focus clavier, Entrée/Espace, annoncé « bouton ».",
+      "before": "<div class=\"btn\" onclick=\"envoyer()\">",
+      "after": "<button type=\"button\" class=\"btn\" onclick=\"envoyer()\">"
+    },
+    {
+      "file": "index.html",
+      "rule": "status-message",
+      "rgaa": [
+        "7.5"
+      ],
+      "wcag": "4.1.3",
+      "kind": "safe",
+      "source": "règle",
+      "what": "Zone de message #resultat déclarée role=\"status\" : la confirmation et les erreurs sont lues à voix haute.",
+      "before": "<div id=\"resultat\" class=\"resultat\">",
+      "after": "<div id=\"resultat\" class=\"resultat\" role=\"status\" aria-live=\"polite\">"
+    },
+    {
+      "file": "index.html",
+      "rule": "image-alt",
+      "rgaa": [
+        "1.1",
+        "1.3"
+      ],
+      "wcag": "1.1.1",
+      "kind": "review",
+      "source": "règle",
+      "what": "Alternative proposée pour img/logo.svg : « Logo جامعة الأمل Université El Amal — site de démonstration »",
+      "before": "<img src=\"img/logo.svg\" class=\"logo\">",
+      "after": "<img src=\"img/logo.svg\" class=\"logo\" alt=\"Logo جامعة الأمل Université El Amal — site de démonstration\">",
+      "alt": "Logo جامعة الأمل Université El Amal — site de démonstration",
+      "img": "img/logo.svg"
+    },
+    {
+      "file": "index.html",
+      "rule": "image-alt",
+      "rgaa": [
+        "1.1",
+        "1.3"
+      ],
+      "wcag": "1.1.1",
+      "kind": "review",
+      "source": "règle",
+      "what": "Alternative proposée pour img/carte-cin.svg : « رقم بطاقة التعريف / N° CIN : exemple (carte cin) »",
+      "before": "<img src=\"img/carte-cin.svg\" class=\"cin-help\">",
+      "after": "<img src=\"img/carte-cin.svg\" class=\"cin-help\" alt=\"رقم بطاقة التعريف / N° CIN : exemple (carte cin)\">",
+      "alt": "رقم بطاقة التعريف / N° CIN : exemple (carte cin)",
+      "img": "img/carte-cin.svg"
+    }
+  ],
+  "review": []
+}

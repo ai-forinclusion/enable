@@ -1,0 +1,253 @@
+{
+  "label": "before",
+  "url": "index.html",
+  "task": {
+    "id": "inscription",
+    "title": "S'inscrire à l'université / التسجيل في الجامعة",
+    "persona": "Étudiante aveugle, lecteur d'écran (NVDA), clavier uniquement",
+    "steps": [
+      {
+        "say": "Saisir le nom",
+        "role": "textbox",
+        "name": "Nom|اللقب",
+        "ok": false,
+        "why": "Le texte « اللقب / Nom » est affiché, mais il n'est pas relié au champ : le lecteur d'écran annonce « champ de texte » sans nom.",
+        "blocker": "introuvable"
+      },
+      {
+        "say": "Saisir le prénom",
+        "role": "textbox",
+        "name": "Prénom|الاسم",
+        "ok": false,
+        "why": "Le texte « الاسم / Prénom » est affiché, mais il n'est pas relié au champ : le lecteur d'écran annonce « champ de texte » sans nom.",
+        "blocker": "introuvable"
+      },
+      {
+        "say": "Saisir le N° CIN",
+        "role": "textbox",
+        "name": "CIN|بطاقة التعريف",
+        "ok": false,
+        "why": "Le texte « رقم بطاقة التعريف / N° CIN » est affiché, mais il n'est pas relié au champ : le lecteur d'écran annonce « champ de texte » sans nom.",
+        "blocker": "introuvable"
+      },
+      {
+        "say": "Saisir l'e-mail",
+        "role": "textbox",
+        "name": "mail|البريد",
+        "ok": false,
+        "why": "Le texte « البريد الإلكتروني / E-mail » est affiché, mais il n'est pas relié au champ : le lecteur d'écran annonce « champ de texte » sans nom.",
+        "blocker": "introuvable"
+      },
+      {
+        "say": "Choisir la faculté",
+        "role": "combobox",
+        "name": "Facult|الكلية",
+        "ok": false,
+        "why": "Le texte « الكلية / Faculté » est affiché, mais il n'est pas relié au champ : le lecteur d'écran annonce « liste déroulante » sans nom.",
+        "blocker": "introuvable"
+      },
+      {
+        "say": "Accepter les conditions",
+        "role": "checkbox",
+        "name": "conditions|شروط",
+        "ok": false,
+        "why": "Le texte « نوافق على شروط التسجيل / J'accepte les conditions d'inscription » est affiché, mais il n'est pas relié au champ : le lecteur d'écran annonce « case à cocher » sans nom.",
+        "blocker": "introuvable"
+      },
+      {
+        "say": "Valider l'inscription",
+        "role": "button",
+        "name": "Valider|تأكيد",
+        "ok": false,
+        "why": "Le bouton « تأكيد التسجيل / Valider l'inscription » est un <div> cliquable : pas de rôle bouton, pas de focus clavier.",
+        "blocker": "introuvable"
+      }
+    ],
+    "expect": {
+      "say": "Confirmation annoncée par le lecteur d'écran",
+      "text": "Inscription enregistrée",
+      "shown": false,
+      "announced": false,
+      "ok": false,
+      "why": "La confirmation n'apparaît jamais : la tâche n'a pas pu être terminée."
+    },
+    "success": false,
+    "dynamicId": null,
+    "stepsPassed": 0
+  },
+  "axe": [
+    {
+      "id": "color-contrast",
+      "impact": "serious",
+      "help": "Elements must meet minimum color contrast ratio thresholds",
+      "tags": [
+        "cat.color",
+        "wcag2aa",
+        "wcag143",
+        "TTv5",
+        "TT13.c",
+        "EN-301-549",
+        "EN-9.1.4.3",
+        "ACT",
+        "RGAAv4",
+        "RGAA-3.2.1"
+      ],
+      "nodes": [
+        "footer"
+      ]
+    },
+    {
+      "id": "html-has-lang",
+      "impact": "serious",
+      "help": "<html> element must have a lang attribute",
+      "tags": [
+        "cat.language",
+        "wcag2a",
+        "wcag311",
+        "TTv5",
+        "TT11.a",
+        "EN-301-549",
+        "EN-9.3.1.1",
+        "ACT",
+        "RGAAv4",
+        "RGAA-8.3.1"
+      ],
+      "nodes": [
+        "html"
+      ]
+    },
+    {
+      "id": "image-alt",
+      "impact": "critical",
+      "help": "Images must have alternative text",
+      "tags": [
+        "cat.text-alternatives",
+        "wcag2a",
+        "wcag111",
+        "section508",
+        "section508.22.a",
+        "TTv5",
+        "TT7.a",
+        "TT7.b",
+        "EN-301-549",
+        "EN-9.1.1.1",
+        "ACT",
+        "RGAAv4",
+        "RGAA-1.1.1"
+      ],
+      "nodes": [
+        ".logo",
+        ".cin-help"
+      ]
+    },
+    {
+      "id": "label",
+      "impact": "critical",
+      "help": "Form elements must have labels",
+      "tags": [
+        "cat.forms",
+        "wcag2a",
+        "wcag412",
+        "section508",
+        "section508.22.n",
+        "TTv5",
+        "TT5.c",
+        "EN-301-549",
+        "EN-9.4.1.2",
+        "ACT",
+        "RGAAv4",
+        "RGAA-11.1.1"
+      ],
+      "nodes": [
+        "#nom",
+        "#prenom",
+        "#cin",
+        "#email",
+        "#tel",
+        "#accord"
+      ]
+    },
+    {
+      "id": "select-name",
+      "impact": "critical",
+      "help": "Select element must have an accessible name",
+      "tags": [
+        "cat.forms",
+        "wcag2a",
+        "wcag412",
+        "section508",
+        "section508.22.n",
+        "TTv5",
+        "TT5.c",
+        "EN-301-549",
+        "EN-9.4.1.2",
+        "ACT",
+        "RGAAv4",
+        "RGAA-11.1.1"
+      ],
+      "nodes": [
+        "#faculte"
+      ]
+    }
+  ],
+  "rtl": {
+    "mainLang": "ar",
+    "arabicChars": 181,
+    "latinChars": 293,
+    "issues": [
+      {
+        "id": "lang-missing",
+        "rgaa": "8.3",
+        "impact": "serious",
+        "msg": "Pas d'attribut lang : le lecteur d'écran lit la page (arabe) avec la mauvaise voix."
+      },
+      {
+        "id": "dir-missing",
+        "rgaa": "8.10",
+        "impact": "moderate",
+        "msg": "Page en arabe sans dir=\"rtl\" sur <html> : le sens de lecture n'est donné que par le CSS, pas aux technologies d'assistance."
+      }
+    ]
+  },
+  "clickables": [
+    {
+      "tag": "div",
+      "text": "تأكيد التسجيل / Valider l'inscription"
+    }
+  ],
+  "transcript": [
+    {
+      "role": "textbox",
+      "name": ""
+    },
+    {
+      "role": "textbox",
+      "name": ""
+    },
+    {
+      "role": "textbox",
+      "name": ""
+    },
+    {
+      "role": "textbox",
+      "name": ""
+    },
+    {
+      "role": "textbox",
+      "name": ""
+    },
+    {
+      "role": "combobox",
+      "name": ""
+    },
+    {
+      "role": "checkbox",
+      "name": ""
+    }
+  ],
+  "exploration": null,
+  "screenshots": {
+    "page": "before-page.png",
+    "task": "before-task.png"
+  }
+}

@@ -1,0 +1,138 @@
+{
+  "label": "after",
+  "url": "index.html",
+  "task": {
+    "id": "inscription",
+    "title": "S'inscrire à l'université / التسجيل في الجامعة",
+    "persona": "Étudiante aveugle, lecteur d'écran (NVDA), clavier uniquement",
+    "steps": [
+      {
+        "say": "Saisir le nom",
+        "role": "textbox",
+        "name": "Nom|اللقب",
+        "ok": true,
+        "tabs": 1
+      },
+      {
+        "say": "Saisir le prénom",
+        "role": "textbox",
+        "name": "Prénom|الاسم",
+        "ok": true,
+        "tabs": 1
+      },
+      {
+        "say": "Saisir le N° CIN",
+        "role": "textbox",
+        "name": "CIN|بطاقة التعريف",
+        "ok": true,
+        "tabs": 1
+      },
+      {
+        "say": "Saisir l'e-mail",
+        "role": "textbox",
+        "name": "mail|البريد",
+        "ok": true,
+        "tabs": 1
+      },
+      {
+        "say": "Choisir la faculté",
+        "role": "combobox",
+        "name": "Facult|الكلية",
+        "ok": true,
+        "tabs": 2
+      },
+      {
+        "say": "Accepter les conditions",
+        "role": "checkbox",
+        "name": "conditions|شروط",
+        "ok": true,
+        "tabs": 1
+      },
+      {
+        "say": "Valider l'inscription",
+        "role": "button",
+        "name": "Valider|تأكيد",
+        "ok": true,
+        "tabs": 1
+      }
+    ],
+    "expect": {
+      "say": "Confirmation annoncée par le lecteur d'écran",
+      "text": "Inscription enregistrée",
+      "shown": true,
+      "announced": true,
+      "ok": true
+    },
+    "success": true,
+    "dynamicId": "resultat",
+    "stepsPassed": 7
+  },
+  "axe": [
+    {
+      "id": "color-contrast",
+      "impact": "serious",
+      "help": "Elements must meet minimum color contrast ratio thresholds",
+      "tags": [
+        "cat.color",
+        "wcag2aa",
+        "wcag143",
+        "TTv5",
+        "TT13.c",
+        "EN-301-549",
+        "EN-9.1.4.3",
+        "ACT",
+        "RGAAv4",
+        "RGAA-3.2.1"
+      ],
+      "nodes": [
+        "footer"
+      ]
+    }
+  ],
+  "rtl": {
+    "mainLang": "ar",
+    "arabicChars": 181,
+    "latinChars": 293,
+    "issues": []
+  },
+  "clickables": [],
+  "transcript": [
+    {
+      "role": "textbox",
+      "name": "اللقب / Nom"
+    },
+    {
+      "role": "textbox",
+      "name": "الاسم / Prénom"
+    },
+    {
+      "role": "textbox",
+      "name": "رقم بطاقة التعريف / N° CIN"
+    },
+    {
+      "role": "textbox",
+      "name": "البريد الإلكتروني / E-mail"
+    },
+    {
+      "role": "textbox",
+      "name": "رقم الهاتف / Téléphone"
+    },
+    {
+      "role": "combobox",
+      "name": "الكلية / Faculté"
+    },
+    {
+      "role": "checkbox",
+      "name": "نوافق على شروط التسجيل / J'accepte les conditions d'inscription"
+    },
+    {
+      "role": "button",
+      "name": "تأكيد التسجيل / Valider l'inscription"
+    }
+  ],
+  "exploration": null,
+  "screenshots": {
+    "page": "after-page.png",
+    "task": "after-task.png"
+  }
+}

@@ -1,0 +1,101 @@
+<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><title>A11y Agent — rapport</title>
+<meta name="viewport" content="width=device-width, initial-scale=1"><style>
+body{font-family:system-ui,Segoe UI,Arial,sans-serif;margin:0;background:#f4f6f8;color:#16212a}
+header{background:#14213d;color:#fff;padding:22px 32px}header h1{margin:0;font-size:26px}header p{margin:6px 0 0;opacity:.85}
+main{max-width:1100px;margin:0 auto;padding:24px}section{background:#fff;border-radius:12px;padding:20px 24px;margin-bottom:18px;box-shadow:0 2px 10px rgba(0,0,0,.06)}
+h2{margin-top:0;font-size:20px}.kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}.kpi{border-radius:12px;padding:16px;background:#f4f6f8}
+.kpi b{display:block;font-size:30px}.big{font-size:22px;font-weight:700}.ok{color:#1b7a3a}.ko{color:#b3261e}
+table{width:100%;border-collapse:collapse}td,th{padding:8px 10px;border-bottom:1px solid #e3e8ec;text-align:start;vertical-align:top}
+td.bad{background:#fdecea}td.good{background:#e8f5ec}.shots{display:grid;grid-template-columns:1fr 1fr;gap:16px}.shots img{width:100%;border:1px solid #ddd;border-radius:8px}
+pre{background:#0f172a;color:#e2e8f0;padding:10px;border-radius:8px;overflow:auto;font-size:13px}.del{color:#fca5a5}.add{color:#86efac}
+.tag{font-size:12px;padding:2px 8px;border-radius:10px}.tag.safe{background:#d1fae5}.tag.review{background:#fef3c7}
+button{font:inherit;padding:10px 16px;border-radius:8px;border:0;background:#14213d;color:#fff;cursor:pointer;margin-inline-end:8px}button:focus{outline:3px solid #fca311;outline-offset:2px}
+.verdict{font-size:18px;font-weight:700;padding:12px 16px;border-radius:10px;background:#e8f5ec}
+</style></head><body><header><h1>♿ A11y Agent</h1><p>S'inscrire à l'université / التسجيل في الجامعة — Étudiante aveugle, lecteur d'écran (NVDA), clavier uniquement</p></header><main>
+<section><div class="kpis">
+<div class="kpi">Tâche réelle<b class="ko">0/7</b>avant → <span class="big ok">7/7</span> après</div>
+<div class="kpi">Erreurs détectées<b class="ko">13</b>avant → <span class="big">1</span> après</div>
+<div class="kpi">Critères RGAA mesurés<b>2/11</b>avant → <span class="big ok">10/11</span> après</div>
+</div><p class="verdict">Vérificateur indépendant : ACCEPTÉ — relecture humaine des textes IA</p><ul><li>✅ Tâche « S'inscrire à l'université / التسجيل في الجامعة » réussie au clavier seul (7/7 étapes, confirmation annoncée).</li><li>✅ Aucune régression : 11 → 1 éléments en erreur axe.</li><li>✅ Rendu visuel inchangé pour les voyants : 0.00 % de pixels modifiés (seuil 0.5 %).</li></ul></section>
+<section><h2>🔊 Ce que le lecteur d'écran annonce</h2><p><button id="play-before">▶ Écouter avant</button><button id="play-after">▶ Écouter après</button></p>
+<table><tr><th>Tab</th><th>Avant</th><th>Après</th></tr><tr><td>1</td><td class="bad">zone de texte (sans nom)</td><td class="good">« اللقب / Nom », zone de texte</td></tr><tr><td>2</td><td class="bad">zone de texte (sans nom)</td><td class="good">« الاسم / Prénom », zone de texte</td></tr><tr><td>3</td><td class="bad">zone de texte (sans nom)</td><td class="good">« رقم بطاقة التعريف / N° CIN », zone de texte</td></tr><tr><td>4</td><td class="bad">zone de texte (sans nom)</td><td class="good">« البريد الإلكتروني / E-mail », zone de texte</td></tr><tr><td>5</td><td class="bad">zone de texte (sans nom)</td><td class="good">« رقم الهاتف / Téléphone », zone de texte</td></tr><tr><td>6</td><td class="bad">liste déroulante (sans nom)</td><td class="good">« الكلية / Faculté », liste déroulante</td></tr><tr><td>7</td><td class="bad">case à cocher (sans nom)</td><td class="good">« نوافق على شروط التسجيل / J'accepte les conditions d'inscription », case à cocher</td></tr><tr><td>8</td><td class="bad">— (inaccessible au clavier)</td><td class="good">« تأكيد التسجيل / Valider l'inscription », bouton</td></tr></table></section>
+
+<section><h2>🧭 Parcours</h2><table><tr><th>Étape</th><th>Avant</th><th>Après</th></tr><tr><td>Saisir le nom</td><td class="bad">❌ Le texte « اللقب / Nom » est affiché, mais il n'est pas relié au champ : le lecteur d'écran annonce « champ de texte » sans nom.</td><td class="good">✅</td></tr><tr><td>Saisir le prénom</td><td class="bad">❌ Le texte « الاسم / Prénom » est affiché, mais il n'est pas relié au champ : le lecteur d'écran annonce « champ de texte » sans nom.</td><td class="good">✅</td></tr><tr><td>Saisir le N° CIN</td><td class="bad">❌ Le texte « رقم بطاقة التعريف / N° CIN » est affiché, mais il n'est pas relié au champ : le lecteur d'écran annonce « champ de texte » sans nom.</td><td class="good">✅</td></tr><tr><td>Saisir l'e-mail</td><td class="bad">❌ Le texte « البريد الإلكتروني / E-mail » est affiché, mais il n'est pas relié au champ : le lecteur d'écran annonce « champ de texte » sans nom.</td><td class="good">✅</td></tr><tr><td>Choisir la faculté</td><td class="bad">❌ Le texte « الكلية / Faculté » est affiché, mais il n'est pas relié au champ : le lecteur d'écran annonce « liste déroulante » sans nom.</td><td class="good">✅</td></tr><tr><td>Accepter les conditions</td><td class="bad">❌ Le texte « نوافق على شروط التسجيل / J'accepte les conditions d'inscription » est affiché, mais il n'est pas relié au champ : le lecteur d'écran annonce « case à cocher » sans nom.</td><td class="good">✅</td></tr><tr><td>Valider l'inscription</td><td class="bad">❌ Le bouton « تأكيد التسجيل / Valider l'inscription » est un &lt;div&gt; cliquable : pas de rôle bouton, pas de focus clavier.</td><td class="good">✅</td></tr></table></section>
+<section><h2>📸 Fin du parcours</h2><div class="shots"><figure><img src="before-task.png" alt="Capture avant : formulaire non soumis, aucune confirmation"><figcaption>Avant</figcaption></figure><figure><img src="after-task.png" alt="Capture après : message « Inscription enregistrée » affiché"><figcaption>Après</figcaption></figure></div></section>
+<section><h2>📋 Règles</h2><table><tr><th>Règle</th><th>Description</th><th>Avant</th><th>Après</th></tr><tr><td><code>color-contrast</code> <small>axe-core</small></td><td>Elements must meet minimum color contrast ratio thresholds</td><td class="bad">1</td><td class="bad">1</td></tr><tr><td><code>html-has-lang</code> <small>axe-core</small></td><td>&lt;html&gt; element must have a lang attribute</td><td class="bad">1</td><td class="good">0</td></tr><tr><td><code>image-alt</code> <small>axe-core</small></td><td>Images must have alternative text</td><td class="bad">2</td><td class="good">0</td></tr><tr><td><code>label</code> <small>axe-core</small></td><td>Form elements must have labels</td><td class="bad">6</td><td class="good">0</td></tr><tr><td><code>select-name</code> <small>axe-core</small></td><td>Select element must have an accessible name</td><td class="bad">1</td><td class="good">0</td></tr><tr><td><code>lang-missing</code> <small>AR/FR</small></td><td>Pas d'attribut lang : le lecteur d'écran lit la page (arabe) avec la mauvaise voix.</td><td class="bad">1</td><td class="good">0</td></tr><tr><td><code>dir-missing</code> <small>AR/FR</small></td><td>Page en arabe sans dir=&quot;rtl&quot; sur &lt;html&gt; : le sens de lecture n'est donné que par le CSS, pas aux technologies d'assistance.</td><td class="bad">1</td><td class="good">0</td></tr></table></section>
+<section><h2>🛠️ Corrections</h2><ul><li><span class="tag safe">sûr</span> <b>RGAA 8.3, 8.10</b> · <i>règle</i> — Langue et sens de lecture déclarés sur &lt;html&gt; (lang=&quot;ar&quot; dir=&quot;rtl&quot;) : NVDA/JAWS lisent l'arabe avec une voix arabe.<pre><span class="del">- &lt;html&gt;</span>
+<span class="add">+ &lt;html lang=&quot;ar&quot; dir=&quot;rtl&quot;&gt;</span></pre></li><li><span class="tag safe">sûr</span> <b>RGAA 8.7</b> · <i>règle</i> — 4 passage(s) en français marqué(s) lang=&quot;fr&quot; : le lecteur d'écran change de voix au bon moment.<pre><span class="del">- &lt;div class=&quot;…&quot;&gt;</span>
+<span class="add">+ &lt;div class=&quot;…&quot; lang=&quot;fr&quot;&gt;</span></pre></li><li><span class="tag safe">sûr</span> <b>RGAA 11.1</b> · <i>règle</i> — Champ relié à son étiquette visible « اللقب / Nom ».<pre><span class="del">- &lt;input type=&quot;text&quot; id=&quot;nom&quot; autocomplete=&quot;family-name&quot;&gt;</span>
+<span class="add">+ &lt;input type=&quot;text&quot; id=&quot;nom&quot; autocomplete=&quot;family-name&quot; aria-labelledby=&quot;lbl-nom&quot;&gt;</span></pre></li><li><span class="tag safe">sûr</span> <b>RGAA 11.1</b> · <i>règle</i> — Champ relié à son étiquette visible « الاسم / Prénom ».<pre><span class="del">- &lt;input type=&quot;text&quot; id=&quot;prenom&quot; autocomplete=&quot;given-name&quot;&gt;</span>
+<span class="add">+ &lt;input type=&quot;text&quot; id=&quot;prenom&quot; autocomplete=&quot;given-name&quot; aria-labelledby=&quot;lbl-prenom&quot;&gt;</span></pre></li><li><span class="tag safe">sûr</span> <b>RGAA 11.1</b> · <i>règle</i> — Champ relié à son étiquette visible « رقم بطاقة التعريف / N° CIN ».<pre><span class="del">- &lt;input type=&quot;text&quot; id=&quot;cin&quot; inputmode=&quot;numeric&quot; maxlength=&quot;8&quot;&gt;</span>
+<span class="add">+ &lt;input type=&quot;text&quot; id=&quot;cin&quot; inputmode=&quot;numeric&quot; maxlength=&quot;8&quot; aria-labelledby=&quot;lbl-cin&quot;&gt;</span></pre></li><li><span class="tag safe">sûr</span> <b>RGAA 11.1</b> · <i>règle</i> — Champ relié à son étiquette visible « البريد الإلكتروني / E-mail ».<pre><span class="del">- &lt;input type=&quot;email&quot; id=&quot;email&quot; autocomplete=&quot;email&quot;&gt;</span>
+<span class="add">+ &lt;input type=&quot;email&quot; id=&quot;email&quot; autocomplete=&quot;email&quot; aria-labelledby=&quot;lbl-email&quot;&gt;</span></pre></li><li><span class="tag safe">sûr</span> <b>RGAA 11.1</b> · <i>règle</i> — Champ relié à son étiquette visible « رقم الهاتف / Téléphone ».<pre><span class="del">- &lt;input type=&quot;tel&quot; id=&quot;tel&quot; autocomplete=&quot;tel&quot;&gt;</span>
+<span class="add">+ &lt;input type=&quot;tel&quot; id=&quot;tel&quot; autocomplete=&quot;tel&quot; aria-labelledby=&quot;lbl-tel&quot;&gt;</span></pre></li><li><span class="tag safe">sûr</span> <b>RGAA 11.1</b> · <i>règle</i> — Champ relié à son étiquette visible « الكلية / Faculté ».<pre><span class="del">- &lt;select id=&quot;faculte&quot;&gt;</span>
+<span class="add">+ &lt;select id=&quot;faculte&quot; aria-labelledby=&quot;lbl-faculte&quot;&gt;</span></pre></li><li><span class="tag safe">sûr</span> <b>RGAA 11.1</b> · <i>règle</i> — Champ relié à son étiquette visible « نوافق على شروط التسجيل / J'accepte les conditions d'inscription ».<pre><span class="del">- &lt;input type=&quot;checkbox&quot; id=&quot;accord&quot;&gt;</span>
+<span class="add">+ &lt;input type=&quot;checkbox&quot; id=&quot;accord&quot; aria-labelledby=&quot;lbl-accord&quot;&gt;</span></pre></li><li><span class="tag safe">sûr</span> <b>RGAA 7.1, 7.3</b> · <i>règle</i> — &lt;div&gt; cliquable « تأكيد التسجيل / Valider l'inscription » remplacé par un vrai &lt;button&gt; : focus clavier, Entrée/Espace, annoncé « bouton ».<pre><span class="del">- &lt;div class=&quot;btn&quot; onclick=&quot;envoyer()&quot;&gt;</span>
+<span class="add">+ &lt;button type=&quot;button&quot; class=&quot;btn&quot; onclick=&quot;envoyer()&quot;&gt;</span></pre></li><li><span class="tag safe">sûr</span> <b>RGAA 7.5</b> · <i>règle</i> — Zone de message #resultat déclarée role=&quot;status&quot; : la confirmation et les erreurs sont lues à voix haute.<pre><span class="del">- &lt;div id=&quot;resultat&quot; class=&quot;resultat&quot;&gt;</span>
+<span class="add">+ &lt;div id=&quot;resultat&quot; class=&quot;resultat&quot; role=&quot;status&quot; aria-live=&quot;polite&quot;&gt;</span></pre></li><li><span class="tag review">à relire</span> <b>RGAA 1.1, 1.3</b> · <i>règle</i> — Alternative proposée pour img/logo.svg : « Logo جامعة الأمل Université El Amal — site de démonstration »<pre><span class="del">- &lt;img src=&quot;img/logo.svg&quot; class=&quot;logo&quot;&gt;</span>
+<span class="add">+ &lt;img src=&quot;img/logo.svg&quot; class=&quot;logo&quot; alt=&quot;Logo جامعة الأمل Université El Amal — site de démonstration&quot;&gt;</span></pre></li><li><span class="tag review">à relire</span> <b>RGAA 1.1, 1.3</b> · <i>règle</i> — Alternative proposée pour img/carte-cin.svg : « رقم بطاقة التعريف / N° CIN : exemple (carte cin) »<pre><span class="del">- &lt;img src=&quot;img/carte-cin.svg&quot; class=&quot;cin-help&quot;&gt;</span>
+<span class="add">+ &lt;img src=&quot;img/carte-cin.svg&quot; class=&quot;cin-help&quot; alt=&quot;رقم بطاقة التعريف / N° CIN : exemple (carte cin)&quot;&gt;</span></pre></li></ul></section>
+<section><h2>👤 Pour un humain</h2><ul><li>img/logo.svg : « Logo جامعة الأمل Université El Amal — site de démonstration » — texte faible, à réécrire (source règle, relecture humaine requise).</li><li>img/carte-cin.svg : « رقم بطاقة التعريف / N° CIN : exemple (carte cin) » — plausible (source règle, relecture humaine requise).</li><li>axe color-contrast : Elements must meet minimum color contrast ratio thresholds</li></ul></section>
+<section><h2>📄 Brouillon de déclaration RGAA</h2><pre style="white-space:pre-wrap;background:#f8fafc;color:#16212a"># Déclaration d'accessibilité — BROUILLON
+
+&gt; ⚠️ Projet généré par **A11y Agent** le 2026-12-11. Il n'a **aucune valeur** de déclaration officielle tant qu'un auditeur humain n'a pas évalué les 95 autres critères RGAA et validé les textes proposés par l'IA.
+
+**Site :** demo-site · **Référentiel :** RGAA 4.1 (WCAG 2.1 AA / EN 301 549) · **Parcours testé :** S'inscrire à l'université / التسجيل في الجامعة
+
+## État de conformité
+
+Non déterminé. Sur les **11 critères mesurés automatiquement**, 10 sont respectés et 1 ne le sont pas. 95 critères restent à auditer.
+
+## Critères mesurés
+
+| Critère | Intitulé | Avant | Après | Mesure |
+|---|---|---|---|---|
+| 1.1 | Chaque image porteuse d'information a-t-elle une alternative textuelle ? | ❌ NC | ✅ C | axe image-alt, svg-img-alt, role-img-alt |
+| 3.2 | Le contraste entre la couleur du texte et son arrière-plan est-il suffisant ? | ❌ NC | ❌ NC | axe color-contrast |
+| 7.1 | Chaque script est-il compatible avec les technologies d'assistance ? | ❌ NC | ✅ C | tâche réelle + éléments cliquables non exposés + axe aria-* |
+| 7.3 | Chaque script est-il contrôlable par le clavier et par tout dispositif de pointage ? | ❌ NC | ✅ C | tâche réalisée au clavier seul (Tab, Entrée, Espace) |
+| 7.5 | Les messages de statut sont-ils correctement restitués par les technologies d'assistance ? | ❌ NC | ✅ C | confirmation dans une zone role=&quot;status&quot;/aria-live |
+| 8.3 | Dans chaque page web, la langue par défaut est-elle présente ? | ❌ NC | ✅ C | axe html-has-lang + contrôle AR/FR |
+| 8.4 | La langue par défaut est-elle pertinente ? | ❌ NC | ✅ C | axe html-lang-valid + détection arabe/français |
+| 8.5 | Chaque page web a-t-elle un titre de page ? | ✅ C | ✅ C | axe document-title |
+| 8.10 | Les changements du sens de lecture sont-ils signalés ? | ❌ NC | ✅ C | dir=&quot;rtl&quot; pour une page en arabe |
+| 11.1 | Chaque champ de formulaire a-t-il une étiquette ? | ❌ NC | ✅ C | axe label, select-name + nom accessible lu par l'agent |
+| 11.13 | La finalité d'un champ peut-elle être déduite ? | ✅ C | ✅ C | axe autocomplete-valid |
+
+## À évaluer par un auditeur humain
+
+- [ ] **1.2** — Images de décoration correctement ignorées
+- [ ] **1.3** — Alternatives textuelles pertinentes (textes proposés par l'IA à valider)
+- [ ] **3.1** — Information non donnée uniquement par la couleur
+- [ ] **8.7** — Changements de langue (passages français marqués automatiquement, à confirmer)
+- [ ] **10.7** — Prise de focus visible
+- [ ] **11.2** — Étiquettes pertinentes
+- [ ] **11.10** — Contrôle de saisie et messages d'erreur
+- [ ] **12.8** — Ordre de tabulation cohérent
+- [ ] **13.x** — Consultation (délais, documents bureautiques…)
+- [ ] Les autres critères du référentiel (86 environ)
+
+## Contenus non accessibles
+
+- Critère 3.2 non respecté (axe color-contrast).
+
+## Établissement de cette déclaration
+
+- Technologies : HTML, CSS, JavaScript.
+- Environnement de test : Chromium (Playwright), parcours au clavier seul et arbre d'accessibilité (rôle + nom accessible, comme NVDA/JAWS).
+- Outils : axe-core, A11y Agent (agent de tâche, correcteur, vérificateur indépendant).
+
+## Retour d'information et contact
+
+_À compléter par l'organisme : adresse, formulaire, téléphone._
+</pre></section>
+</main><script>
+const T={"before":[{"role":"textbox","name":""},{"role":"textbox","name":""},{"role":"textbox","name":""},{"role":"textbox","name":""},{"role":"textbox","name":""},{"role":"combobox","name":""},{"role":"checkbox","name":""}],"after":[{"role":"textbox","name":"اللقب / Nom"},{"role":"textbox","name":"الاسم / Prénom"},{"role":"textbox","name":"رقم بطاقة التعريف / N° CIN"},{"role":"textbox","name":"البريد الإلكتروني / E-mail"},{"role":"textbox","name":"رقم الهاتف / Téléphone"},{"role":"combobox","name":"الكلية / Faculté"},{"role":"checkbox","name":"نوافق على شروط التسجيل / J'accepte les conditions d'inscription"},{"role":"button","name":"تأكيد التسجيل / Valider l'inscription"}]};const R={"textbox":"zone de texte","combobox":"liste déroulante","checkbox":"case à cocher","button":"bouton","link":"lien","radio":"bouton radio","img":"image","heading":"titre"};
+function speak(list){speechSynthesis.cancel();const vs=speechSynthesis.getVoices();
+const ar=vs.find(v=>/^ar/i.test(v.lang)),fr=vs.find(v=>/^fr/i.test(v.lang));
+for(const s of list){const role=R[s.role]||s.role;const text=s.name?s.name+', '+role:role;
+const u=new SpeechSynthesisUtterance(text);const isAr=/[\u0600-\u06FF]/.test(text);u.lang=isAr?'ar-SA':'fr-FR';const v=isAr?ar:fr;if(v)u.voice=v;u.rate=1.05;speechSynthesis.speak(u);}}
+document.getElementById('play-before').onclick=()=>speak(T.before);document.getElementById('play-after').onclick=()=>speak(T.after);
+</script></body></html>
