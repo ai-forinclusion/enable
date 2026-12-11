@@ -47,7 +47,7 @@ jobs:
           TASK=$(node -p "require('./a11y-agent.config.json').task")
           FIX_BRANCH="a11y-agent/pr-${PR:-manual}"
           echo "fix_branch=$FIX_BRANCH" >> "$GITHUB_OUTPUT"
-          IMG="https://github.com/${GITHUB_REPOSITORY}/blob/${FIX_BRANCH}/.a11y-agent/report/"
+          IMG="https://github.com/${GITHUB_REPOSITORY}/blob/${FIX_BRANCH}/.a11y-agent/evidence/"
           node src/cli.mjs --site "$SITE" --task "$TASK" --out report --apply --img-base "$IMG"
           echo "summary=$(jq -c . report/summary.json)" >> "$GITHUB_OUTPUT"
           cat report/summary.json
@@ -67,9 +67,9 @@ jobs:
           git config user.name "a11y-agent[bot]"
           git config user.email "a11y-agent@users.noreply.github.com"
           git checkout -B "$BR"
-          mkdir -p .a11y-agent && rm -rf .a11y-agent/report && cp -r report .a11y-agent/report
-          rm -f .a11y-agent/report/*.json.tmp
-          git add -A $(jq -r '.changedFiles[]' report/summary.json) .a11y-agent/report
+          mkdir -p .a11y-agent && rm -rf .a11y-agent/evidence && cp -r report .a11y-agent/evidence
+          git add -A $(jq -r '.changedFiles[]' report/summary.json)
+          git add -f .a11y-agent/evidence
           git commit -m "A11y Agent: correctifs d'accessibilité vérifiés (PR #${PR})" \
                      -m "Tâche : $(jq -r '.stepsBefore' report/summary.json) → $(jq -r '.stepsAfter' report/summary.json) étapes au clavier seul. $(jq -r '.verdict' report/summary.json)."
           git push -f origin "$BR"
@@ -92,6 +92,9 @@ jobs:
             elif [ -n "${{ steps.fixpr.outputs.url }}" ]; then
               echo "### 🛠️ A11y Agent a corrigé et vérifié les barrières : **${{ steps.fixpr.outputs.url }}**"
               echo
+            elif [ "$(echo "$S" | jq -r .verified)" = "true" ]; then
+              echo "### 🛠️ A11y Agent a vérifié un correctif, mais n'a pas pu ouvrir la PR : branche \`${{ steps.run.outputs.fix_branch }}\`"
+              echo
             else
               echo "### ⛔ A11y Agent : barrières bloquantes, correctif non vérifié — intervention humaine requise"
               echo
@@ -101,7 +104,7 @@ jobs:
           gh api "repos/${GITHUB_REPOSITORY}/issues/${PR}/comments" -F body=@report/pr-comment.md > /dev/null
 
       - name: Gate — the real task must succeed on this PR
-        if: steps.run.outcome == 'success'
+        if: always() && steps.run.outcome == 'success'
         run: |
           if [ "$(jq -r .taskBefore report/summary.json)" != "true" ]; then
             echo "::error::Tâche bloquée pour un utilisateur clavier / lecteur d'écran ($(jq -r .stepsBefore report/summary.json) étapes). Fusionnez la PR de correctifs d'A11y Agent."
