@@ -6,7 +6,7 @@ const MODEL = process.env.A11Y_MODEL || 'claude-sonnet-5-5';
 export const llmEnabled = () => !!KEY;
 export const llmModel = () => (KEY ? MODEL : null);
 
-async function ask(content, maxTokens = 300) {
+export async function ask(content, maxTokens = 300) {
   const res = await fetch((process.env.ANTHROPIC_BASE_URL || 'https://api.anthropic.com') + '/v1/messages', {
     method: 'POST',
     headers: { 'x-api-key': KEY, 'anthropic-version': '2023-06-01', 'content-type': 'application/json' },

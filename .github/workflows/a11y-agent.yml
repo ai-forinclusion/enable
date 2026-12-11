@@ -73,12 +73,15 @@ jobs:
           git commit -m "A11y Agent: correctifs d'accessibilité vérifiés (PR #${PR})" \
                      -m "Tâche : $(jq -r '.stepsBefore' report/summary.json) → $(jq -r '.stepsAfter' report/summary.json) étapes au clavier seul. $(jq -r '.verdict' report/summary.json)."
           git push -f origin "$BR"
-          EXISTING=$(gh api "repos/${GITHUB_REPOSITORY}/pulls?head=${GITHUB_REPOSITORY_OWNER}:${BR}&state=open" -q '.[0].html_url')
-          if [ -n "$EXISTING" ]; then URL="$EXISTING"; else
+          URL=$(gh api "repos/${GITHUB_REPOSITORY}/pulls?head=${GITHUB_REPOSITORY_OWNER}:${BR}&state=open" -q '.[0].html_url // empty' 2>/dev/null || true)
+          if [ -z "$URL" ]; then
             URL=$(gh api "repos/${GITHUB_REPOSITORY}/pulls" -f title="♿ A11y Agent : correctifs vérifiés pour #${PR}" \
-              -f head="$BR" -f base="$HEAD_REF" -F body=@report/comment.md -q .html_url || true)
+              -f head="$BR" -f base="$HEAD_REF" -F body=@report/comment.md -q .html_url 2>/dev/null || true)
           fi
-          if [ -z "$URL" ]; then URL="https://github.com/${GITHUB_REPOSITORY}/compare/${HEAD_REF}...${BR}?expand=1"; fi
+          case "$URL" in https://*) ;; *)
+            echo "::warning::PR non créée (activez 'Allow GitHub Actions to create and approve pull requests'). Lien de comparaison utilisé."
+            URL="https://github.com/${GITHUB_REPOSITORY}/compare/${HEAD_REF}...${BR}?expand=1" ;;
+          esac
           echo "url=$URL" >> "$GITHUB_OUTPUT"
 
       - name: Comment on the pull request
@@ -90,7 +93,7 @@ jobs:
               echo "### ✅ A11y Agent : une personne aveugle ou au clavier peut terminer « $(jq -r .title $(node -p "require('./a11y-agent.config.json').task")) »"
               echo
             elif [ -n "${{ steps.fixpr.outputs.url }}" ]; then
-              echo "### 🛠️ A11y Agent a corrigé et vérifié les barrières : **${{ steps.fixpr.outputs.url }}**"
+              echo "### 🛠️ A11y Agent a corrigé et vérifié les barrières → [**voir la PR de correctifs**](${{ steps.fixpr.outputs.url }})"
               echo
             elif [ "$(echo "$S" | jq -r .verified)" = "true" ]; then
               echo "### 🛠️ A11y Agent a vérifié un correctif, mais n'a pas pu ouvrir la PR : branche \`${{ steps.run.outputs.fix_branch }}\`"

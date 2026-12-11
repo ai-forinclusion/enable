@@ -41,6 +41,15 @@ export function markdown({ task, before, verdict, fixes, review, images = {}, ll
     L.push(`| ${s.say} | ${s.ok ? '✅' : `❌ ${md(s.why)}`} | ${a.ok ? '✅' : `❌ ${md(a.why)}`} |`);
   });
   L.push(`| ${task.expect.say} | ${before.task.expect.ok ? '✅' : `❌ ${before.task.expect.why}`} | ${after.task.expect.ok ? '✅' : `❌ ${after.task.expect.why}`} |`, '');
+  if (before.exploration || after.exploration) {
+    L.push(`### 🤖 Agent autonome (LLM) : on lui donne seulement le but, il n'entend que le lecteur d'écran`, '', `> ${md(task.goal)}`, '');
+    for (const [k, r] of [['Avant', before.exploration], ['Après', after.exploration]]) {
+      if (!r) continue;
+      L.push(`**${k} : ${r.success ? '✅ inscription réussie' : '❌ échec'}** en ${r.turns} actions`, '');
+      for (const a of r.log) L.push(`- \`${a.do}${a.stop !== undefined ? ' #' + a.stop : ''}\` ${md(a.reason || '')}`);
+      L.push('');
+    }
+  }
   L.push(`### 🛠️ Corrections (${fixes.filter(f => f.kind === 'safe').length} sûres, ${fixes.filter(f => f.kind === 'review').length} à relire)`, '');
   for (const f of fixes) {
     L.push(`- ${f.kind === 'safe' ? '🟢' : '🟡'} **RGAA ${f.rgaa.join(', ')}** · WCAG ${f.wcag} · _${f.source}_ — ${md(f.what)}`);
@@ -88,6 +97,7 @@ button{font:inherit;padding:10px 16px;border-radius:8px;border:0;background:#142
 </div><p class="verdict">Vérificateur indépendant : ${esc(verdict.verdict)}</p><ul>${verdict.checks.map(c => `<li>${c.ok ? '✅' : '❌'} ${esc(c.msg)}</li>`).join('')}</ul></section>
 <section><h2>🔊 Ce que le lecteur d'écran annonce</h2><p><button id="play-before">▶ Écouter avant</button><button id="play-after">▶ Écouter après</button></p>
 <table><tr><th>Tab</th><th>Avant</th><th>Après</th></tr>${tr.join('')}</table></section>
+${[['Avant', before.exploration], ['Après', after.exploration]].filter(x => x[1]).length ? `<section><h2>🤖 Agent autonome (LLM) — seulement le but, seulement l'audio</h2><p><i>${esc(task.goal)}</i></p><div class="shots">${[['Avant', before.exploration], ['Après', after.exploration]].filter(x => x[1]).map(([k, r]) => `<div><h3 class="${r.success ? 'ok' : 'ko'}">${k} : ${r.success ? '✅ réussie' : '❌ échec'} (${r.turns} actions)</h3><ol>${r.log.map(a => `<li><code>${esc(a.do)}${a.stop !== undefined ? ' #' + a.stop : ''}</code> ${esc(a.reason || '')}</li>`).join('')}</ol></div>`).join('')}</div></section>` : ''}
 <section><h2>🧭 Parcours</h2><table><tr><th>Étape</th><th>Avant</th><th>Après</th></tr>${steps}</table></section>
 <section><h2>📸 Fin du parcours</h2><div class="shots"><figure><img src="before-task.png" alt="Capture avant : formulaire non soumis, aucune confirmation"><figcaption>Avant</figcaption></figure><figure><img src="after-task.png" alt="Capture après : message « Inscription enregistrée » affiché"><figcaption>Après</figcaption></figure></div></section>
 <section><h2>📋 Règles</h2><table><tr><th>Règle</th><th>Description</th><th>Avant</th><th>Après</th></tr>${rules}</table></section>
