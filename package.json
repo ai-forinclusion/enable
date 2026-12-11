@@ -5,7 +5,8 @@
   "scripts": {
     "agent": "node src/cli.mjs",
     "audit": "node src/audit.mjs demo-site tasks/inscription.json report before",
-    "demo": "node src/cli.mjs --site demo-site --task tasks/inscription.json"
+    "demo": "node src/cli.mjs --site demo-site --task tasks/inscription.json",
+    "test": "node --test test/*.test.mjs"
   },
   "keywords": [],
   "author": "",
