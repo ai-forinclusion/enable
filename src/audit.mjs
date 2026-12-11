@@ -9,6 +9,8 @@ import { serve, launch } from './browser.mjs';
 const require = createRequire(import.meta.url);
 const AXE = require.resolve('axe-core/axe.min.js');
 const MAX_TABS = 40;
+const ROLE_FR = { textbox: 'champ de texte', combobox: 'liste déroulante', checkbox: 'case à cocher', button: 'bouton', link: 'lien' };
+const fr = r => ROLE_FR[r] || r;
 
 const isFocused = loc => loc.evaluate(el => el === document.activeElement).catch(() => false);
 
@@ -96,9 +98,9 @@ async function diagnose(page, step) {
     const tag = await visible.evaluate(el => ({ tag: el.tagName.toLowerCase(), click: el.hasAttribute('onclick') }));
     if (step.role === 'button' && tag.click)
       return `Le bouton « ${(await visible.innerText()).trim()} » est un <${tag.tag}> cliquable : pas de rôle bouton, pas de focus clavier.`;
-    return `Le texte « ${(await visible.innerText()).trim()} » est affiché, mais il n'est pas relié au champ : le lecteur d'écran annonce un ${step.role} sans nom.`;
+    return `Le texte « ${(await visible.innerText()).trim()} » est affiché, mais il n'est pas relié au champ : le lecteur d'écran annonce « ${fr(step.role)} » sans nom.`;
   }
-  return `Aucun ${step.role} nommé « ${step.name} » dans l'arbre d'accessibilité.`;
+  return `Aucun élément « ${fr(step.role)} » nommé « ${step.name} » dans l'arbre d'accessibilité.`;
 }
 
 /** Run one task with keyboard + accessibility tree only. */
@@ -111,7 +113,7 @@ async function runTask(page, task) {
     if (!(await loc.count())) { r.why = await diagnose(page, step); r.blocker = 'introuvable'; steps.push(r); continue; }
     let reached = await isFocused(loc), tabs = 0;
     while (!reached && tabs < MAX_TABS) { await page.keyboard.press('Tab'); tabs++; reached = await isFocused(loc); }
-    if (!reached) { r.why = `Le ${step.role} « ${step.name} » existe mais n'est pas atteignable avec Tab.`; r.blocker = 'clavier'; steps.push(r); continue; }
+    if (!reached) { r.why = `L'élément « ${fr(step.role)} » ${step.name} existe mais n'est pas atteignable avec Tab.`; r.blocker = 'clavier'; steps.push(r); continue; }
     if (step.do === 'fill') await page.keyboard.type(step.value);
     else if (step.do === 'select') await loc.selectOption(step.value); // native <select> is keyboard-operable
     else if (step.do === 'check') await page.keyboard.press('Space');
