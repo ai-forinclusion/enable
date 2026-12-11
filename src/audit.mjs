@@ -1,6 +1,7 @@
 // The "user agent": runs a real task the way a blind, keyboard-only user would.
 // It may only (1) find things by role + accessible name, as a screen reader exposes them,
 // and (2) move with the Tab key and act with Enter / Space / typing. No mouse, no CSS selectors.
+import { pathToFileURL } from 'node:url';
 import fs from 'node:fs';
 import path from 'node:path';
 import { createRequire } from 'node:module';
@@ -165,7 +166,7 @@ export async function audit({ site, task, outDir, label }) {
 }
 
 // CLI: node src/audit.mjs <site> <task.json> <outDir> [label]
-if (import.meta.url === `file://${process.argv[1]}`) {
+if (import.meta.url === pathToFileURL(process.argv[1]).href) {
   const [site, taskFile, outDir = 'report', label = 'audit'] = process.argv.slice(2);
   const task = JSON.parse(fs.readFileSync(taskFile, 'utf8'));
   const r = await audit({ site, task: task, outDir, label });

@@ -31,7 +31,8 @@ export async function launch() {
   try { return await chromium.launch(opts); }
   catch (e) {
     for (const p of ['/usr/bin/google-chrome', '/usr/bin/chromium', '/usr/bin/chromium-browser',
-      'C:/Program Files/Google/Chrome/Application/chrome.exe']) {
+      'C:/Program Files/Google/Chrome/Application/chrome.exe',
+      'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe']) {
       if (fs.existsSync(p)) return chromium.launch({ ...opts, executablePath: p });
     }
     throw e;

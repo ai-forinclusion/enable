@@ -1,5 +1,6 @@
 // The fixer: edits the SOURCE html with minimal, surgical text edits (no reformatting),
 // only for barriers it can fix safely. Everything else is reported for a human.
+import { pathToFileURL } from 'node:url';
 import fs from 'node:fs';
 import path from 'node:path';
 import { parse } from 'parse5';
@@ -202,7 +203,7 @@ function fallbackAlt(img, src) {
 }
 
 // CLI: node src/fix.mjs <site> [before.json]
-if (import.meta.url === `file://${process.argv[1]}`) {
+if (import.meta.url === pathToFileURL(process.argv[1]).href) {
   const [site, beforeFile] = process.argv.slice(2);
   const hints = beforeFile ? { dynamicId: JSON.parse(fs.readFileSync(beforeFile, 'utf8')).task.dynamicId } : {};
   const r = await fixSite({ site, hints });

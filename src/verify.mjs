@@ -4,6 +4,7 @@
 //   2. no accessibility rule got worse (no regression),
 //   3. the page looks the same for sighted users (pixel diff),
 //   4. AI-written alt texts are plausible, and flags them for a human anyway.
+import { pathToFileURL } from 'node:url';
 import fs from 'node:fs';
 import path from 'node:path';
 import { PNG } from 'pngjs';
@@ -72,7 +73,7 @@ export async function verify({ originalSite, fixedSite, task, before, fixes, out
 }
 
 // CLI: node src/verify.mjs <originalSite> <fixedSite> <task.json> <reportDir>
-if (import.meta.url === `file://${process.argv[1]}`) {
+if (import.meta.url === pathToFileURL(process.argv[1]).href) {
   const [originalSite, fixedSite, taskFile, outDir = 'report'] = process.argv.slice(2);
   const task = JSON.parse(fs.readFileSync(taskFile, 'utf8'));
   const before = JSON.parse(fs.readFileSync(path.join(outDir, 'before.json'), 'utf8'));
