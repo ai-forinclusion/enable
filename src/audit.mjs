@@ -5,6 +5,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { createRequire } from 'node:module';
 import { serve, launch } from './browser.mjs';
+import { explore } from './explore.mjs';
 
 const require = createRequire(import.meta.url);
 const AXE = require.resolve('axe-core/axe.min.js');
@@ -155,8 +156,10 @@ export async function audit({ site, task, outDir, label }) {
     const result = await runTask(page, task);
     const taskShot = path.join(outDir, `${label}-task.png`);
     await page.screenshot({ path: taskShot, fullPage: true });
+    let exploration = null;
+    if (task.goal) { await page.goto(url); exploration = await explore(page, task); }
     return { label, url: task.page, task: { id: task.id, title: task.title, persona: task.persona, ...result },
-      axe, rtl, clickables, transcript: sr,
+      axe, rtl, clickables, transcript: sr, exploration,
       screenshots: { page: path.basename(shot), task: path.basename(taskShot) } };
   } finally { await browser.close(); await srv.close(); }
 }
