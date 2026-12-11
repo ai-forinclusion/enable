@@ -1,0 +1,23 @@
+* { box-sizing: border-box; }
+body { margin: 0; font-family: "Segoe UI", Tahoma, Arial, sans-serif; background: #eef3f6; color: #1d2b33; direction: rtl; }
+.top { display: flex; align-items: center; gap: 16px; padding: 14px 28px; background: #0b4f6c; color: #fff; }
+.logo { width: 64px; height: 64px; }
+.uni-ar { font-size: 24px; font-weight: 700; }
+.uni-fr { font-size: 14px; opacity: .85; }
+.card { max-width: 720px; margin: 28px auto; background: #fff; border-radius: 14px; padding: 28px 32px; box-shadow: 0 6px 24px rgba(11,79,108,.12); }
+h1 { margin: 0 0 6px; font-size: 26px; color: #0b4f6c; }
+.fr { display: block; font-size: .7em; color: #4a6572; font-weight: 400; direction: ltr; text-align: right; }
+.intro { margin: 0 0 22px; color: #3c4f58; }
+.row { margin-bottom: 16px; }
+.lbl { font-weight: 600; margin-bottom: 6px; }
+input[type=text], input[type=email], select { width: 100%; padding: 10px 12px; font-size: 16px; border: 1.5px solid #9fb6c1; border-radius: 8px; font-family: inherit; }
+input:focus, select:focus, .btn:focus { outline: 3px solid #f2b134; outline-offset: 2px; }
+.cin-help { display: block; width: 220px; margin-top: 8px; }
+.check { display: flex; align-items: center; gap: 10px; }
+.check input { width: 20px; height: 20px; }
+.btn { display: inline-block; border: none; font: inherit; font-size: 17px; font-weight: 600; background: #0b4f6c; color: #fff; padding: 12px 26px; border-radius: 10px; cursor: pointer; margin-top: 8px; }
+.btn:hover { background: #0e6a91; }
+.resultat { margin-top: 20px; font-size: 18px; font-weight: 600; min-height: 1px; }
+.resultat.ok { color: #1b7a3a; }
+.resultat.erreur { color: #b3261e; }
+.foot { text-align: center; color: #6b7f88; font-size: 13px; padding: 20px; }

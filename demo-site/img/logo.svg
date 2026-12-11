@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="120" height="120" viewBox="0 0 120 120">
+  <circle cx="60" cy="60" r="56" fill="#0b4f6c" stroke="#f2b134" stroke-width="6"/>
+  <path d="M30 78 L60 34 L90 78 Z" fill="#f2b134"/>
+  <rect x="44" y="70" width="32" height="18" fill="#fff"/>
+  <text x="60" y="104" font-family="Arial" font-size="12" fill="#fff" text-anchor="middle">EL AMAL</text>
+</svg>

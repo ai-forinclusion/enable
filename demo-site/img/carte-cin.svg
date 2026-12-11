@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="320" height="200" viewBox="0 0 320 200">
+  <rect x="2" y="2" width="316" height="196" rx="14" fill="#e8f1f5" stroke="#0b4f6c" stroke-width="3"/>
+  <rect x="20" y="40" width="80" height="100" rx="6" fill="#b9cfd9"/>
+  <circle cx="60" cy="75" r="18" fill="#6c8a99"/>
+  <rect x="35" y="98" width="50" height="34" rx="12" fill="#6c8a99"/>
+  <text x="300" y="30" font-family="Arial" font-size="16" fill="#0b4f6c" text-anchor="end">بطاقة التعريف الوطنية</text>
+  <text x="300" y="70" font-family="Arial" font-size="13" fill="#333" text-anchor="end">الاسم: ......</text>
+  <text x="300" y="95" font-family="Arial" font-size="13" fill="#333" text-anchor="end">اللقب: ......</text>
+  <text x="300" y="120" font-family="Arial" font-size="13" fill="#333" text-anchor="end">رقم: 0 0 0 0 0 0 0 0</text>
+  <rect x="120" y="150" width="180" height="30" rx="4" fill="#f2b134"/>
+  <text x="210" y="170" font-family="Arial" font-size="12" fill="#222" text-anchor="middle">8 chiffres / 8 أرقام</text>
+</svg>
