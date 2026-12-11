@@ -36,7 +36,7 @@ jobs:
           node-version: 22
           cache: npm
 
-      - name: Install agent (uses the runner's preinstalled Chrome: ~15 s per PR)
+      - name: "Install agent (uses the runner's preinstalled Chrome, ~15 s per PR)"
         run: npm ci
 
       - name: Run A11y Agent (task agent → fixer → independent verifier)
