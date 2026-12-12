@@ -484,6 +484,12 @@ html.pref-font{--body:"Atkinson Hyperlegible","IBM Plex Sans Arabic",system-ui,s
 .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(32px,5vw,80px);align-items:start}
 .card{background:var(--card);border:1px solid var(--line);border-radius:24px;padding:32px;display:grid;gap:18px;box-shadow:var(--shadow)}
 .card h3{margin:0}
+.fld[hidden]{display:none}
+.kind{border:0;padding:0;margin:0;display:flex;gap:10px;flex-wrap:wrap}
+.kind legend{font-weight:600;font-size:15px;margin-bottom:6px;padding:0}
+.kind label{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:8px 16px;border:1.5px solid #8e8e96;border-radius:999px;cursor:pointer;font-weight:500}
+.kind label:has(input:checked){border-color:var(--acc);background:var(--acc-soft)}
+.kind input{accent-color:var(--acc);width:18px;height:18px;margin:0}
 .fld{display:grid;gap:6px}
 .fld label{font-weight:600;font-size:15px}
 .fld .hint{font-size:14px;color:var(--mute);margin:0}
@@ -499,14 +505,18 @@ pre.code{font:14px/1.7 var(--mono);background:#0b0b0f;color:#e8e8ee;padding:20px
 </style>
 <section class="band" id="quote">
   <div class="wrap two">
-    <div class="reveal"><h2>Un pilote de 4 semaines, sur devis.</h2><p class="lede" style="margin:0" data-simple="On teste un vrai projet pendant 4 semaines. On fixe le but ensemble avant de commencer. Vous recevez une facture.">Pour les ESN, banques et organismes publics : un projet réel, un objectif mesuré convenu à l'avance, une facture et un bon de commande.</p></div>
+    <div class="reveal"><h2>Contactez-nous.</h2><p class="lede" style="margin:0" data-simple="Vous voulez un prix ? Demandez un devis. Vous avez un problème ? Écrivez au support.">Un devis pour votre équipe, ou une question sur l’agent déjà installé : choisissez, nous répondons par e-mail. Pilote de 4 semaines possible pour les ESN, banques et organismes publics.</p></div>
     <form class="card reveal" id="quote-form" novalidate>
-      <h3>Demander un devis</h3>
+      <h3 id="q-title">Demander un devis</h3>
       <div id="quote-sum" tabindex="-1"></div>
+      <fieldset class="kind"><legend>Votre demande</legend>
+        <label><input type="radio" name="kind" value="devis" checked> Devis</label>
+        <label><input type="radio" name="kind" value="support"> Support</label>
+      </fieldset>
       <div class="fld"><label for="q-name">Nom et société</label><input class="in" id="q-name" name="name" autocomplete="name" required aria-describedby="q-name-e"><p class="err" id="q-name-e" hidden>Indiquez votre nom et votre société.</p></div>
       <div class="fld"><label for="q-email">E-mail</label><input class="in" id="q-email" type="email" name="email" autocomplete="email" required aria-describedby="q-email-e"><p class="err" id="q-email-e" hidden>Indiquez un e-mail au format nom@societe.tn.</p></div>
-      <div class="fld"><label for="q-plan">Offre</label><select class="in" id="q-plan" name="plan"><option>Team</option><option>Growth / Agency</option><option>Enterprise</option><option>Pilote 4 semaines</option></select></div>
-      <div class="fld"><label for="q-msg">Votre projet</label><textarea class="in" id="q-msg" name="message" rows="3"></textarea></div>
+      <div class="fld" id="q-plan-f"><label for="q-plan">Offre</label><select class="in" id="q-plan" name="plan"><option>Team</option><option>Growth / Agency</option><option>Enterprise</option><option>Pilote 4 semaines</option></select></div>
+      <div class="fld"><label for="q-msg" id="q-msg-l">Votre projet</label><textarea class="in" id="q-msg" name="message" rows="3"></textarea></div>
       <button class="btn btn-ink" type="submit">Envoyer la demande</button>
       <div id="quote-out" role="status" aria-live="polite"></div>
     </form>
@@ -695,7 +705,7 @@ footer .logo{font-size:18px}footer .logo svg{width:24px;height:24px}
   function stagger() { if (reduced()) return; rows.filter((r) => !r.hidden).forEach((r, i) => { r.classList.remove("enter"); void r.offsetWidth; r.style.animationDelay = i * 60 + "ms"; r.classList.add("enter"); }); }
   document.querySelectorAll("[data-f]").forEach((b) => b.addEventListener("click", () => { document.querySelectorAll("[data-f]").forEach((x) => x.setAttribute("aria-pressed", String(x === b))); rows.forEach((r) => (r.hidden = b.dataset.f !== "all" && r.dataset.s !== b.dataset.f)); $("flive").textContent = rows.filter((r) => !r.hidden).length + " barrières affichées."; stagger(); }));
 
-  document.querySelectorAll("[data-plan]").forEach((b) => b.addEventListener("click", () => { $("q-plan").value = b.dataset.plan; $("quote").scrollIntoView({ behavior: reduced() ? "auto" : "smooth" }); $("q-name").focus({ preventScroll: true }); }));
+  document.querySelectorAll("[data-plan]").forEach((b) => b.addEventListener("click", () => { document.querySelector('input[name="kind"][value="devis"]').checked = true; setKind(); $("q-plan").value = b.dataset.plan; $("quote").scrollIntoView({ behavior: reduced() ? "auto" : "smooth" }); $("q-name").focus({ preventScroll: true }); }));
 
   /* Formulaires */
   function check(form, sid) {
@@ -704,9 +714,13 @@ footer .logo{font-size:18px}footer .logo svg{width:24px;height:24px}
     s.innerHTML = '<div class="sum">' + (bad.length > 1 ? bad.length + " champs à corriger : " : "1 champ à corriger : ") + bad.map((i) => '<a href="#' + i.id + '">' + esc(form.querySelector('label[for="' + i.id + '"]').textContent) + "</a>").join(", ") + "</div>"; s.focus(); return false;
   }
   async function post(p, d) { const r = await fetch("/api" + p, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(d) }); const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(j.error || "Erreur " + r.status); return j; }
+  function setKind() { const sup = document.querySelector('input[name="kind"]:checked').value === "support";
+    $("q-plan-f").hidden = sup; $("q-title").textContent = sup ? "Écrire au support" : "Demander un devis"; $("q-msg-l").textContent = sup ? "Votre question" : "Votre projet"; }
+  document.querySelectorAll('input[name="kind"]').forEach((i) => i.addEventListener("change", setKind));
   $("quote-form").addEventListener("submit", async (e) => { e.preventDefault(); const o = $("quote-out"); if (!check(e.target, "quote-sum")) { o.textContent = ""; return; }
     if (offline) { o.innerHTML = '<div class="out">Cet aperçu n\'a pas de serveur : la demande n\'a pas été envoyée.</div>'; return; }
-    try { await post("/quote", Object.fromEntries(new FormData(e.target))); o.innerHTML = '<div class="out">Demande reçue. Nous revenons vers vous par e-mail.</div>'; e.target.reset(); } catch (err) { o.innerHTML = '<p class="err">' + esc(err.message) + "</p>"; } });
+    const d = Object.fromEntries(new FormData(e.target)); if (d.kind === "support") d.plan = "Support"; delete d.kind;
+    try { await post("/quote", d); o.innerHTML = '<div class="out">' + (d.plan === "Support" ? "Message reçu. Le support vous répond par e-mail." : "Demande reçue. Nous revenons vers vous par e-mail avec un prix.") + "</div>"; e.target.reset(); setKind(); } catch (err) { o.innerHTML = '<p class="err">' + esc(err.message) + "</p>"; } });
 }
 </script>
 </body>
