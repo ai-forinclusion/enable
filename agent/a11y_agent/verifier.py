@@ -90,8 +90,16 @@ def units_from(fixes: list[FileFix]) -> list[Unit]:
 
 
 def _port_open(port: int) -> bool:
-    with socket.socket() as s:
-        return s.connect_ex(("127.0.0.1", port)) == 0
+    # vite binds "localhost", which is ::1 on some hosts (GitHub runners) and 127.0.0.1 on others
+    for host, fam in (("127.0.0.1", socket.AF_INET), ("::1", socket.AF_INET6)):
+        try:
+            with socket.socket(fam) as s:
+                s.settimeout(0.5)
+                if s.connect_ex((host, port)) == 0:
+                    return True
+        except OSError:
+            pass
+    return False
 
 
 class Server:

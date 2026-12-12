@@ -15,7 +15,7 @@ make scan       # build with data-src → vite preview :4173 → reports/scan.js
 make fix        # BUILD → PERCEIVE → LOCATE → FIX: diffs in reports/fixes/, working tree untouched
 make verify     # … → VERIFY → RETRY → REPORT: reports/pr-body.md + reports/a11y-fix.patch
 make demo       # the pitch run: full loop + persona table + timing
-make test       # babel plugin tests + 46 Python tests
+make test       # babel plugin tests + 45 Python tests
 ```
 
 ## Architecture

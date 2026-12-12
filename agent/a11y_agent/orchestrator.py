@@ -11,7 +11,6 @@ import argparse
 import asyncio
 import json
 import os
-import socket
 import subprocess
 import time
 from enum import Enum
@@ -28,7 +27,7 @@ from .auditor import audit_pages
 from .memory import RunState
 from .reporter import pr_body, voice_preview
 from .statement import statement
-from .verifier import Server, Verifier, units_from
+from .verifier import Server, Verifier, _port_open, units_from
 from . import llm
 
 log = Log("orchestrator")
@@ -37,11 +36,6 @@ log = Log("orchestrator")
 class S(str, Enum):
     BUILD = "BUILD"; PERCEIVE = "PERCEIVE"; WALK = "WALK"; AUDIT = "AUDIT"; LOCATE = "LOCATE"
     FIX = "FIX"; VERIFY = "VERIFY"; RETRY = "RETRY"; REPORT = "REPORT"; DONE = "DONE"; FAILED = "FAILED"
-
-
-def _port_open(port: int) -> bool:
-    with socket.socket() as s:
-        return s.connect_ex(("127.0.0.1", port)) == 0
 
 
 class Run:
