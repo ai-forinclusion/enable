@@ -80,6 +80,17 @@ nav .right{display:flex;gap:14px;align-items:center}
 .shot{border:1px solid var(--line);border-radius:14px;background:var(--bg);box-shadow:0 20px 50px -24px rgba(19,19,22,.35);padding:18px;font-size:14px}
 .shot .head{display:flex;gap:8px;align-items:center;margin-bottom:12px;flex-wrap:wrap}
 .pill{font-size:12px;font-weight:600;padding:3px 9px;border-radius:99px;border:1px solid var(--line);color:var(--mute)}
+.chg{list-style:none;margin:18px 0 0;padding:0;display:grid;gap:8px;font-size:14px}
+.chg li{display:flex;gap:10px;align-items:baseline}
+.tg{flex:none;font:600 11px/1 var(--mono);padding:4px 7px;border-radius:6px;border:1px solid var(--line)}
+.tg.v{color:var(--ok)}.tg.i{color:var(--acc)}
+.ba{margin:0;border:1px solid var(--line);border-radius:14px;background:var(--bg);padding:14px}
+.ba-bar{display:flex;gap:6px;align-items:center;margin-bottom:12px}
+.ba-b{font:600 13px var(--sans,inherit);padding:7px 14px;border-radius:999px;border:1px solid var(--line);background:transparent;color:inherit;cursor:pointer}
+.ba-b[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.ba-page{margin-inline-start:auto;font:13px var(--mono);color:var(--mute)}
+.ba img{display:block;width:100%;height:auto;border-radius:10px}
+.ba figcaption{font-size:12px;color:var(--mute);margin-top:8px}
 .say{display:grid;gap:6px;margin:0;padding:0;list-style:none;font-family:var(--mono);font-size:13px}
 .say li{padding:7px 10px;border-radius:8px;background:var(--soft)}
 .say .no{color:var(--bad)}.say .yes{color:var(--ok)}
@@ -223,17 +234,29 @@ footer .wrap{display:flex;gap:20px;flex-wrap:wrap;justify-content:space-between;
   <div class="wrap">
     <div class="tabs">
       <div class="tablist" role="tablist" aria-label="Ce que fait l'agent">
-        <button class="tab" role="tab" id="t-blind" aria-controls="p-blind" aria-selected="true">Personne aveugle</button>
+        <button class="tab" role="tab" id="t-blind" aria-controls="p-blind" aria-selected="true">Avant / après</button>
         <button class="tab" role="tab" id="t-key" aria-controls="p-key" aria-selected="false" tabindex="-1">Clavier seul</button>
         <button class="tab" role="tab" id="t-fix" aria-controls="p-fix" aria-selected="false" tabindex="-1">Correctif</button>
         <button class="tab" role="tab" id="t-ver" aria-controls="p-ver" aria-selected="false" tabindex="-1">Vérificateur</button>
       </div>
       <div class="panel" role="tabpanel" id="p-blind" aria-labelledby="t-blind" tabindex="0">
-        <div><h2>Ce que le lecteur d'écran annonce</h2><p>L'agent ne lit que l'arbre d'accessibilité, comme un lecteur d'écran, et tente la vraie tâche : s'inscrire à l'université.</p></div>
-        <div class="shot"><div class="head"><span class="pill">Avant</span><b>/inscription</b></div>
-          <ul class="say"><li>« Nom et prénom », zone de texte</li><li class="no">zone de texte (sans nom)</li><li>« Faculté », liste</li><li class="no">fin de page : « Valider » introuvable</li></ul>
-          <div class="head" style="margin-top:14px"><span class="pill">Après</span></div>
-          <ul class="say"><li class="yes">« Numéro de CIN », zone de texte</li><li class="yes">« Valider l'inscription », bouton</li><li class="yes">statut : « Inscription enregistrée »</li></ul></div>
+        <div><h2>La vraie page, avant et après</h2><p>Captures prises par l'agent sur notre application de démonstration, avant le correctif et après, dans le même navigateur. À l'œil, peu de choses bougent : l'essentiel change pour le lecteur d'écran et le clavier.</p>
+          <ul class="chg">
+            <li><span class="tg v">1 · visible</span>Indication sous le champ CIN : contraste renforcé</li>
+            <li><span class="tg v">2 · visible</span>Paragraphe d'avertissement : aligné à gauche, interligne 1,5</li>
+            <li><span class="tg i">lecteur d'écran</span>« Numéro de CIN » devient l'étiquette du champ</li>
+            <li><span class="tg i">clavier</span>« Valider l'inscription » devient un vrai bouton, atteignable avec Tab</li>
+            <li><span class="tg i">lecteur d'écran</span>« Inscription enregistrée » est annoncée</li>
+          </ul></div>
+        <figure class="ba">
+          <div class="ba-bar" role="group" aria-label="Choisir la capture">
+            <button type="button" class="ba-b" aria-pressed="true" data-ba="avant">Avant</button>
+            <button type="button" class="ba-b" aria-pressed="false" data-ba="apres">Après</button>
+            <span class="ba-page">/inscription</span>
+          </div>
+          <img id="ba-img" src="img/avant-inscription.webp" width="720" height="675" alt="Formulaire d'inscription avant correctif : indication grise peu lisible sous le champ CIN, paragraphe justifié à l'interligne serré. Zones 1 et 2 encadrées en rouge." loading="lazy">
+          <figcaption>Captures réelles prises par l'agent pendant le run de démonstration. Les cadres 1 et 2 sont ajoutés pour montrer les zones modifiées.</figcaption>
+        </figure>
       </div>
       <div class="panel" role="tabpanel" id="p-key" aria-labelledby="t-key" tabindex="0" hidden>
         <div><h2>Tab, Entrée, Échap. Rien d'autre.</h2><p>Les personas clavier et malvoyant (zoom 200 %, 320 px) n'ont pas de souris. Un bouton qui ne prend pas le focus, ou une fenêtre qui ne se ferme pas, bloque la tâche.</p></div>
@@ -454,6 +477,18 @@ document.querySelectorAll('.plan').forEach(c => c.addEventListener('pointermove'
   const r = c.getBoundingClientRect();
   c.style.setProperty('--mx', (e.clientX - r.left) + 'px'); c.style.setProperty('--my', (e.clientY - r.top) + 'px');
 }));
+
+  (() => {
+    const alt = {
+      avant: "Formulaire d'inscription avant correctif : indication grise peu lisible sous le champ CIN, paragraphe justifié à l'interligne serré. Zones 1 et 2 encadrées en rouge.",
+      apres: "Formulaire d'inscription après correctif : indication sous le champ CIN plus foncée, paragraphe aligné à gauche et aéré. Zones 1 et 2 encadrées en vert."
+    };
+    const img = document.getElementById("ba-img");
+    document.querySelectorAll(".ba-b").forEach(b => b.addEventListener("click", () => {
+      document.querySelectorAll(".ba-b").forEach(x => x.setAttribute("aria-pressed", String(x === b)));
+      img.src = "img/" + b.dataset.ba + "-inscription.webp"; img.alt = alt[b.dataset.ba];
+    }));
+  })();
 </script>
 </body>
 </html>
