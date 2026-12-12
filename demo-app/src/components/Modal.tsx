@@ -23,7 +23,7 @@ export default function Modal({ title, onClose, children }: { title: string; onC
   return (
     <div className="overlay">
       <div className="modal" ref={box} onKeyDown={trap}>
-        <div className="close" onClick={onClose}>×</div>
+        <button type="button" className="close" onClick={onClose} aria-label="إغلاق">×</button>
         <h2>{title}</h2>
         {children}
       </div>
