@@ -1,0 +1,1074 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Regard — lecteur à suivi du regard · قارئ بتتبّع النظر</title>
+<style>
+  :root {
+    --bg: #0b1220; --bar: #0f1a2e; --line: #22314d; --ink: #e6edf7; --mute: #93a4bd;
+    --gaze: #f5b13d; --type: #3b82f6; --voice: #22c55e; --bad: #ef4444; --warn: #f59e0b;
+    --fs: 21px; --paper: #ffffff; --text: #1c2733; --lh: 1.75; --ls: 0; --ws: 0;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body { font-family: "Segoe UI", system-ui, Tahoma, Arial, sans-serif; background: radial-gradient(1200px 600px at 70% -10%, #1b2a4a 0%, var(--bg) 60%) fixed; color: var(--ink); min-height: 100vh; }
+  button, select, .btn { font: inherit; }
+  :focus-visible { outline: 3px solid var(--gaze); outline-offset: 2px; }
+
+  /* ---------- Top bar ---------- */
+  .bar { position: sticky; top: 0; z-index: 30; display: flex; flex-wrap: wrap; align-items: center; gap: 14px; padding: 10px 22px;
+    background: color-mix(in srgb, var(--bar) 88%, transparent); backdrop-filter: blur(10px); border-bottom: 1px solid var(--line); }
+  .brand { display: flex; align-items: center; gap: 10px; margin-inline-end: auto; }
+  .logo { width: 38px; height: 38px; border-radius: 12px; display: grid; place-items: center; font-size: 21px;
+    background: conic-gradient(from 200deg, var(--gaze), #f97316, var(--voice), var(--type), var(--gaze)); box-shadow: 0 0 24px #f5b13d55; }
+  .brand b { display: block; font-size: 18px; letter-spacing: .3px; }
+  .brand small { color: var(--mute); font-size: 12.5px; }
+  .tools { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+  .btn { display: inline-flex; align-items: center; gap: 6px; padding: 8px 12px; border-radius: 10px; border: 1px solid var(--line);
+    background: #14213a; color: var(--ink); cursor: pointer; font-size: 14px; white-space: nowrap; transition: background .15s, border-color .15s; }
+  .btn:hover { background: #1a2b4b; border-color: #34507f; }
+  .btn[aria-pressed="true"] { background: var(--gaze); color: #1c1407; border-color: var(--gaze); font-weight: 600; }
+  .btn.primary { background: linear-gradient(135deg, #f5b13d, #f97316); color: #1c1407; border: 0; font-weight: 700; }
+  .btn.primary[aria-pressed="true"] { background: #14213a; color: var(--ink); border: 1px solid var(--gaze); }
+  .btn.file input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+  .btn.file:focus-within { outline: 3px solid var(--gaze); outline-offset: 2px; }
+  select.btn { padding-inline-end: 8px; }
+  .sep { width: 1px; height: 26px; background: var(--line); margin: 0 4px; }
+  #status { margin: 0; padding: 7px 22px; font-size: 14px; color: var(--mute); min-height: 2.1em; }
+
+  /* ---------- Layout ---------- */
+  .layout { display: grid; grid-template-columns: minmax(0, 1fr) 330px; gap: 22px; padding: 4px 22px 60px; align-items: start; }
+  @media (max-width: 1000px) { .layout { grid-template-columns: 1fr; } }
+
+  /* ---------- Document ---------- */
+  #doc { justify-self: center; width: 100%; max-width: 880px; background: var(--paper); color: var(--text); border-radius: 18px; padding: 36px 48px;
+    box-shadow: 0 20px 60px rgba(0,0,0,.35); font-size: var(--fs); line-height: var(--lh); letter-spacing: var(--ls); word-spacing: var(--ws);
+    min-height: 70vh; outline: none; transition: background .3s, color .3s; }
+  #doc p { position: relative; margin: 0 0 .9em; padding: 6px 14px; border-radius: 10px; border-inline-start: 4px solid transparent;
+    transition: opacity .35s, filter .35s, background .25s, border-color .25s, box-shadow .25s; }
+  #doc p.read { border-inline-start-color: color-mix(in srgb, var(--voice) 35%, transparent); }
+  #doc p.focus { background: color-mix(in srgb, var(--gaze) 14%, transparent); border-inline-start-color: var(--gaze); box-shadow: 0 0 0 2px color-mix(in srgb, var(--gaze) 55%, transparent); }
+  #doc p.typing { background: color-mix(in srgb, var(--type) 12%, transparent); border-inline-start-color: var(--type); box-shadow: 0 0 0 2px color-mix(in srgb, var(--type) 55%, transparent); }
+  #doc p.voice { background: color-mix(in srgb, var(--voice) 14%, transparent); border-inline-start-color: var(--voice); box-shadow: 0 0 0 2px color-mix(in srgb, var(--voice) 60%, transparent); }
+  #doc p.focus::before, #doc p.typing::before, #doc p.voice::before { position: absolute; inset-inline-start: -40px; top: 6px; font-size: 20px; }
+  #doc p.focus::before { content: "👁"; } #doc p.typing::before { content: "✍️"; } #doc p.voice::before { content: "🔊"; }
+  #doc.focusing p:not(.focus):not(.typing):not(.voice) { opacity: .28; }
+  #doc.focusing.blur p:not(.focus):not(.typing):not(.voice) { filter: blur(1.8px); }
+  ::highlight(word) { background-color: #22c55e66; color: inherit; }
+  body.sepia { --paper: #f7efdc; --text: #3d3020; }
+  body.dark { --paper: #111a2b; --text: #e3e9f3; }
+  body.comfort { --lh: 2.05; --ls: .04em; --ws: .16em; }
+
+  /* ---------- Side panel ---------- */
+  .panel { position: sticky; top: 74px; display: grid; gap: 14px; }
+  .card { background: #0f1a2ecc; border: 1px solid var(--line); border-radius: 16px; padding: 14px 16px; }
+  .card h2 { margin: 0 0 10px; font-size: 13px; letter-spacing: .8px; text-transform: uppercase; color: var(--mute); display: flex; justify-content: space-between; }
+  #mini { width: 100%; aspect-ratio: 16 / 9; border-radius: 12px; background: #050a14; display: block; }
+  .meters { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 10px; }
+  .meter { display: flex; align-items: center; gap: 6px; font-size: 12.5px; padding: 5px 8px; border-radius: 8px; background: #14213a; border: 1px solid transparent; }
+  .meter b { margin-inline-start: auto; font-weight: 600; font-variant-numeric: tabular-nums; }
+  .meter.ok { border-color: #22c55e55; } .meter.ok b { color: #4ade80; }
+  .meter.bad { border-color: #ef444466; } .meter.bad b { color: #f87171; }
+  .meter.na b { color: var(--mute); }
+  #precision { margin: 10px 0 0; font-size: 13px; color: var(--mute); }
+  #map { display: flex; flex-direction: column; gap: 4px; max-height: 300px; overflow: auto; padding: 2px; }
+  .mbar { --r: 0; position: relative; display: block; width: 100%; min-height: 6px; border-radius: 6px; border: 0; padding: 0; cursor: pointer;
+    background: linear-gradient(90deg, color-mix(in srgb, var(--voice) calc(var(--r) * 100%), #f5b13d) calc(var(--r) * 100%), #1c2a45 calc(var(--r) * 100%)); }
+  .mbar.cur { outline: 2px solid var(--gaze); outline-offset: 1px; }
+  .mbar.read::after { content: "✓"; position: absolute; inset-inline-end: 6px; top: 50%; transform: translateY(-50%); font-size: 11px; color: #0b1220; font-weight: 800; }
+  #mapSummary { margin: 10px 0 0; font-size: 13px; color: var(--mute); }
+  .gest { list-style: none; margin: 0 0 10px; padding: 0; display: grid; gap: 7px; font-size: 13.5px; }
+  .gest li { display: flex; gap: 8px; align-items: baseline; } .gest kbd { font: inherit; font-size: 12px; padding: 1px 6px; border-radius: 5px; background: #1c2a45; border: 1px solid var(--line); }
+  .opt { display: flex; align-items: center; gap: 8px; font-size: 13.5px; margin-top: 6px; cursor: pointer; }
+  .opt input { width: 16px; height: 16px; accent-color: var(--gaze); }
+  .rng { display: grid; grid-template-columns: 110px 1fr 44px; align-items: center; gap: 8px; font-size: 14px; margin-top: 4px; }
+  .rng input { accent-color: var(--gaze); width: 100%; } .rng output { text-align: end; font-variant-numeric: tabular-nums; color: var(--gaze); font-weight: 700; }
+  .card .cap { margin: 2px 0 10px; }
+
+  /* ---------- Overlays on the page ---------- */
+  #band { position: fixed; z-index: 25; pointer-events: none; display: none; border-radius: 10px; border: 2px solid var(--gaze);
+    transition: top .12s, height .12s; }
+  #gdot { position: fixed; z-index: 26; width: 26px; height: 26px; margin: -13px 0 0 -13px; border-radius: 50%; pointer-events: none; display: none;
+    background: radial-gradient(circle, #f5b13dcc 0 30%, #f5b13d33 55%, transparent 70%); }
+  #toast { position: fixed; z-index: 60; left: 50%; bottom: 28px; transform: translate(-50%, 30px); opacity: 0; pointer-events: none;
+    background: #0f1a2ef2; border: 1px solid var(--line); color: var(--ink); padding: 12px 18px; border-radius: 14px; font-size: 15px;
+    box-shadow: 0 12px 40px rgba(0,0,0,.4); transition: opacity .25s, transform .25s; max-width: 90vw; }
+  #toast.on { opacity: 1; transform: translate(-50%, 0); }
+  #video { position: fixed; width: 2px; height: 2px; opacity: 0; pointer-events: none; left: 0; top: 0; }
+
+  /* ---------- Full-screen screens ---------- */
+  .screen { position: fixed; inset: 0; z-index: 50; display: none; place-items: center; padding: 24px; background: rgba(5, 10, 20, .82); backdrop-filter: blur(6px); }
+  .screen.on { display: grid; }
+  .sheet { width: min(980px, 100%); max-height: 100%; overflow: auto; background: #0f1a2e; border: 1px solid var(--line); border-radius: 22px; padding: 28px 32px; box-shadow: 0 30px 90px rgba(0,0,0,.5); }
+  .sheet h2 { margin: 0 0 6px; font-size: 26px; }
+  .sheet .lead { margin: 0 0 20px; color: var(--mute); font-size: 15.5px; }
+  .hero { display: grid; grid-template-columns: 1.1fr 1fr; gap: 26px; align-items: center; }
+  @media (max-width: 800px) { .hero, .pf { grid-template-columns: 1fr !important; } }
+  .hero h2 { font-size: 34px; line-height: 1.15; }
+  .hero h2 span { background: linear-gradient(90deg, var(--gaze), #f97316, var(--voice)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .feat { list-style: none; padding: 0; margin: 0 0 22px; display: grid; gap: 12px; }
+  .feat li { display: flex; gap: 12px; align-items: flex-start; font-size: 15px; } .feat li span { font-size: 22px; line-height: 1; }
+  .feat li b { display: block; }
+  .row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+  .big { padding: 13px 20px; font-size: 16px; border-radius: 12px; }
+  .demo-eye { position: relative; aspect-ratio: 1; border-radius: 26px; background: radial-gradient(circle at 50% 45%, #1b2a4a, #0b1220 70%); display: grid; place-items: center; overflow: hidden; border: 1px solid var(--line); }
+  .demo-eye .iris { width: 38%; aspect-ratio: 1; border-radius: 50%; background: radial-gradient(circle, #050a14 0 28%, #3b82f6 30%, #22c55e 55%, #f5b13d 72%, #0b1220 74%);
+    box-shadow: 0 0 60px #f5b13d66; animation: look 6s ease-in-out infinite; }
+  @keyframes look { 0%,100% { transform: translate(0,0); } 20% { transform: translate(-40%, -8%); } 45% { transform: translate(40%, -8%); } 70% { transform: translate(-30%, 28%); } }
+  .note { font-size: 13px; color: var(--mute); margin: 14px 0 0; }
+  .pf { display: grid; grid-template-columns: 1.25fr 1fr; gap: 22px; }
+  .pf canvas { width: 100%; border-radius: 14px; background: #050a14; display: block; }
+  #eyes { margin-top: 10px; aspect-ratio: 4 / 1; }
+  .cap { font-size: 12.5px; color: var(--mute); margin: 6px 0 0; }
+  #checklist { list-style: none; margin: 0 0 18px; padding: 0; display: grid; gap: 8px; }
+  #checklist li { display: grid; grid-template-columns: 26px 1fr auto; gap: 4px 10px; align-items: center; padding: 9px 12px; border-radius: 12px; background: #14213a; border: 1px solid transparent; }
+  #checklist li.ok { border-color: #22c55e44; } #checklist li.bad { border-color: #ef444455; }
+  #checklist li b { font-variant-numeric: tabular-nums; font-size: 13.5px; } #checklist li.ok b { color: #4ade80; } #checklist li.bad b { color: #f87171; }
+  #checklist li small { grid-column: 2 / 4; color: #fbbf24; font-size: 12.5px; }
+  #goCalib.ready { animation: glow 1.2s ease-in-out infinite alternate; }
+  @keyframes glow { to { box-shadow: 0 0 0 6px #f5b13d44, 0 0 30px #f5b13d88; } }
+  #calib { background: #050a14; backdrop-filter: none; place-items: initial; }
+  #target { position: absolute; width: 0; height: 0; transition: left .5s cubic-bezier(.3,.7,.2,1), top .5s cubic-bezier(.3,.7,.2,1); }
+  #target::before { content: ""; position: absolute; width: 18px; height: 18px; margin: -9px; border-radius: 50%; background: #fff; box-shadow: 0 0 18px #fff; }
+  #target i { position: absolute; width: 70px; height: 70px; margin: -35px; border-radius: 50%; border: 3px solid var(--gaze); opacity: .9; }
+  #target.collect i { animation: shrink 1s linear forwards; }
+  #target.pursuit { transition: none; } #target.pursuit i { transform: scale(.45); opacity: .6; }
+  @keyframes shrink { from { transform: scale(1); opacity: .9; } to { transform: scale(.22); opacity: .2; } }
+  #calibMsg { position: absolute; left: 50%; top: 50%; transform: translate(-50%, 64px); width: min(720px, 86vw); text-align: center; font-size: 19px; margin: 0; color: #dbe5f3; }
+  #calibMsg small { display: block; color: var(--mute); font-size: 14px; margin-top: 6px; }
+  .progress { position: absolute; left: 50%; bottom: 34px; transform: translateX(-50%); width: min(520px, 80vw); height: 6px; border-radius: 6px; background: #1c2a45; overflow: hidden; }
+  .progress i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, var(--gaze), var(--voice)); transition: width .4s; }
+  #resSvg { width: 100%; max-height: 48vh; border-radius: 14px; display: block; margin: 8px 0 18px; }
+  .grade { display: inline-block; font-size: 15px; padding: 4px 12px; border-radius: 99px; font-weight: 700; margin-inline-start: 10px; vertical-align: middle; }
+  .tips { margin: 0 0 16px; padding-inline-start: 20px; color: #fbbf24; font-size: 14px; }
+  @media (prefers-reduced-motion: reduce) { *, *::before { animation: none !important; transition: none !important; } }
+</style>
+</head>
+<body>
+<header class="bar">
+  <div class="brand"><div class="logo" aria-hidden="true">👁</div>
+    <div><b>Regard</b><small>Lecteur à suivi du regard · <span lang="ar" dir="rtl">قارئ بتتبّع النظر</span></small></div></div>
+  <div class="tools" role="toolbar" aria-label="Commandes du lecteur">
+    <label class="btn file">📂 Ouvrir<input type="file" id="file" accept=".txt,.md,text/plain"></label>
+    <button class="btn" id="save" aria-label="Enregistrer le texte">💾</button>
+    <span class="sep"></span>
+    <button class="btn primary" id="cam" aria-pressed="false">📷 Activer la caméra</button>
+    <button class="btn" id="recal" hidden>🎯 Recalibrer</button>
+    <button class="btn" id="mouse" aria-pressed="false">🖱️ Souris</button>
+    <button class="btn" id="speak" aria-pressed="false">🔊 Lire</button>
+    <span class="sep"></span>
+    <select class="btn" id="mode" aria-label="Zone mise en évidence"><option value="para">¶ Paragraphe</option><option value="band">☰ Bande de lecture</option></select>
+    <select class="btn" id="focusStyle" aria-label="Style de mise en évidence"><option value="spot">Projecteur</option><option value="blur">Flou autour</option><option value="frame">Cadre seul</option></select>
+    <select class="btn" id="theme" aria-label="Thème du texte"><option value="">☀️ Clair</option><option value="sepia">📜 Sépia</option><option value="dark">🌙 Sombre</option></select>
+    <button class="btn" id="comfort" aria-pressed="false" title="Espacements adaptés à la dyslexie">Aa Confort</button>
+    <button class="btn" id="smaller" aria-label="Réduire le texte">A−</button>
+    <button class="btn" id="bigger" aria-label="Agrandir le texte">A+</button>
+    <button class="btn" id="help" aria-label="Aide">?</button>
+  </div>
+</header>
+<p id="status" role="status" aria-live="polite">Ouvrez un fichier, écrivez, ou activez la caméra.</p>
+
+<div class="layout">
+  <article id="doc" contenteditable="true" spellcheck="false" aria-label="Texte" aria-multiline="true"></article>
+  <aside class="panel" aria-label="Tableau de bord">
+    <section class="card"><h2>Ce que voit la caméra <span id="fps"></span></h2>
+      <canvas id="mini" width="480" height="270" aria-hidden="true"></canvas>
+      <div class="meters" id="meters"></div>
+      <p id="precision">Caméra éteinte.</p></section>
+    <section class="card"><h2>Réglage du suivi</h2>
+      <label class="rng"><span>🎚️ Sensibilité</span><input type="range" id="gain" min="0.6" max="2" step="0.1" value="1"><output id="gainOut"></output></label>
+      <p class="cap">Faut-il bouger beaucoup les yeux ? Augmentez. Le surlignage dépasse ? Baissez.</p>
+      <label class="rng"><span>🧘 Stabilité</span><input type="range" id="stab" min="1" max="5" step="1" value="3"><output id="stabOut"></output></label>
+      <p class="cap">Ça sautille ? Augmentez. Trop lent à suivre ? Baissez.</p>
+    </section>
+    <section class="card"><h2>Carte de lecture</h2><div id="map" role="list"></div><p id="mapSummary"></p></section>
+    <section class="card"><h2>Gestes</h2>
+      <ul class="gest">
+        <li>😌 <span><b>Fermez les yeux ½ seconde</b> : lire le paragraphe à voix haute / arrêter</span></li>
+        <li>👇 <span><b>Regardez en bas</b> de l'écran : la page défile</span></li>
+        <li>🖱️ <span><b>Cliquez en regardant</b> : le suivi devient plus précis</span></li>
+        <li>⌨️ <span><kbd>Alt</kbd>+<kbd>L</kbd> lire · <kbd>Échap</kbd> arrêter</span></li>
+      </ul>
+      <label class="opt"><input type="checkbox" id="blinkGesture" checked> Clignement long = lecture</label>
+      <label class="opt"><input type="checkbox" id="autoscroll" checked> Défilement par le regard</label>
+      <label class="opt"><input type="checkbox" id="continuous" checked> Lecture continue</label>
+      <label class="opt"><input type="checkbox" id="dot"> Montrer le point du regard</label>
+    </section>
+  </aside>
+</div>
+
+<div id="band" aria-hidden="true"></div>
+<div id="gdot" aria-hidden="true"></div>
+<div id="toast" role="status" aria-live="polite"></div>
+<video id="video" playsinline muted aria-hidden="true"></video>
+
+<!-- Welcome -->
+<div class="screen" id="welcome" role="dialog" aria-modal="true" aria-labelledby="wTitle">
+  <div class="sheet hero">
+    <div>
+      <h2 id="wTitle">Lisez avec <span>vos yeux</span>.</h2>
+      <p class="lead">Votre webcam suit votre regard : le passage que vous lisez s'éclaire, le reste s'efface. Fermez les yeux un instant et il vous est lu à voix haute, en français ou en arabe.</p>
+      <ul class="feat">
+        <li><span>👁</span><div><b>Concentration</b>Le paragraphe regardé reste net, les distractions disparaissent.</div></li>
+        <li><span>🔊</span><div><b>Lecture mains libres</b>Un clignement long lance la voix, mot par mot.</div></li>
+        <li><span>🗺️</span><div><b>Carte de lecture</b>Voyez ce que vous avez vraiment lu… et ce que vous avez sauté.</div></li>
+        <li><span>✍️</span><div><b>Écriture guidée</b>La zone où vous tapez s'éclaire en bleu.</div></li>
+      </ul>
+      <div class="row">
+        <button class="btn primary big" id="wCam">📷 Commencer avec la caméra</button>
+        <button class="btn big" id="wMouse">🖱️ Essayer avec la souris</button>
+        <button class="btn big" id="wSkip">Juste lire</button>
+      </div>
+      <p class="note">🔒 Les images de la caméra sont analysées sur votre ordinateur et ne sont jamais envoyées.</p>
+    </div>
+    <div class="demo-eye" aria-hidden="true"><div class="iris"></div></div>
+  </div>
+</div>
+
+<!-- Pre-flight check -->
+<div class="screen" id="preflight" role="dialog" aria-modal="true" aria-labelledby="pfTitle">
+  <div class="sheet">
+    <h2 id="pfTitle">Vérification avant calibration</h2>
+    <p class="lead">Tout doit passer au vert. Les points colorés montrent ce que le modèle détecte : contour des yeux et iris.</p>
+    <div class="pf">
+      <div><canvas id="big" width="960" height="540" aria-hidden="true"></canvas>
+        <canvas id="eyes" width="960" height="240" aria-hidden="true"></canvas>
+        <p class="cap">Zoom sur vos yeux : les cercles doivent rester collés à vos iris quand vous regardez à gauche, à droite, en haut, en bas.</p></div>
+      <div><ul id="checklist"></ul>
+        <div class="row"><button class="btn primary big" id="goCalib" disabled>Lancer la calibration</button><button class="btn big" id="pfCancel">Annuler</button></div></div>
+    </div>
+  </div>
+</div>
+
+<!-- Calibration -->
+<div class="screen" id="calib" aria-hidden="true">
+  <div id="target"><i></i></div>
+  <p id="calibMsg"></p>
+  <div class="progress"><i id="calibBar"></i></div>
+</div>
+
+<!-- Results -->
+<div class="screen" id="results" role="dialog" aria-modal="true" aria-labelledby="rTitle">
+  <div class="sheet">
+    <h2 id="rTitle">Calibration terminée <span class="grade" id="grade"></span></h2>
+    <p class="lead" id="gradeText"></p>
+    <svg id="resSvg" role="img" aria-label="Points visés et positions estimées du regard"></svg>
+    <ul class="tips" id="tips"></ul>
+    <div class="row"><button class="btn primary big" id="startReading">👁 Commencer la lecture</button><button class="btn big" id="redo">🎯 Recommencer</button></div>
+  </div>
+</div>
+
+<script type="module">
+// =====================================================================================
+// Settings
+// =====================================================================================
+const MP = 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.4.0';
+const MODEL = 'https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task';
+const FAKE = new URLSearchParams(location.search).has('fake'); // demo without a camera: a simulated face follows the mouse
+const DWELL_MS = 300, TYPING_HOLD_MS = 1500;
+const $ = id => document.getElementById(id);
+const doc = $('doc'), video = $('video');
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const say = msg => { $('status').textContent = msg; };
+let toastTimer = 0;
+function toast(msg, ms = 2600) { const t = $('toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove('on'), ms); }
+const median = a => { const s = [...a].sort((x, y) => x - y); return s[s.length >> 1]; };
+const show = id => { $(id).classList.add('on'); const b = $(id).querySelector('.btn.primary:not([disabled])'); b?.focus(); };
+const hide = id => $(id).classList.remove('on');
+
+// =====================================================================================
+// Gaze math: eye + head pose -> screen point, fitted by calibration
+// =====================================================================================
+// MediaPipe face-mesh indices. Eye A: corners 33/133, lids 159/145, iris 468. Eye B: 362/263, 386/374, iris 473.
+const EYES = [{ c1: 33, c2: 133, top: 159, bottom: 145, iris: 468 }, { c1: 362, c2: 263, top: 386, bottom: 374, iris: 473 }];
+function eye(lm, e) {
+  const a = lm[e.c1], b = lm[e.c2], i = lm[e.iris], t = lm[e.top], d = lm[e.bottom];
+  const ax = b.x - a.x, ay = b.y - a.y, len2 = ax * ax + ay * ay, len = Math.sqrt(len2);
+  if (len2 < 1e-8) return null;
+  const px = i.x - a.x, py = i.y - a.y, mx = (t.x + d.x) / 2 - a.x, my = (t.y + d.y) / 2 - a.y;
+  return {
+    h: (px * ax + py * ay) / len2,                                  // iris along the eye: left / right
+    v: ((py * ax - px * ay) - (my * ax - mx * ay)) / len2,          // iris vs lid centre, in the eye's own frame: up / down
+    open: Math.hypot(d.x - t.x, d.y - t.y) / len,                   // eye opening: follows up / down, drops on blinks
+  };
+}
+function measure(res) {
+  const lm = res.faceLandmarks?.[0];
+  if (!lm || lm.length < 478) return null;
+  const A = eye(lm, EYES[0]), B = eye(lm, EYES[1]);
+  if (!A || !B) return null;
+  const m = res.facialTransformationMatrixes?.[0]?.data;             // head pose: rotation terms + translation
+  let head = [0, 0, 0, 0, 0, 0, 0];
+  if (m) {
+    const colMajor = Math.abs(m[14]) > Math.abs(m[11]);
+    const t = colMajor ? [m[12], m[13], m[14]] : [m[3], m[7], m[11]];
+    head = [m[2], m[6], m[8], m[9], t[0] / 10, t[1] / 10, t[2] / 10];
+  }
+  // MediaPipe blendshapes: gaze directions learned by the model itself. Much steadier than raw iris
+  // position for up/down, the weakest axis of webcam eye tracking. Also a reliable blink signal.
+  const bs = {};
+  for (const c of res.faceBlendshapes?.[0]?.categories || []) bs[c.categoryName] = c.score;
+  const g = k => bs[k] ?? 0;
+  return { h: (A.h + B.h) / 2, v: (A.v + B.v) / 2, open: (A.open + B.open) / 2, head,
+    hA: A.h, vA: A.v, hB: B.h, vB: B.v,
+    bsH: g('eyeLookInLeft') + g('eyeLookOutRight') - g('eyeLookOutLeft') - g('eyeLookInRight'),
+    bsV: g('eyeLookUpLeft') + g('eyeLookUpRight') - g('eyeLookDownLeft') - g('eyeLookDownRight'),
+    blink: (g('eyeBlinkLeft') + g('eyeBlinkRight')) / 2, hasBs: 'eyeBlinkLeft' in bs,
+    nose: [lm[1].x, lm[1].y], iod: Math.hypot(lm[33].x - lm[263].x, lm[33].y - lm[263].y) };
+}
+const isBlink = (r, refOpen) => (r.hasBs ? r.blink > 0.45 : !!refOpen && r.open < 0.55 * refOpen);
+function features(r) {
+  const { h, v, open, head, bsH, bsV } = r;
+  return [1, r.hA, r.vA, r.hB, r.vB, open, bsH, bsV, bsH * bsH, bsV * bsV, bsH * bsV,
+    h * h, v * v, h * v, h * head[2], v * head[3], ...head, ...r.nose, r.iod];
+}
+function solve(A, b) {
+  const n = b.length, M = A.map((r, i) => [...r, b[i]]);
+  for (let c = 0; c < n; c++) {
+    let p = c; for (let r = c + 1; r < n; r++) if (Math.abs(M[r][c]) > Math.abs(M[p][c])) p = r;
+    [M[c], M[p]] = [M[p], M[c]];
+    if (Math.abs(M[c][c]) < 1e-12) continue;
+    for (let r = 0; r < n; r++) { if (r === c) continue; const k = M[r][c] / M[c][c]; for (let j = c; j <= n; j++) M[r][j] -= k * M[c][j]; }
+  }
+  return M.map((r, i) => (Math.abs(r[i]) < 1e-12 ? 0 : r[n] / r[i]));
+}
+/** Standardised ridge regression for screen x and y at once (bias not penalised). */
+function fitModel(samples, lambda = 0.02) {
+  const X = samples.map(s => features(s.r)), n = X.length, d = X[0].length, mean = Array(d).fill(0), sd = Array(d).fill(1);
+  for (let j = 1; j < d; j++) {
+    let s = 0; for (const r of X) s += r[j]; mean[j] = s / n;
+    let q = 0; for (const r of X) q += (r[j] - mean[j]) ** 2; sd[j] = Math.max(1e-4, Math.sqrt(q / n));
+  }
+  const A = Array.from({ length: d }, () => Array(d).fill(0)), bx = Array(d).fill(0), by = Array(d).fill(0);
+  const z = Array(d);
+  X.forEach((r, k) => {
+    for (let j = 0; j < d; j++) z[j] = j ? (r[j] - mean[j]) / sd[j] : 1;
+    for (let i = 0; i < d; i++) { bx[i] += z[i] * samples[k].x; by[i] += z[i] * samples[k].y; for (let j = i; j < d; j++) A[i][j] += z[i] * z[j]; }
+  });
+  for (let i = 0; i < d; i++) { for (let j = 0; j < i; j++) A[i][j] = A[j][i]; if (i) A[i][i] += lambda * n; }
+  const wx = solve(A, bx), wy = solve(A, by);
+  return r => {
+    const f = features(r); let x = 0, y = 0;
+    for (let j = 0; j < d; j++) { const v = j ? (f[j] - mean[j]) / sd[j] : 1; x += wx[j] * v; y += wy[j] * v; }
+    return { x, y };
+  };
+}
+/**
+ * Pick the regularisation by cross-validation: hide one calibration dot at a time, fit on the rest,
+ * measure how far the prediction lands from the hidden dot. Keeps the setting that predicts best.
+ */
+function cvFit(samples) {
+  const groups = [...new Set(samples.filter(s => s.g >= 0).map(s => s.g))];
+  let best = { lambda: 0.02, err: null, oof: [] };
+  if (groups.length >= 5) for (const lambda of [0.002, 0.007, 0.02, 0.06, 0.2]) {
+    const errs = [], oof = [];
+    for (const g of groups) {
+      const test = samples.filter(s => s.g === g), m = fitModel(samples.filter(s => s.g !== g), lambda), pr = test.map(s => m(s.r));
+      const px = median(pr.map(p => p.x)), py = median(pr.map(p => p.y));
+      oof.push({ px, py, x: test[0].x, y: test[0].y });
+      errs.push(Math.hypot(px - test[0].x, py - test[0].y));
+    }
+    const e = median(errs);
+    if (best.err === null || e < best.err) best = { lambda, err: e, oof };
+  }
+  const raw = fitModel(samples, best.lambda), stretch = gainCorrection(best.oof);
+  return { model: r => stretch(raw(r)), ...best, gain: stretch.gain };
+}
+/**
+ * Noisy eye measurements make any regression "shrink" its answers towards the centre of the screen:
+ * small eye movements barely move the cursor and the edges are hard to reach. On dots the model did
+ * not train on, we measure that shrinkage (predicted spread vs real spread) and stretch it back.
+ */
+function gainCorrection(oof) {
+  const id = p => p; id.gain = [1, 1];
+  if (oof.length < 5) return id;
+  const axis = (a, b) => {
+    const ma = a.reduce((s, v) => s + v, 0) / a.length, mb = b.reduce((s, v) => s + v, 0) / b.length;
+    let cov = 0, va = 0; a.forEach((v, i) => { cov += (v - ma) * (b[i] - mb); va += (v - ma) ** 2; });
+    const s = va > 1e-6 ? cov / va : 1, k = Math.max(0.9, Math.min(2.2, 1 + 0.85 * (s - 1)));   // damped and bounded
+    return { k, ma, mb };
+  };
+  const X = axis(oof.map(o => o.px), oof.map(o => o.x)), Y = axis(oof.map(o => o.py), oof.map(o => o.y));
+  const f = p => ({ x: X.mb + X.k * (p.x - X.ma), y: Y.mb + Y.k * (p.y - Y.ma) });
+  f.gain = [X.k, Y.k];
+  return f;
+}
+/**
+ * Fixation filter: eyes rest (fixations) then jump (saccades). While the gaze stays inside a circle
+ * we average it, which removes the jitter. A jump is accepted only after `confirm` consistent frames
+ * outside, so one or two noisy frames no longer make the highlight leap.
+ */
+function fixationFilter(radius = 70, maxN = 14, confirm = 3) {
+  let c = null, n = 0, pend = [];
+  return p => {
+    if (!c) { c = { ...p }; n = 1; return c; }
+    if (Math.hypot(p.x - c.x, p.y - c.y) < radius) {
+      n = Math.min(n + 1, maxN); c = { x: c.x + (p.x - c.x) / n, y: c.y + (p.y - c.y) / n }; pend = []; return c;
+    }
+    pend.push(p);
+    const m = { x: pend.reduce((s, q) => s + q.x, 0) / pend.length, y: pend.reduce((s, q) => s + q.y, 0) / pend.length };
+    if (pend.some(q => Math.hypot(q.x - m.x, q.y - m.y) > radius)) pend = [p];        // scattered: noise, not a real jump
+    else if (pend.length >= confirm) { c = m; n = pend.length; pend = []; }
+    return c;
+  };
+}
+function cleanPoint(list, checkEyes = true) {              // drop blinks and outliers (median / MAD rule)
+  if (list.length < 5) return list;
+  const openMed = median(list.map(r => r.open));
+  let out = list.filter(r => r.open > 0.6 * openMed && !(r.hasBs && r.blink > 0.45));
+  if (checkEyes) for (const k of ['h', 'v']) {
+    const m = median(out.map(r => r[k])), mad = Math.max(1e-4, median(out.map(r => Math.abs(r[k] - m))));
+    out = out.filter(r => Math.abs(r[k] - m) < 3 * mad);
+  }
+  return out;
+}
+function oneEuro(minCutoff = 0.6, beta = 0.004, dCutoff = 1) { // steady on a line, quick on jumps
+  let x = null, dx = 0, last = 0;
+  const alpha = (c, dt) => 1 / (1 + 1 / (2 * Math.PI * c * dt));
+  return (v, now) => {
+    if (x === null) { x = v; last = now; return v; }
+    const dt = Math.max(1e-3, (now - last) / 1000); last = now;
+    dx += alpha(dCutoff, dt) * ((v - x) / dt - dx);
+    x += alpha(minCutoff + beta * Math.abs(dx), dt) * (v - x);
+    return x;
+  };
+}
+function smoother(minCutoff = 0.6) { const fx = oneEuro(minCutoff), fy = oneEuro(minCutoff); return (p, now) => ({ x: fx(p.x, now), y: fy(p.y, now) }); }
+
+// =====================================================================================
+// Text: open, edit, save, display comfort
+// =====================================================================================
+let fileName = 'texte.txt', fontPx = 21;
+function render(text) {
+  doc.replaceChildren(...text.replace(/\r\n?/g, '\n').split(/\n\s*\n/).filter(b => b.trim()).map(block => {
+    const p = document.createElement('p');
+    p.dir = 'auto';
+    block.split('\n').forEach((line, i) => { if (i) p.append(document.createElement('br')); p.append(line); });
+    return p;
+  }));
+  attn.clear(); renderMap();
+}
+const plainText = () => [...doc.children].map(p => p.innerText.replace(/\n$/, '')).join('\n\n');
+async function openFile(file) {
+  if (!file) return;
+  fileName = file.name; render(await file.text());
+  say(`« ${file.name} » ouvert : ${doc.children.length} paragraphes.`); toast(`📂 ${file.name}`);
+}
+$('file').onchange = e => openFile(e.target.files[0]);
+doc.addEventListener('dragover', e => e.preventDefault());
+doc.addEventListener('drop', e => { if (e.dataTransfer.files[0]) { e.preventDefault(); openFile(e.dataTransfer.files[0]); } });
+$('save').onclick = () => {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([plainText()], { type: 'text/plain;charset=utf-8' }));
+  a.download = fileName; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  toast(`💾 Enregistré : ${fileName}`);
+};
+document.execCommand('defaultParagraphSeparator', false, 'p');
+const setFont = px => { fontPx = Math.max(14, Math.min(40, px)); document.documentElement.style.setProperty('--fs', fontPx + 'px'); };
+$('bigger').onclick = () => setFont(fontPx + 2);
+$('smaller').onclick = () => setFont(fontPx - 2);
+$('theme').onchange = e => { document.body.classList.remove('sepia', 'dark'); if (e.target.value) document.body.classList.add(e.target.value); };
+$('comfort').onclick = e => { const on = document.body.classList.toggle('comfort'); e.currentTarget.setAttribute('aria-pressed', on); };
+const langOf = p => { const t = p.textContent; return (t.match(/[؀-ۿ]/g) || []).length * 2 > (t.match(/[A-Za-zÀ-ÿ]/g) || []).length ? 'ar' : 'fr'; };
+
+// =====================================================================================
+// Focus engine: which paragraph is looked at / typed in
+// =====================================================================================
+let active = false, source = null;           // source: 'cam' | 'mouse' | null
+let gaze = null, candidate = null, since = 0, typingUntil = 0, bandY = null;
+let focusP = null, focusKind = null;
+const mode = () => $('mode').value, focusStyle = () => $('focusStyle').value;
+
+function paragraphAt(x, y) {                  // forgiving: webcam gaze is imprecise, take the nearest paragraph vertically
+  const r = doc.getBoundingClientRect();
+  if (x < r.left - 200 || x > r.right + 200 || y < r.top - 60 || y > r.bottom + 60) return null;
+  let best = null, bestD = Infinity;
+  for (const p of doc.children) {
+    const b = p.getBoundingClientRect();
+    const d = y < b.top ? b.top - y : y > b.bottom ? y - b.bottom : 0;
+    if (d < bestD) { bestD = d; best = p; }
+  }
+  return bestD < 90 ? best : null;
+}
+function caretParagraph() {
+  const s = getSelection(); let n = s.rangeCount ? s.anchorNode : null;
+  while (n && n.parentNode !== doc) n = n.parentNode;
+  return n && n.nodeType === 1 ? n : null;
+}
+function caretY() {
+  const s = getSelection();
+  if (!s.rangeCount || !doc.contains(s.anchorNode)) return null;
+  const range = s.getRangeAt(0).cloneRange(); range.collapse(true);
+  const rect = range.getClientRects()[0] || (s.anchorNode.nodeType === 1 ? s.anchorNode : s.anchorNode.parentElement).getBoundingClientRect();
+  return rect.top + rect.height / 2;
+}
+function setFocus(p, kind) {
+  if (p === focusP && kind === focusKind) return;
+  doc.querySelectorAll('p.focus, p.typing').forEach(x => x.classList.remove('focus', 'typing'));
+  focusP = p; focusKind = p ? kind : null;
+  if (p) p.classList.add(kind === 'typing' ? 'typing' : 'focus');
+}
+function onGaze(p) {
+  gaze = p;
+  if (performance.now() < typingUntil) return;
+  if (mode() === 'band') { bandY = p.y; setFocus(null); return; }
+  if (focusP && focusKind === 'gaze') {        // hysteresis: stay while the gaze is still near
+    const b = focusP.getBoundingClientRect();
+    if (p.y > b.top - 28 && p.y < b.bottom + 28 && p.x > b.left - 200 && p.x < b.right + 200) { candidate = null; return; }
+  }
+  const z = paragraphAt(p.x, p.y);
+  if (z !== candidate) { candidate = z; since = performance.now(); return; }
+  if (z && performance.now() - since >= DWELL_MS) setFocus(z, 'gaze');
+}
+function onTyping() {
+  typingUntil = performance.now() + TYPING_HOLD_MS;
+  if (mode() === 'band') { const y = caretY(); if (y !== null) bandY = y; }
+  else { const p = caretParagraph(); if (p) setFocus(p, 'typing'); }
+}
+doc.addEventListener('keyup', onTyping);
+doc.addEventListener('input', onTyping);
+doc.addEventListener('click', onTyping);
+$('mode').onchange = () => { setFocus(null); bandY = null; };
+
+// =====================================================================================
+// Reading map: time spent on each paragraph
+// =====================================================================================
+const attn = new Map();
+const words = p => Math.max(1, (p.textContent.match(/\S+/g) || []).length);
+function renderMap() {
+  $('map').replaceChildren(...[...doc.children].map((p, i) => {
+    const b = document.createElement('button');
+    b.className = 'mbar'; b.setAttribute('role', 'listitem'); b._p = p;
+    b.setAttribute('aria-label', `Aller au paragraphe ${i + 1}`);
+    b.onclick = () => p.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    return b;
+  }));
+  updateMap();
+}
+new MutationObserver(() => renderMap()).observe(doc, { childList: true });
+function updateMap() {
+  const ps = [...doc.children], total = ps.reduce((s, p) => s + p.offsetHeight, 0) || 1;
+  let read = 0, ms = 0;
+  for (const b of $('map').children) {
+    const p = b._p; if (!p) continue;
+    const t = attn.get(p) || 0, ratio = Math.min(1, t / (words(p) * 220));
+    ms += t;
+    b.style.setProperty('--r', ratio.toFixed(3));
+    b.style.height = Math.max(7, Math.min(42, p.offsetHeight / total * 280)) + 'px';
+    b.classList.toggle('cur', p === focusP || (mode() === 'band' && p === paragraphAt(doc.getBoundingClientRect().left + 40, bandY ?? -999)));
+    const isRead = ratio >= 0.45; b.classList.toggle('read', isRead); p.classList.toggle('read', isRead);
+    if (isRead) read++;
+    b.title = `${words(p)} mots · ${(t / 1000).toFixed(1)} s de regard`;
+  }
+  const min = Math.floor(ms / 60000), sec = Math.round(ms / 1000) % 60;
+  $('mapSummary').textContent = ps.length ? `${read}/${ps.length} paragraphes lus · ${min ? min + ' min ' : ''}${sec} s de lecture` : '';
+}
+
+// =====================================================================================
+// Read aloud, word by word (CSS Custom Highlight API: no change to the text)
+// =====================================================================================
+let speechOn = false, speaking = null;
+function textMap(p) {
+  let text = ''; const map = [];
+  (function walk(n) { for (const c of n.childNodes) {
+    if (c.nodeType === 3) { map.push({ node: c, start: text.length }); text += c.data; }
+    else if (c.nodeName === 'BR') text += '\n'; else walk(c);
+  } })(p);
+  return { text, map };
+}
+function markWord(map, text, idx, len) {
+  if (!window.CSS?.highlights) return;
+  if (!len) len = (text.slice(idx).match(/^\S+/) || [' '])[0].length;
+  const e = [...map].reverse().find(m => m.start <= idx);
+  if (!e || idx - e.start >= e.node.data.length) return;
+  const r = new Range(); r.setStart(e.node, idx - e.start); r.setEnd(e.node, Math.min(e.node.data.length, idx - e.start + len));
+  CSS.highlights.set('word', new Highlight(r));
+}
+const clearWord = () => window.CSS?.highlights?.delete('word');
+function voiceFor(lang) {
+  const vs = speechSynthesis.getVoices().filter(v => v.lang.toLowerCase().startsWith(lang));
+  return vs.find(v => /natural|online|neural|google/i.test(v.name)) || vs[0] || null;
+}
+function speakP(p) {
+  const { text, map } = textMap(p);
+  if (!text.trim()) { const n = p.nextElementSibling; return n && speechOn ? speakP(n) : stopSpeech(); }
+  const u = new SpeechSynthesisUtterance(text), lang = langOf(p), v = voiceFor(lang);
+  u.lang = lang === 'ar' ? 'ar-SA' : 'fr-FR'; if (v) u.voice = v;
+  if (!v && lang === 'ar') toast('ℹ️ Aucune voix arabe installée sur cet ordinateur (Paramètres Windows → Heure et langue → Voix).', 5000);
+  u.onboundary = e => { if (!e.name || e.name === 'word') markWord(map, text, e.charIndex, e.charLength); };
+  u.onend = u.onerror = () => {
+    if (speaking !== p) return;
+    p.classList.remove('voice'); speaking = null; clearWord();
+    const n = p.nextElementSibling;
+    if (speechOn && $('continuous').checked && n) speakP(n); else stopSpeech();
+  };
+  speaking = p; p.classList.add('voice');
+  const b = p.getBoundingClientRect(); if (b.top < 80 || b.bottom > innerHeight) p.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  speechSynthesis.speak(u);
+}
+function startSpeech() {
+  const p = focusP || (bandY !== null && paragraphAt(doc.getBoundingClientRect().left + 40, bandY)) || caretParagraph()
+    || [...doc.children].find(x => x.getBoundingClientRect().bottom > 90);
+  if (!p) return toast('Rien à lire.');
+  speechOn = true; $('speak').setAttribute('aria-pressed', 'true'); $('speak').textContent = '⏹ Arrêter';
+  speechSynthesis.cancel(); speakP(p);
+}
+function stopSpeech() {
+  speechOn = false; $('speak').setAttribute('aria-pressed', 'false'); $('speak').textContent = '🔊 Lire';
+  const s = speaking; speaking = null; s?.classList.remove('voice'); speechSynthesis.cancel(); clearWord();
+}
+const toggleSpeech = () => (speechOn ? stopSpeech() : startSpeech());
+$('speak').onclick = toggleSpeech;
+speechSynthesis.getVoices(); speechSynthesis.onvoiceschanged = () => speechSynthesis.getVoices();
+
+// =====================================================================================
+// Mouse simulation
+// =====================================================================================
+const onMouse = e => onGaze({ x: e.clientX, y: e.clientY });
+function setMouse(on) {
+  if (on) stopCamera();
+  $('mouse').setAttribute('aria-pressed', on);
+  removeEventListener('pointermove', onMouse);
+  if (on) { addEventListener('pointermove', onMouse); active = true; source = 'mouse'; say('Simulation : la souris joue le rôle du regard.'); }
+  else if (source === 'mouse') { active = false; source = null; gaze = null; setFocus(null); }
+}
+$('mouse').onclick = () => setMouse($('mouse').getAttribute('aria-pressed') !== 'true');
+
+// =====================================================================================
+// Camera, face landmarks, quality checks
+// =====================================================================================
+let pursuitBuf = null, fix = fixationFilter(), bestLambda = 0.02, precisionPx = 80;
+// Stability 1..5: bigger fixation circle, more frames to confirm a jump, heavier smoothing.
+const STAB = { radius: [0.6, 0.8, 1, 1.3, 1.7], confirm: [2, 2, 3, 4, 5], cutoff: [1.6, 1, 0.6, 0.4, 0.25] };
+function makeFilters() {
+  const s = +$('stab').value - 1;
+  fix = fixationFilter(Math.max(35, Math.min(200, precisionPx * 0.9 * STAB.radius[s])), 14, STAB.confirm[s]);
+  smooth = smoother(STAB.cutoff[s]);
+}
+for (const [id, out, fmt] of [['gain', 'gainOut', v => '×' + (+v).toFixed(1)], ['stab', 'stabOut', v => v]]) {
+  const el = $(id), saved = localStorage.getItem('regard-' + id);
+  if (saved) el.value = saved;
+  $(out).textContent = fmt(el.value);
+  el.oninput = () => { $(out).textContent = fmt(el.value); localStorage.setItem('regard-' + id, el.value); if (id === 'stab') makeFilters(); };
+}
+let landmarker = null, stream = null, model = null, smooth = smoother(), last = null, lastLm = null, lastFace = 0, warned = false;
+let collecting = null, calibSamples = [], clickSamples = [], camOn = false, ref = null, poseWarnAt = 0, calibrating = false;
+let cW = innerWidth, cH = innerHeight, targetPos = { x: 0, y: 0 }, closedAt = 0, fakeMouse = { x: innerWidth / 2, y: innerHeight / 2 }, lastFakeT = 0;
+const Q = { det: [], nose: [], times: [], lum: null, bg: null, iris: 0, n: 0 };
+
+async function startCamera() {
+  setMouse(false);
+  $('cam').disabled = true;
+  try {
+    if (!FAKE) {
+      if (!window.isSecureContext || !navigator.mediaDevices?.getUserMedia)
+        throw Object.assign(new Error(), { name: 'Insecure' });
+      say('Autorisez l\'accès à la caméra…');
+      stream = await navigator.mediaDevices.getUserMedia({ video: { width: { ideal: 1280 }, height: { ideal: 720 }, facingMode: 'user' } });
+      video.srcObject = stream; await video.play();
+      if (!landmarker) {
+        say('Chargement du modèle de visage (une seule fois, ~4 Mo)…'); toast('⏳ Chargement du modèle de visage…');
+        const { FaceLandmarker, FilesetResolver } = await import(MP + '/vision_bundle.mjs');
+        const files = await FilesetResolver.forVisionTasks(MP + '/wasm');
+        const opts = d => ({ baseOptions: { modelAssetPath: MODEL, delegate: d }, runningMode: 'VIDEO', numFaces: 1, outputFacialTransformationMatrixes: true, outputFaceBlendshapes: true });
+        try { landmarker = await FaceLandmarker.createFromOptions(files, opts('GPU')); }
+        catch { landmarker = await FaceLandmarker.createFromOptions(files, opts('CPU')); }
+      }
+    }
+    camOn = true; source = 'cam';
+    $('cam').setAttribute('aria-pressed', 'true'); $('cam').textContent = '📷 Arrêter'; $('recal').hidden = false;
+    say(FAKE ? 'Mode démonstration : visage simulé (suit la souris).' : 'Caméra active. Vérifiez que tout passe au vert.');
+    openPreflight();
+  } catch (e) {
+    stopCamera();
+    say(e.name === 'Insecure' ? 'Caméra bloquée sur cette page : ouvrez http://localhost:5173 (lancez « npm start »).'
+      : e.name === 'NotAllowedError' ? 'Accès à la caméra refusé : autorisez-le (icône 🎥 dans la barre d\'adresse), ou essayez la souris.'
+      : e.name === 'NotFoundError' ? 'Aucune caméra trouvée. Essayez la simulation à la souris.'
+      : e.name === 'NotReadableError' ? 'La caméra est utilisée par une autre application (Teams, Zoom…). Fermez-la et réessayez.'
+      : `Impossible de démarrer le suivi : ${e.message}`);
+    toast('⚠️ ' + $('status').textContent, 6000);
+  } finally { $('cam').disabled = false; }
+}
+function stopCamera() {
+  camOn = false; model = null; collecting = null; calibrating = false; lastLm = null;
+  if (source === 'cam') { active = false; source = null; gaze = null; setFocus(null); }
+  stream?.getTracks().forEach(t => t.stop()); stream = null;
+  ['preflight', 'calib', 'results'].forEach(hide);
+  $('cam').setAttribute('aria-pressed', 'false'); $('cam').textContent = '📷 Activer la caméra'; $('recal').hidden = true;
+  $('precision').textContent = 'Caméra éteinte.';
+}
+$('cam').onclick = () => (camOn ? (stopCamera(), say('Caméra arrêtée.')) : startCamera());
+$('recal').onclick = () => openPreflight();
+
+function fakeFrame() {                       // a synthetic face whose eyes look at the target (calibration) or the mouse
+  const g = calibrating ? targetPos : fakeMouse, n = () => (Math.random() - 0.5) * 0.006;
+  const ex = g.x / innerWidth - 0.5, ey = g.y / innerHeight - 0.5;
+  const hA = 0.5 + 0.25 * ex + 0.05 * ex * ex + n(), hB = 0.5 + 0.25 * ex + 0.05 * ex * ex + n(), vA = 0.12 * ey + n(), vB = 0.12 * ey + n();
+  return { h: (hA + hB) / 2, v: (vA + vB) / 2, hA, hB, vA, vB, open: 0.3 - 0.05 * ey + n(),
+    bsH: 0.9 * ex + n() * 8, bsV: -1.1 * ey + n() * 8, blink: 0.05, hasBs: true,
+    head: [0, 0, 0, 0, n(), n(), -5], nose: [0.5 + n(), 0.5 + n()], iod: 0.11 };
+}
+addEventListener('pointermove', e => { fakeMouse = { x: e.clientX, y: e.clientY }; });
+
+let lastVideoTime = -1;
+function detect() {
+  if (!camOn) return;
+  const now = performance.now();
+  let r;
+  if (FAKE) { if (now - lastFakeT < 33) return; lastFakeT = now; r = fakeFrame(); lastLm = null; }
+  else {
+    if (!landmarker || video.readyState < 2 || video.currentTime === lastVideoTime) return;
+    lastVideoTime = video.currentTime;
+    const res = landmarker.detectForVideo(video, now);
+    lastLm = res.faceLandmarks?.[0] || null; r = measure(res);
+  }
+  trackQuality(now, r);
+  if ($('preflight').classList.contains('on')) { paint($('big')); paintEyes($('eyes')); } else if (!calibrating) paint($('mini'));
+  if (!r) {
+    if (now - lastFace > 1500 && !warned && active) { warned = true; say('Visage non détecté : placez-vous face à la caméra, bien éclairé.'); }
+    return;
+  }
+  if (warned) { warned = false; say('Visage retrouvé.'); }
+  lastFace = now; last = { r, t: now };
+  if (collecting) collecting.push(r);
+  if (pursuitBuf) pursuitBuf.push({ r, t: now });
+  if (!model || !active || calibrating) return;
+  // Long blink (eyes closed 0.35 – 1.5 s) = read aloud / stop. Normal blinks last ~0.15 s.
+  const closed = isBlink(r, ref?.open);
+  if (closed) { if (!closedAt) closedAt = now; return; }
+  if (closedAt) {
+    const d = now - closedAt; closedAt = 0;
+    if (d > 350 && d < 1500 && $('blinkGesture').checked) { toast(speechOn ? '😌 Clignement long → arrêt' : '😌 Clignement long → lecture à voix haute'); toggleSpeech(); }
+  }
+  if (ref && now > poseWarnAt && (Math.abs(r.iod - ref.iod) / ref.iod > 0.18 || Math.hypot(r.nose[0] - ref.nose[0], r.nose[1] - ref.nose[1]) > 0.12)) {
+    poseWarnAt = now + 9000; toast('↩️ Vous avez bougé : revenez à votre position, ou recalibrez.', 4000);
+  }
+  const p = model(r), sx = innerWidth / cW, sy = innerHeight / cH, g = +$('gain').value;
+  // User sensitivity: stretch around the screen centre (more = smaller eye movements move further).
+  const x = (cW / 2 + g * (p.x - cW / 2)) * sx, y = (cH / 2 + g * (p.y - cH / 2)) * sy;
+  onGaze(smooth(fix({ x: Math.max(-40, Math.min(innerWidth + 40, x)), y: Math.max(-40, Math.min(innerHeight + 40, y)) }), now));
+}
+
+// ---------- Quality ----------
+const off = document.createElement('canvas'); off.width = 96; off.height = 54;
+function trackQuality(now, r) {
+  Q.det.push([now, !!r]); while (Q.det.length && now - Q.det[0][0] > 1500) Q.det.shift();
+  Q.times.push(now); while (Q.times.length && now - Q.times[0] > 1000) Q.times.shift();
+  if (r) { Q.nose.push([now, r.nose]); } while (Q.nose.length && now - Q.nose[0][0] > 1000) Q.nose.shift();
+  Q.r = r;
+  const lm = lastLm;
+  if (lm && video.videoWidth) Q.iris = Math.hypot((lm[469].x - lm[471].x) * video.videoWidth, (lm[469].y - lm[471].y) * video.videoHeight);
+  if (lm && ++Q.n % 10 === 0) {
+    const c = off.getContext('2d', { willReadFrequently: true }); c.drawImage(video, 0, 0, 96, 54);
+    const d = c.getImageData(0, 0, 96, 54).data;
+    let x0 = 1, x1 = 0, y0 = 1, y1 = 0; for (const p of lm) { x0 = Math.min(x0, p.x); x1 = Math.max(x1, p.x); y0 = Math.min(y0, p.y); y1 = Math.max(y1, p.y); }
+    let fi = 0, fn = 0, bi = 0, bn = 0;
+    for (let y = 0; y < 54; y++) for (let x = 0; x < 96; x++) {
+      const k = (y * 96 + x) * 4, L = 0.299 * d[k] + 0.587 * d[k + 1] + 0.114 * d[k + 2];
+      if (x / 96 >= x0 && x / 96 <= x1 && y / 54 >= y0 && y / 54 <= y1) { fi += L; fn++; } else { bi += L; bn++; }
+    }
+    Q.lum = fn ? fi / fn : null; Q.bg = bn ? bi / bn : null;
+  }
+}
+function quality() {
+  if (FAKE) return [['face', '🙂', 'Visage', true, 'simulé'], ['light', '💡', 'Lumière', true, 'simulée'], ['dist', '📏', 'Distance', true, 'ok'],
+    ['center', '🎯', 'Centrage', true, 'ok'], ['iris', '👁', 'Iris', true, 'ok'], ['still', '🧘', 'Stabilité', true, 'ok'], ['fps', '⚡', 'Vitesse', true, '30 i/s']]
+    .map(([k, i, l, ok, v]) => ({ k, icon: i, label: l, ok, val: v }));
+  const rate = Q.det.length ? Q.det.filter(d => d[1]).length / Q.det.length : 0, r = Q.r, fps = Q.times.length;
+  const nx = Q.nose.map(n => n[1][0]), ny = Q.nose.map(n => n[1][1]);
+  const sd = a => { if (a.length < 5) return 1; const m = a.reduce((s, v) => s + v, 0) / a.length; return Math.sqrt(a.reduce((s, v) => s + (v - m) ** 2, 0) / a.length); };
+  const still = Math.max(sd(nx), sd(ny));
+  const L = [];
+  L.push({ k: 'face', icon: '🙂', label: 'Visage détecté', ok: rate > 0.85, val: Math.round(rate * 100) + ' %',
+    tip: 'Mettez-vous face à la caméra, rien devant les yeux (cheveux, main).' });
+  const back = Q.lum !== null && Q.bg !== null && Q.bg - Q.lum > 45;
+  L.push({ k: 'light', icon: '💡', label: 'Lumière sur le visage', ok: Q.lum !== null && Q.lum >= 70 && Q.lum <= 225 && !back,
+    val: Q.lum === null ? '—' : Math.round(Q.lum / 2.55) + ' %',
+    tip: Q.lum === null ? '' : back ? 'Contre-jour : la lumière est derrière vous. Tournez-vous vers la fenêtre ou allumez une lampe devant vous.'
+      : Q.lum < 70 ? 'Trop sombre : allumez une lampe face à vous (derrière l\'écran).' : 'Trop de lumière directe : baissez-la ou éloignez la lampe.' });
+  L.push({ k: 'dist', icon: '📏', label: 'Distance', ok: !!r && r.iod >= 0.065 && r.iod <= 0.21, val: r ? (r.iod < 0.065 ? 'trop loin' : r.iod > 0.21 ? 'trop près' : 'bonne') : '—',
+    tip: r && r.iod > 0.21 ? 'Reculez un peu (50–70 cm de l\'écran).' : 'Rapprochez-vous (50–70 cm de l\'écran).' });
+  L.push({ k: 'center', icon: '🎯', label: 'Visage centré', ok: !!r && Math.abs(r.nose[0] - 0.5) < 0.16 && Math.abs(r.nose[1] - 0.5) < 0.22, val: r ? 'ok' : '—',
+    tip: 'Placez votre visage au milieu de l\'image ; la caméra doit être à hauteur des yeux.' });
+  L.push({ k: 'iris', icon: '👁', label: 'Taille de l\'iris', ok: Q.iris >= 9, val: lastLm ? Math.round(Q.iris) + ' px' : '—',
+    tip: 'Iris trop petit à l\'image : rapprochez-vous, nettoyez l\'objectif, ou utilisez une caméra HD.' });
+  L.push({ k: 'still', icon: '🧘', label: 'Tête stable', ok: still < 0.006, val: Q.nose.length > 4 ? (still < 0.006 ? 'oui' : 'bouge') : '—',
+    tip: 'Gardez la tête immobile (appuyez-vous au dossier).' });
+  L.push({ k: 'fps', icon: '⚡', label: 'Vitesse', ok: fps >= 15, val: fps + ' i/s',
+    tip: 'Calcul trop lent : fermez des onglets, branchez le chargeur.' });
+  return L;
+}
+function renderQuality() {
+  const L = quality();
+  $('meters').replaceChildren(...L.map(q => { const d = document.createElement('div'); d.className = 'meter ' + (q.val === '—' ? 'na' : q.ok ? 'ok' : 'bad');
+    d.title = q.ok ? '' : q.tip; d.innerHTML = `<span>${q.icon}</span>${q.label.split(' ')[0]}<b>${q.val}</b>`; return d; }));
+  $('fps').textContent = camOn ? `${Q.times.length} i/s` : '';
+  return L;
+}
+
+// ---------- Drawing what the model sees ----------
+const EYE_A = [33, 7, 163, 144, 145, 153, 154, 155, 133, 173, 157, 158, 159, 160, 161, 246];
+const EYE_B = [362, 382, 381, 380, 374, 373, 390, 249, 263, 466, 388, 387, 386, 385, 384, 398];
+const OVAL = [10, 338, 297, 332, 284, 251, 389, 356, 454, 323, 361, 288, 397, 365, 379, 378, 400, 377, 152, 148, 176, 149, 150, 136, 172, 58, 132, 93, 234, 127, 162, 21, 54, 103, 67, 109];
+function paint(cv, crop = { x0: 0, x1: 1, y0: 0, y1: 1 }, mesh = true) {
+  const c = cv.getContext('2d'), w = cv.width, h = cv.height, vw = video.videoWidth, vh = video.videoHeight;
+  c.fillStyle = '#050a14'; c.fillRect(0, 0, w, h);
+  if (FAKE || !vw) {
+    c.fillStyle = '#93a4bd'; c.font = `600 ${Math.round(h / 11)}px system-ui`; c.textAlign = 'center';
+    c.fillText(FAKE ? 'Démonstration : visage simulé' : 'Caméra éteinte', w / 2, h / 2); return;
+  }
+  c.save(); c.translate(w, 0); c.scale(-1, 1);
+  c.drawImage(video, crop.x0 * vw, crop.y0 * vh, (crop.x1 - crop.x0) * vw, (crop.y1 - crop.y0) * vh, 0, 0, w, h);
+  c.restore();
+  const lm = lastLm;
+  if (!lm) {
+    c.fillStyle = 'rgba(239,68,68,.92)'; c.font = `700 ${Math.round(h / 10)}px system-ui`; c.textAlign = 'center';
+    c.fillText('Aucun visage détecté', w / 2, h / 2); return;
+  }
+  const X = p => (crop.x1 - p.x) / (crop.x1 - crop.x0) * w, Y = p => (p.y - crop.y0) / (crop.y1 - crop.y0) * h;
+  const good = quality().filter(q => ['face', 'iris', 'light'].includes(q.k)).every(q => q.ok);
+  const col = good ? '#22c55e' : '#f59e0b';
+  const poly = idx => { c.beginPath(); idx.forEach((k, i) => (i ? c.lineTo(X(lm[k]), Y(lm[k])) : c.moveTo(X(lm[k]), Y(lm[k])))); c.closePath(); c.stroke(); };
+  if (mesh) { c.strokeStyle = 'rgba(255,255,255,.4)'; c.lineWidth = Math.max(1, w / 480); c.setLineDash([4, 5]); poly(OVAL); c.setLineDash([]); }
+  c.strokeStyle = col; c.lineWidth = Math.max(1.5, w / 300); poly(EYE_A); poly(EYE_B);
+  for (const [ci, ei] of [[468, 469], [473, 474]]) {
+    const cx = X(lm[ci]), cy = Y(lm[ci]), rr = Math.hypot(cx - X(lm[ei]), cy - Y(lm[ei]));
+    c.beginPath(); c.arc(cx, cy, rr, 0, 7); c.stroke();
+    c.fillStyle = col; c.beginPath(); c.arc(cx, cy, Math.max(2, rr / 4), 0, 7); c.fill();
+  }
+}
+function paintEyes(cv) {                         // zoom on both eyes
+  const lm = lastLm, vw = video.videoWidth, vh = video.videoHeight;
+  if (!lm || !vw) return paint(cv);
+  const pts = [...EYE_A, ...EYE_B].map(k => lm[k]);
+  let x0 = Math.min(...pts.map(p => p.x)), x1 = Math.max(...pts.map(p => p.x));
+  const pad = (x1 - x0) * 0.15; x0 -= pad; x1 += pad;
+  const cy = pts.reduce((s, p) => s + p.y, 0) / pts.length, hh = (x1 - x0) * vw * (cv.height / cv.width) / vh;
+  paint(cv, { x0, x1, y0: cy - hh / 2, y1: cy + hh / 2 }, false);
+}
+
+// =====================================================================================
+// Pre-flight, calibration, results
+// =====================================================================================
+let pfOpenedAt = 0;
+function openPreflight() {
+  if (!camOn) return;
+  hide('results'); active = false; setFocus(null); pfOpenedAt = performance.now(); allOkSince = 0; show('preflight');
+}
+let allOkSince = 0;
+function updatePreflight() {
+  const L = quality(), ok = L.every(q => q.ok), now = performance.now();
+  $('checklist').replaceChildren(...L.map(q => { const li = document.createElement('li'); li.className = q.val === '—' ? '' : q.ok ? 'ok' : 'bad';
+    li.innerHTML = `<span>${q.val === '—' ? '⏳' : q.ok ? '✅' : '⚠️'}</span><span>${q.icon} ${q.label}</span><b>${q.val}</b>${!q.ok && q.tip ? `<small>${q.tip}</small>` : ''}`; return li; }));
+  const btn = $('goCalib');
+  if (ok) { allOkSince ||= now; } else allOkSince = 0;
+  if (ok && now - allOkSince > 700) { btn.disabled = false; btn.classList.add('ready'); btn.textContent = '✅ Tout est prêt — lancer la calibration'; }
+  else if (now - pfOpenedAt > 6000) { btn.disabled = false; btn.classList.remove('ready'); btn.textContent = 'Continuer quand même'; }
+  else { btn.disabled = true; btn.classList.remove('ready'); btn.textContent = 'Lancer la calibration'; }
+}
+$('goCalib').onclick = () => { hide('preflight'); calibrate(); };
+$('pfCancel').onclick = () => { hide('preflight'); if (model) active = true; };
+
+async function lookAt(x, y, html, settle, ms) {
+  const t = $('target');
+  targetPos = { x, y }; t.style.left = x + 'px'; t.style.top = y + 'px'; t.classList.remove('collect');
+  $('calibMsg').innerHTML = html;
+  await sleep(settle);
+  void t.offsetWidth; t.classList.add('collect'); collecting = [];
+  await sleep(ms);
+  const got = collecting; collecting = null; return got;
+}
+/**
+ * Smooth pursuit: the dot glides along a Lissajous curve and the eyes follow it. Hundreds of distinct
+ * screen positions in 16 s (vs 13 with fixed dots), which lets the model fit the screen edges.
+ * The eyes trail a moving target by ~0.1 s, so each frame is paired with where the dot was 110 ms earlier.
+ */
+async function pursuit(W, H, run, ms = 22000) {
+  // Slow on purpose (~2 screen widths in 22 s): the eyes follow a slow target smoothly, a fast one in jerks.
+  const t = $('target'), LAG = 110;
+  const path = s => ({ x: (0.5 + 0.43 * Math.sin(2 * Math.PI * 2 * s + Math.PI / 2)) * W, y: (0.5 + 0.41 * Math.sin(2 * Math.PI * 1.5 * s)) * H });
+  const p0 = path(0);
+  t.classList.remove('collect', 'pursuit'); targetPos = p0; t.style.left = p0.x + 'px'; t.style.top = p0.y + 'px';
+  $('calibMsg').innerHTML = 'Suivez des yeux le point qui se déplace, sans bouger la tête <small>تابع النقطة المتحركة بعينيك دون تحريك رأسك</small>';
+  await sleep(900);
+  t.classList.add('pursuit'); pursuitBuf = [];
+  const t0 = performance.now();
+  while (run() && performance.now() - t0 < ms) {
+    const p = path((performance.now() - t0) / ms);
+    targetPos = p; t.style.left = p.x + 'px'; t.style.top = p.y + 'px';
+    await new Promise(r => requestAnimationFrame(r));
+  }
+  const buf = pursuitBuf || []; pursuitBuf = null; t.classList.remove('pursuit');
+  const openMed = buf.length ? median(buf.map(b => b.r.open)) : 0, out = [];
+  for (const { r, t: ft } of buf) {
+    const s = (ft - LAG - t0) / ms;
+    if (s < 1000 / ms || s > 1 || r.open < 0.6 * openMed || (r.hasBs && r.blink > 0.45)) continue; // 1st second: eyes catching up
+    const p = path(s); out.push({ r, x: p.x, y: p.y, g: -1 });
+  }
+  return out;
+}
+async function calibrate() {
+  calibrating = true; active = false; model = null; calibSamples = []; clickSamples = []; makeFilters(); ref = null;
+  cW = innerWidth; cH = innerHeight;
+  show('calib');
+  let cancelled = false;
+  const esc = e => { if (e.key === 'Escape') cancelled = true; };
+  addEventListener('keydown', esc);
+  const run = () => camOn && !cancelled, W = cW, H = cH, TOTAL = 21;
+  let step = 0; const bar = () => { $('calibBar').style.width = (++step / TOTAL * 100) + '%'; };
+  $('calibBar').style.width = '0';
+  const vres = [];
+  try {
+    const pts = [];
+    for (const fy of [0.07, 0.5, 0.93]) for (const fx of [0.06, 0.5, 0.94]) pts.push([fx, fy]);
+    pts.push([0.28, 0.28], [0.72, 0.28], [0.28, 0.72], [0.72, 0.72]);
+    pts.sort(() => Math.random() - 0.5);
+    for (let i = 0; i < pts.length && run(); i++) {
+      const [x, y] = [pts[i][0] * W, pts[i][1] * H];
+      say(`Calibration : point ${i + 1} sur ${pts.length}.`);
+      const got = await lookAt(x, y, `Fixez le point jusqu'à ce que le cercle se referme <small>${i + 1} / ${pts.length} · ثبّت نظرك على النقطة · Échap pour annuler</small>`, 650, 1000);
+      for (const r of cleanPoint(got)) calibSamples.push({ r, x, y, g: i }); bar();
+    }
+    if (run()) {
+      say('Calibration : suivez le point qui se déplace.');
+      calibSamples.push(...await pursuit(W, H, run)); bar();
+    }
+    for (const [fx, fy] of [[0.5, 0.5], [0.5, 0.15]]) {        // eyes fixed, head moving: teaches eyes vs head apart
+      if (!run()) break;
+      say('Calibration : gardez les yeux sur le point en bougeant doucement la tête.');
+      const got = await lookAt(fx * W, fy * H, 'Gardez les yeux sur le point et bougez <b>doucement</b> la tête ← → ↑ ↓ <small>حرّك رأسك ببطء مع إبقاء عينيك على النقطة</small>', 700, 2600);
+      for (const r of cleanPoint(got, false)) calibSamples.push({ r, x: fx * W, y: fy * H, g: -2 }); bar();
+    }
+    if (!run()) return;
+    if (calibSamples.filter(s => s.g >= 0).length < 80) { hide('calib'); say('Calibration échouée : visage trop peu détecté.'); toast('⚠️ Visage trop peu détecté : vérifiez la lumière.', 5000); openPreflight(); return; }
+    $('calibMsg').innerHTML = 'Calcul du modèle… <small>جارٍ الحساب</small>'; await sleep(30);
+    let fit = cvFit(calibSamples); model = fit.model;
+    const vpts = [[0.5, 0.5], [0.25, 0.38], [0.75, 0.38], [0.33, 0.8], [0.67, 0.8]], extra = [];
+    for (let i = 0; i < vpts.length && run(); i++) {
+      const [x, y] = [vpts[i][0] * W, vpts[i][1] * H];
+      say(`Vérification : point ${i + 1} sur ${vpts.length}.`);
+      const got = cleanPoint(await lookAt(x, y, `Vérification de la précision <small>${i + 1} / ${vpts.length} · التحقق من الدقة</small>`, 650, 900));
+      bar();
+      if (got.length < 3) continue;
+      const pred = got.map(model);
+      vres.push({ x, y, px: median(pred.map(p => p.x)), py: median(pred.map(p => p.y)) });
+      for (const r of got) extra.push({ r, x, y, g: 100 + i });
+    }
+    if (!run()) { model = null; return; }
+    calibSamples.push(...extra);
+    fit = cvFit(calibSamples); model = fit.model; bestLambda = fit.lambda;
+    ref = { open: median(calibSamples.map(s => s.r.open)), iod: median(calibSamples.map(s => s.r.iod)),
+      nose: [median(calibSamples.map(s => s.r.nose[0])), median(calibSamples.map(s => s.r.nose[1]))] };
+  } finally {
+    removeEventListener('keydown', esc); collecting = null; calibrating = false; hide('calib');
+    if (cancelled) { say('Calibration annulée.'); openPreflight(); }
+  }
+  if (model) showResults(vres);
+}
+function showResults(vres) {
+  const errs = vres.map(v => Math.hypot(v.px - v.x, v.py - v.y)), err = errs.length ? Math.round(median(errs)) : null;
+  const lineH = fontPx * 1.75;
+  const g = err === null ? ['—', '#93a4bd'] : err < 70 ? ['Excellent 🎯', '#22c55e'] : err < 110 ? ['Bon 👍', '#84cc16'] : err < 170 ? ['Moyen', '#f59e0b'] : ['Faible', '#ef4444'];
+  $('grade').textContent = g[0]; $('grade').style.background = g[1] + '33'; $('grade').style.color = g[1];
+  $('gradeText').textContent = err === null ? 'Précision non mesurée.'
+    : `Erreur médiane : ${err} px, soit environ ${(err / lineH).toFixed(1)} ligne(s) de texte. ` +
+      (err < 110 ? 'Le suivi par paragraphe va bien fonctionner.' : 'Le mode « Bande de lecture » est activé : il tolère mieux l\'imprécision.');
+  if (err !== null && err >= 110) { $('mode').value = 'band'; setFocus(null); }
+  precisionPx = err ?? 80; makeFilters();                                 // fixation circle sized to the measured precision
+  const sw = cW / 320;
+  $('resSvg').setAttribute('viewBox', `0 0 ${cW} ${cH}`);
+  $('resSvg').innerHTML = `<rect width="${cW}" height="${cH}" rx="${sw * 8}" fill="#050a14"/>` +
+    `<text x="${cW / 2}" y="${cH - sw * 8}" fill="#93a4bd" font-size="${sw * 7}" text-anchor="middle">○ point visé   ● regard estimé</text>` +
+    vres.map((v, i) => `<circle cx="${v.x}" cy="${v.y}" r="${Math.max(sw * 6, errs[i])}" fill="#f5b13d14" stroke="#f5b13d55" stroke-width="${sw}"/>
+      <line x1="${v.x}" y1="${v.y}" x2="${v.px}" y2="${v.py}" stroke="#f5b13d" stroke-width="${sw * 1.2}"/>
+      <circle cx="${v.x}" cy="${v.y}" r="${sw * 5}" fill="none" stroke="#fff" stroke-width="${sw * 1.4}"/>
+      <circle cx="${v.px}" cy="${v.py}" r="${sw * 4}" fill="#f5b13d"/>
+      <text x="${v.x + sw * 8}" y="${v.y - sw * 7}" fill="#dbe5f3" font-size="${sw * 7}">${Math.round(errs[i])} px</text>`).join('');
+  const tips = err !== null && err >= 110 ? quality().filter(q => !q.ok && q.tip).map(q => q.tip) : [];
+  if (err !== null && err >= 110 && !tips.length) tips.push('Pendant la calibration, fixez bien chaque point jusqu\'à ce que le cercle se referme.', 'Éclairez votre visage de face et gardez la tête immobile.');
+  $('tips').replaceChildren(...tips.map(t => Object.assign(document.createElement('li'), { textContent: t })));
+  $('precision').textContent = err === null ? 'Calibré.' : `Précision : ≈ ${err} px (${g[0]})`;
+  say(err === null ? 'Calibration terminée.' : `Calibration terminée : précision ≈ ${err} px.`);
+  show('results');
+}
+$('startReading').onclick = () => { hide('results'); active = true; toast('👁 Lisez ! Fermez les yeux ½ s pour écouter le paragraphe.', 4000); };
+$('redo').onclick = () => { hide('results'); openPreflight(); };
+
+// Every click is a free calibration point: we almost always look where we click.
+addEventListener('pointerdown', e => {
+  if (source !== 'cam' || !model || !active || !last || performance.now() - last.t > 150) return;
+  clickSamples.push({ r: last.r, x: e.clientX * cW / innerWidth, y: e.clientY * cH / innerHeight });
+  if (clickSamples.length > 40) clickSamples.shift();
+  model = fitModel([...calibSamples, ...clickSamples.flatMap(s => Array(10).fill(s))], bestLambda);
+});
+
+// =====================================================================================
+// Welcome, shortcuts, main loop
+// =====================================================================================
+const closeWelcome = () => { hide('welcome'); localStorage.setItem('regard-welcome', '1'); };
+$('wCam').onclick = () => { closeWelcome(); startCamera(); };
+$('wMouse').onclick = () => { closeWelcome(); setMouse(true); toast('🖱️ Bougez la souris sur le texte : elle joue le rôle du regard.'); };
+$('wSkip').onclick = () => { closeWelcome(); doc.focus(); };
+$('help').onclick = () => show('welcome');
+addEventListener('keydown', e => {
+  if (e.altKey && e.key.toLowerCase() === 'l') { e.preventDefault(); toggleSpeech(); }
+  else if (e.key === 'Escape') { if (speechOn) stopSpeech(); else if ($('welcome').classList.contains('on')) closeWelcome();
+    else if ($('preflight').classList.contains('on')) $('pfCancel').click(); else if ($('results').classList.contains('on')) $('startReading').click(); }
+});
+
+let lastDraw = performance.now(), lowSince = 0, highSince = 0, scrollCool = 0, slow = 0;
+function draw(now) {
+  const dt = now - lastDraw; lastDraw = now;
+  const typing = now < typingUntil;
+  if (!typing && focusKind === 'typing') setFocus(active ? candidate : null, 'gaze');
+  const band = $('band'), dim = focusStyle() !== 'frame';
+  const showBand = mode() === 'band' && bandY !== null && (active || typing);
+  if (showBand) {
+    const d = doc.getBoundingClientRect(), h = fontPx * 1.75 * 3.2;
+    const top = Math.max(d.top, Math.min(d.bottom - h, bandY - h / 2));
+    Object.assign(band.style, { display: 'block', left: d.left + 10 + 'px', width: d.width - 20 + 'px', top: top + 'px', height: h + 'px',
+      borderColor: typing ? 'var(--type)' : 'var(--gaze)', boxShadow: dim ? '0 0 0 100vmax rgba(5,10,20,.45)' : 'none' });
+  } else band.style.display = 'none';
+  doc.classList.toggle('focusing', mode() === 'para' && dim && !!(focusP || speaking));
+  doc.classList.toggle('blur', focusStyle() === 'blur');
+  const gd = $('gdot');
+  if (gaze && active && $('dot').checked) Object.assign(gd.style, { display: 'block', left: gaze.x + 'px', top: gaze.y + 'px' }); else gd.style.display = 'none';
+  // Reading time per paragraph.
+  if (active && !typing && dt < 200) {
+    const p = mode() === 'band' ? (bandY !== null ? paragraphAt(doc.getBoundingClientRect().left + 40, bandY) : null) : focusKind === 'gaze' ? focusP : null;
+    if (p) attn.set(p, (attn.get(p) || 0) + dt);
+  }
+  // Hands-free scrolling (camera only: a mouse near the toolbar would scroll by mistake).
+  if (source === 'cam' && active && $('autoscroll').checked && !typing && gaze && !speaking) {
+    if (gaze.y > innerHeight * 0.8) { lowSince ||= now; if (now - lowSince > 1100 && now > scrollCool) { scrollBy({ top: innerHeight * 0.42, behavior: 'smooth' }); scrollCool = now + 1500; lowSince = 0; } } else lowSince = 0;
+    if (gaze.y < 110 && scrollY > 0) { highSince ||= now; if (now - highSince > 1100 && now > scrollCool) { scrollBy({ top: -innerHeight * 0.42, behavior: 'smooth' }); scrollCool = now + 1500; highSince = 0; } } else highSince = 0;
+  }
+  if (now - slow > 300) {
+    slow = now; updateMap();
+    if (camOn) renderQuality(); else { $('meters').replaceChildren(); paint($('mini')); }
+    if ($('preflight').classList.contains('on')) updatePreflight();
+  }
+}
+(function loop(now) { detect(); draw(now || performance.now()); requestAnimationFrame(loop); })();
+
+// =====================================================================================
+// Start
+// =====================================================================================
+render(`Bienvenue dans Regard. Ce lecteur suit vos yeux grâce à la webcam : le paragraphe que vous lisez s'éclaire, le reste s'efface doucement.
+
+Pour commencer, cliquez sur « Activer la caméra ». Un écran de vérification vous montre ce que voit le modèle : tout doit passer au vert. Suivez ensuite le point des yeux pendant la calibration, environ une minute.
+
+Fermez les yeux une demi-seconde : le paragraphe regardé vous est lu à voix haute, et chaque mot s'allume pendant qu'il est prononcé. Refermez-les pour arrêter.
+
+À droite, la carte de lecture montre les paragraphes que vous avez vraiment lus. Ceux que vous avez sautés restent gris.
+
+Vous pouvez aussi écrire : le paragraphe où se trouve le curseur s'éclaire en bleu. Ouvrez votre propre fichier texte avec « Ouvrir », puis enregistrez-le avec la disquette.
+
+مرحبا بكم في «نظرة». يتابع هذا القارئ عينيك عبر الكاميرا: تبرز الفقرة التي تقرؤها ويخفت الباقي.
+
+أغمض عينيك نصف ثانية لتُقرأ لك الفقرة بصوت عالٍ، كلمة بكلمة.`);
+if (!localStorage.getItem('regard-welcome') || FAKE) show('welcome');
+</script>
+</body>
+</html>

@@ -1,0 +1,9 @@
+{
+  "name": "regard",
+  "version": "1.0.0",
+  "description": "Lecteur à suivi du regard par webcam : met en évidence le passage lu, lecture à voix haute au clignement (FR/AR)",
+  "scripts": {
+    "start": "node serve.mjs"
+  },
+  "license": "MIT"
+}
