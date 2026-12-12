@@ -1,6 +1,6 @@
 # Pipeline graph
 
-Generated from `agent/a11y_agent/graph.py` (`python -m a11y_agent.graph`). The same table drives the LangGraph engine (`A11Y_ENGINE=langgraph`), and a test checks it against the transitions in `orchestrator.py`.
+Generated from `agent/a11y_agent/graph.py` (`python -m a11y_agent.graph`). The same table drives the LangGraph engine (the default; `A11Y_ENGINE=native` runs the plain loop), and a test checks it against the transitions in `orchestrator.py`.
 
 ```mermaid
 flowchart LR

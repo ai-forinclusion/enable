@@ -259,8 +259,14 @@ def main() -> None:
         (REPORTS / f).unlink(missing_ok=True)
     config = json.loads((ROOT / "a11y.config.json").read_text(encoding="utf-8"))
     run = Run(config, S(a.until), a.skip_build)
-    engine = os.environ.get("A11Y_ENGINE", "native")
-    if engine == "langgraph":            # same handlers, run by LangGraph's runtime (pip install langgraph)
+    engine = os.environ.get("A11Y_ENGINE", "langgraph")   # same handlers either way; native = the plain while loop
+    if engine == "langgraph":
+        try:
+            import langgraph  # noqa: F401
+        except ImportError:              # a run on stage never dies on a missing package
+            print("engine: langgraph not installed (pip install -e agent[graph]), using the native loop")
+            engine = "native"
+    if engine == "langgraph":
         from .graph import run_graph
         end = run_graph(run)
     else:

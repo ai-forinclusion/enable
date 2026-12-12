@@ -10,7 +10,7 @@ pytest.importorskip("langgraph")
 
 
 def test_edges_match_the_orchestrator_source():
-    src = (Path(graph.__file__).parent / "orchestrator.py").read_text()
+    src = (Path(graph.__file__).parent / "orchestrator.py").read_text(encoding="utf-8")
     found: dict[str, set[str]] = {}
     current = None
     for line in src.splitlines():

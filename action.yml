@@ -80,7 +80,7 @@ runs:
       run: |
         cd "$GITHUB_ACTION_PATH"
         npm ci --no-audit --no-fund
-        pip install -q -e "agent[llm]"
+        pip install -q -e "agent[llm,graph]"
 
     - name: Install the project's app
       shell: bash
