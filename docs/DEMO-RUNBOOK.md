@@ -57,3 +57,5 @@ Rule: **start in A, fall back to B without comment.** The audience never needs t
 
 ## Never say
 "compliant", "conforme", "100 %", "certified", "0 violations". Say the measured numbers from the PR: "13 of 13 automatically detected barriers fixed and verified on the demo app" (re-check the number in tonight's PR before saying it).
+
+<!-- CI dry run, 2026-12-12 -->
