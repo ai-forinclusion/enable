@@ -18,7 +18,7 @@ export default function Inscription() {
   return (
     <main className="card">
       <header className="brand">
-        <img src="/img/logo.svg" className="logo" />
+        <img src="/img/logo.svg" className="logo" alt="Logo de l'Université El Amal" />
         <div>
           <h1>Inscription universitaire 2026-2027</h1>
           <p className="sub">Université El Amal — site de démonstration</p>
@@ -29,8 +29,8 @@ export default function Inscription() {
         <label htmlFor="nom">Nom et prénom</label>
         <input id="nom" value={nom} onChange={(e) => setNom(e.target.value)} autoComplete="name" />
 
-        <div className="lbl">Numéro de CIN</div>
-        <input value={cin} onChange={(e) => setCin(e.target.value)} inputMode="numeric" maxLength={8} />
+        <label className="lbl" htmlFor="numero-de-cin">Numéro de CIN</label>
+        <input id="numero-de-cin" value={cin} onChange={(e) => setCin(e.target.value)} inputMode="numeric" maxLength={8} />
         <p className="hint">8 chiffres, tels qu'ils figurent au recto de la carte.</p>
 
         <label htmlFor="faculte">Faculté</label>
@@ -41,10 +41,10 @@ export default function Inscription() {
           <option value="flsh">Faculté des lettres</option>
         </select>
 
-        <div className="btn" onClick={envoyer}>Valider l'inscription</div>
+        <button type="button" className="btn" onClick={envoyer}>Valider l'inscription</button>
       </form>
 
-      <p className="resultat">{message}</p>
+      <p role="status" className="resultat">{message}</p>
     </main>
   )
 }

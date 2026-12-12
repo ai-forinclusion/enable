@@ -1,0 +1,11 @@
+--- a/demo-app/src/pages/Inscription.tsx
++++ b/demo-app/src/pages/Inscription.tsx
+@@ -44,7 +44,7 @@
+         <div className="btn" onClick={envoyer}>Valider l'inscription</div>
+       </form>
+ 
+-      <p className="resultat">{message}</p>
++      <p role="status" className="resultat">{message}</p>
+     </main>
+   )
+ }
