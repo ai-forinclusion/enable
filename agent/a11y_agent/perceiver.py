@@ -38,10 +38,16 @@ JS_LANG = r"""() => {
   const mainAr = (mainText.match(/[؀-ۿ]/g) || []).length;
   const mainLat = (mainText.match(/[A-Za-zÀ-ÿ]/g) || []).length;
   const langEl = main.closest('[lang]'), dirEl = main.closest('[dir]');
+  // Latin script: French or English by common words; too few words → unknown, never guessed.
+  const words = (mainText.toLowerCase().match(/[a-zà-ÿ']+/g) || []);
+  const FR = new Set(['le','la','les','des','du','de','et','est','une','un','pour','vous','votre','pas','sur','au','aux','dans','avec','ce','cette','qui','que','ne','à']);
+  const EN = new Set(['the','and','is','are','you','your','to','of','in','for','not','this','that','with','on','be','was','page','must','log']);
+  const fr = words.filter(w => FR.has(w)).length, en = words.filter(w => EN.has(w)).length;
+  const latinLang = (fr + en < 3) ? null : (fr > en * 1.5 ? 'fr' : (en > fr * 1.5 ? 'en' : null));
   return { lang: langEl ? langEl.getAttribute('lang') : null, dir: dirEl ? dirEl.getAttribute('dir') : null,
            html_lang: document.documentElement.getAttribute('lang'),
            css_direction: cssDir, arabic_chars: ar, latin_chars: lat,
-           content_lang: (mainAr * 2 > mainLat) ? 'ar' : 'fr',
+           content_lang: (mainAr * 2 > mainLat) ? 'ar' : latinLang,
            main_src: main.getAttribute('data-src') };
 }"""
 
@@ -79,11 +85,12 @@ def wcag_from_tags(tags: list[str]) -> list[str]:
 def lang_issues(info: dict[str, Any]) -> list[dict[str, Any]]:
     """Checks axe does not make: the declared language and direction must match the content."""
     issues = []
-    want = info["content_lang"]
+    want = info["content_lang"]   # 'ar', 'fr', 'en', or None when the text is too short to tell
     lang = (info["lang"] or "").lower()
-    if not lang.startswith(want):
+    names = {"ar": "Arabic", "fr": "French", "en": "English"}
+    if want and not lang.startswith(want):
         issues.append({"rule": "lang-mismatch", "impact": "serious", "wcag": ["3.1.1"],
-                       "message": f'Content declared lang="{info["lang"]}" but it is {"Arabic" if want == "ar" else "French"}: '
+                       "message": f'Content declared lang="{info["lang"]}" but it is {names[want]}: '
                                   "screen readers read it with the wrong voice.",
                        "data_src": info["main_src"]})
     if want == "ar" and info["dir"] != "rtl":

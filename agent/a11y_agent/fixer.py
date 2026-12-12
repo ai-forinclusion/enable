@@ -93,7 +93,7 @@ def contrast_edit(f: Finding, text: str, mem: RepoMemory) -> Edit | None:
                 why=f"{m.group(1).strip()} on {bg} = {contrast(fg, bg):.2f}:1 → nearest brand color {new} = {contrast(new, bg):.2f}:1 (≥ {need}:1)")
 
 
-SYMBOL_NAMES = {s: {"fr": "Fermer", "ar": "إغلاق"} for s in ("×", "✕", "✖", "X", "x")}
+SYMBOL_NAMES = {s: {"fr": "Fermer", "ar": "إغلاق", "en": "Close"} for s in ("×", "✕", "✖", "X", "x")}
 
 
 def tag_end(text: str, start: int) -> int:
@@ -159,7 +159,7 @@ def rule_edits(f: Finding, text: str) -> list[Edit] | str:
         inner = text[open_end:close_start]
         label = ""
         if inner.strip() in SYMBOL_NAMES:   # "×" alone is read "multiplication sign": give it a real name
-            label = f' aria-label="{SYMBOL_NAMES[inner.strip()][f.data.get("page_lang", "fr")]}"'
+            label = f' aria-label="{SYMBOL_NAMES[inner.strip()].get(f.data.get("page_lang") or "fr", "Fermer")}"'
         opening = '<button type="button"' + text[start + 1 + len(m.group(1)): open_end - 1] + label + ">"
         return [Edit(finding_id=f.id, line=ln, old=text[start:end], new=opening + inner + "</button>",
                      why="Native <button>: reachable with Tab, activated with Enter/Space, announced as a button.")]
@@ -224,7 +224,9 @@ def rule_edits(f: Finding, text: str) -> list[Edit] | str:
             return "keyboard trap: dialog element not found on this line: human fix"
         return [Edit(finding_id=f.id, line=ln, old=tag.group(0), new=f"{tag.group(0)} onKeyDown=" + guardrails.escape_key_handler(close[0], None),
                      why=f"Escape now closes the dialog with the existing {close[0]}().")]
-    return f"{f.rule} needs judgement (meaning of an image or icon): LLM fixer required"
+    if f.rule in ("image-alt", "button-name", "link-name", "svg-img-alt", "input-image-alt"):
+        return f"{f.rule} needs judgement (meaning of an image or icon): LLM fixer required"
+    return f"{f.rule}: no safe rule fix (structure or content change): human fix"
 
 
 # --- LLM prompt material ---------------------------------------------------------------

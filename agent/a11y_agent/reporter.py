@@ -183,9 +183,11 @@ def pr_body(before: dict[str, Any], verification: dict[str, Any], findings: list
     link = (lambda f, t: f"[{t}]({ev}/{f})") if ev else (lambda f, t: f"{t} : `reports/{f}`")
     stmt = (link("statement.md", "Brouillon de déclaration d'accessibilité (RGAA + tableau ACR)") if statement
             else "Brouillon de déclaration : licence Team")
+    shot = next((p["id"] for p in before.get("pages", []) if (REPORTS / f"after-{p['id']}.png").exists()),
+                (before.get("pages") or [{"id": "page"}])[0]["id"])
     L += ["", f"📄 {stmt} · "
           f"🔊 {link('voice-preview.html', 'aperçu vocal (à télécharger et ouvrir)')} · "
-          f"🖼️ captures {link('facture.png', 'avant')} / {link('after-facture.png', 'après')}", "",
+          f"🖼️ captures `{shot}` {link(shot + '.png', 'avant')} / {link('after-' + shot + '.png', 'après')}", "",
           "### 🔍 Non vérifié automatiquement", ""]
     audit = before.get("audit") or {}
     if audit.get("status") != "ok":   # honesty rule: a step that failed or did not run says so
