@@ -1,0 +1,1548 @@
+{
+  "duration_s": 29.4,
+  "evaluations": 2,
+  "resolved_by_other_fix": [],
+  "units": [
+    {
+      "file": "demo-app/src/index.css",
+      "finding_ids": [
+        "color-contrast-9ef57d37"
+      ],
+      "backend": "rules",
+      "status": "kept",
+      "error": null,
+      "checks": {
+        "apply": "ok",
+        "build": "ok",
+        "no_new_violation": "ok",
+        "layout": "ok",
+        "critic": {
+          "status": "ok",
+          "approve": true,
+          "risk": "low",
+          "concerns": []
+        },
+        "violation_gone": {
+          "color-contrast-9ef57d37": true
+        }
+      },
+      "diff": "--- a/demo-app/src/index.css\n+++ b/demo-app/src/index.css\n@@ -12,7 +12,7 @@\n .form label, .lbl { font-weight: 600; margin-top: 10px; }\n input, select { padding: 10px 12px; font-size: 16px; border: 1.5px solid #9fb6c1; border-radius: 8px; font-family: inherit; }\n input[type=checkbox] { width: 20px; height: 20px; }\n-.hint { margin: 2px 0 0; font-size: 13px; color: #b4bcc2; }\n+.hint { margin: 2px 0 0; font-size: 13px; color: #4a6572; }\n .facture { width: 260px; margin-top: 16px; }\n .btn { align-self: flex-start; margin-top: 16px; display: inline-block; border: none; font: inherit; font-size: 17px; font-weight: 600; background: #0b4f6c; color: #fff; padding: 12px 26px; border-radius: 10px; cursor: pointer; }\n .link { align-self: flex-start; background: none; border: none; padding: 0; margin-top: 12px; color: #0b4f6c; text-decoration: underline; font: inherit; cursor: pointer; }\n"
+    }
+  ],
+  "after_scan": {
+    "generated_at": "2026-12-12T09:43:04+0000",
+    "base_url": "http://localhost:4174",
+    "duration_s": 4.23,
+    "pages": [
+      {
+        "id": "inscription",
+        "title": "Inscription universitaire",
+        "url": "http://localhost:4174/inscription",
+        "screenshot": "after-inscription.png",
+        "lang": {
+          "lang": "fr",
+          "dir": null,
+          "html_lang": "fr",
+          "css_direction": "ltr",
+          "arabic_chars": 9,
+          "latin_chars": 476,
+          "content_lang": "fr",
+          "main_src": "src/pages/Inscription.tsx:19"
+        },
+        "lang_issues": [],
+        "axe": {
+          "version": "4.14.1",
+          "violations": [
+            {
+              "rule": "button-name",
+              "impact": "critical",
+              "help": "Buttons must have discernible text",
+              "wcag": [
+                "4.1.2"
+              ],
+              "help_url": "https://dequeuniversity.com/rules/axe/4.14/button-name?application=axeAPI",
+              "nodes": [
+                {
+                  "target": "button",
+                  "html": "<button type=\"button\" class=\"icon-btn\" data-src=\"src/App.tsx:12\">",
+                  "data_src": "src/App.tsx:12",
+                  "summary": "Fix any of the following:\n  Element does not have inner text that is visible to screen readers\n  aria-label attribute does not exist or is empty\n  aria-labelledby attribute does not exist, references elements that do not exist or references elements that are empty\n  Element has no title attribute\n  "
+                }
+              ]
+            },
+            {
+              "rule": "image-alt",
+              "impact": "critical",
+              "help": "Images must have alternative text",
+              "wcag": [
+                "1.1.1"
+              ],
+              "help_url": "https://dequeuniversity.com/rules/axe/4.14/image-alt?application=axeAPI",
+              "nodes": [
+                {
+                  "target": "img",
+                  "html": "<img class=\"logo\" data-src=\"src/pages/Inscription.tsx:21\" src=\"/img/logo.svg\">",
+                  "data_src": "src/pages/Inscription.tsx:21",
+                  "summary": "Fix any of the following:\n  Element does not have an alt attribute\n  aria-label attribute does not exist or is empty\n  aria-labelledby attribute does not exist, references elements that do not exist or references elements that are empty\n  Element has no title attribute\n  Element's default semantics "
+                }
+              ]
+            },
+            {
+              "rule": "label",
+              "impact": "critical",
+              "help": "Form elements must have labels",
+              "wcag": [
+                "4.1.2"
+              ],
+              "help_url": "https://dequeuniversity.com/rules/axe/4.14/label?application=axeAPI",
+              "nodes": [
+                {
+                  "target": "input[inputmode=\"numeric\"]",
+                  "html": "<input inputmode=\"numeric\" maxlength=\"8\" data-src=\"src/pages/Inscription.tsx:36\" value=\"\" style=\"\">",
+                  "data_src": "src/pages/Inscription.tsx:36",
+                  "summary": "Fix any of the following:\n  Element does not have an implicit (wrapped) <label>\n  Element does not have an explicit <label>\n  aria-label attribute does not exist or is empty\n  aria-labelledby attribute does not exist, references elements that do not exist or references elements that are empty\n  Elem"
+                }
+              ]
+            }
+          ]
+        },
+        "tab_order": [
+          {
+            "id": "m989r6c",
+            "tag": "a",
+            "data_src": "src/App.tsx:8",
+            "text": "Inscription universitaire",
+            "focus_visible": true,
+            "rect": [
+              28,
+              12,
+              181,
+              29
+            ],
+            "announced": "link \"Inscription universitaire\":"
+          },
+          {
+            "id": "emynotg",
+            "tag": "a",
+            "data_src": "src/App.tsx:8",
+            "text": "دفع فاتورة",
+            "focus_visible": true,
+            "rect": [
+              229,
+              12,
+              69,
+              29
+            ],
+            "announced": "link \"دفع فاتورة\":"
+          },
+          {
+            "id": "ny6rxee",
+            "tag": "button",
+            "data_src": "src/App.tsx:12",
+            "text": "",
+            "focus_visible": true,
+            "rect": [
+              1046,
+              12,
+              26,
+              29
+            ],
+            "announced": "button:"
+          },
+          {
+            "id": "fx0jj9x",
+            "tag": "input",
+            "data_src": "src/pages/Inscription.tsx:33",
+            "text": "",
+            "focus_visible": true,
+            "rect": [
+              242,
+              271,
+              616,
+              40
+            ],
+            "announced": "textbox \"Nom et prénom\""
+          },
+          {
+            "id": "l4kd9z2",
+            "tag": "input",
+            "data_src": "src/pages/Inscription.tsx:36",
+            "text": "",
+            "focus_visible": true,
+            "rect": [
+              242,
+              351,
+              616,
+              40
+            ],
+            "announced": "textbox"
+          },
+          {
+            "id": "ex8obdz",
+            "tag": "select",
+            "data_src": "src/pages/Inscription.tsx:40",
+            "text": "—\nFaculté des sciences\nFaculté de droit\nFaculté des lettres",
+            "focus_visible": true,
+            "rect": [
+              242,
+              454,
+              616,
+              41
+            ],
+            "announced": "combobox \"Faculté\":"
+          }
+        ],
+        "unreachable_clickables": [
+          {
+            "tag": "div",
+            "text": "Valider l'inscription",
+            "data_src": "src/pages/Inscription.tsx:50"
+          }
+        ],
+        "aria_snapshot": "- navigation:\n  - link \"Inscription universitaire\":\n    - /url: /inscription\n  - link \"دفع فاتورة\":\n    - /url: /facture\n  - button:\n    - img\n- main:\n  - img\n  - heading \"Inscription universitaire 2026-2027\" [level=1]\n  - paragraph: Université El Amal — site de démonstration\n  - paragraph: \"Nouveau : les inscriptions ferment le 30 septembre · Résultats du bac en ligne · Bourses 2026-2027 ouvertes\"\n  - text: Nom et prénom\n  - textbox \"Nom et prénom\"\n  - text: Numéro de CIN\n  - textbox\n  - paragraph: 8 chiffres, tels qu'ils figurent au recto de la carte.\n  - text: Faculté\n  - combobox \"Faculté\":\n    - option \"—\" [selected]\n    - option \"Faculté des sciences\"\n    - option \"Faculté de droit\"\n    - option \"Faculté des lettres\"\n  - paragraph: En validant, vous certifiez l'exactitude des informations saisies. Toute fausse déclaration entraîne l'annulation de l'inscription. Les données sont traitées par l'université pour la seule gestion de votre dossier.\n  - text: Valider l'inscription\n  - paragraph",
+        "duration_s": 1.65
+      },
+      {
+        "id": "facture",
+        "title": "دفع فاتورة",
+        "url": "http://localhost:4174/facture",
+        "screenshot": "after-facture.png",
+        "lang": {
+          "lang": "fr",
+          "dir": null,
+          "html_lang": "fr",
+          "css_direction": "rtl",
+          "arabic_chars": 118,
+          "latin_chars": 24,
+          "content_lang": "ar",
+          "main_src": "src/pages/Facture.tsx:22"
+        },
+        "lang_issues": [
+          {
+            "rule": "lang-mismatch",
+            "impact": "serious",
+            "wcag": [
+              "3.1.1"
+            ],
+            "message": "Content declared lang=\"fr\" but it is Arabic: screen readers read it with the wrong voice.",
+            "data_src": "src/pages/Facture.tsx:22"
+          },
+          {
+            "rule": "dir-missing",
+            "impact": "moderate",
+            "wcag": [
+              "1.3.2"
+            ],
+            "message": "Arabic content without dir=\"rtl\": right-to-left only comes from CSS, not from the document semantics.",
+            "data_src": "src/pages/Facture.tsx:22"
+          }
+        ],
+        "axe": {
+          "version": "4.14.1",
+          "violations": [
+            {
+              "rule": "button-name",
+              "impact": "critical",
+              "help": "Buttons must have discernible text",
+              "wcag": [
+                "4.1.2"
+              ],
+              "help_url": "https://dequeuniversity.com/rules/axe/4.14/button-name?application=axeAPI",
+              "nodes": [
+                {
+                  "target": ".icon-btn",
+                  "html": "<button type=\"button\" class=\"icon-btn\" data-src=\"src/App.tsx:12\">",
+                  "data_src": "src/App.tsx:12",
+                  "summary": "Fix any of the following:\n  Element does not have inner text that is visible to screen readers\n  aria-label attribute does not exist or is empty\n  aria-labelledby attribute does not exist, references elements that do not exist or references elements that are empty\n  Element has no title attribute\n  "
+                }
+              ]
+            },
+            {
+              "rule": "image-alt",
+              "impact": "critical",
+              "help": "Images must have alternative text",
+              "wcag": [
+                "1.1.1"
+              ],
+              "help_url": "https://dequeuniversity.com/rules/axe/4.14/image-alt?application=axeAPI",
+              "nodes": [
+                {
+                  "target": "img",
+                  "html": "<img class=\"facture\" data-src=\"src/pages/Facture.tsx:26\" src=\"/img/facture-steg.svg\">",
+                  "data_src": "src/pages/Facture.tsx:26",
+                  "summary": "Fix any of the following:\n  Element does not have an alt attribute\n  aria-label attribute does not exist or is empty\n  aria-labelledby attribute does not exist, references elements that do not exist or references elements that are empty\n  Element has no title attribute\n  Element's default semantics "
+                }
+              ]
+            },
+            {
+              "rule": "label",
+              "impact": "critical",
+              "help": "Form elements must have labels",
+              "wcag": [
+                "4.1.2"
+              ],
+              "help_url": "https://dequeuniversity.com/rules/axe/4.14/label?application=axeAPI",
+              "nodes": [
+                {
+                  "target": "input[inputmode=\"decimal\"]",
+                  "html": "<input inputmode=\"decimal\" data-src=\"src/pages/Facture.tsx:33\" value=\"\" style=\"\">",
+                  "data_src": "src/pages/Facture.tsx:33",
+                  "summary": "Fix any of the following:\n  Element does not have an implicit (wrapped) <label>\n  Element does not have an explicit <label>\n  aria-label attribute does not exist or is empty\n  aria-labelledby attribute does not exist, references elements that do not exist or references elements that are empty\n  Elem"
+                }
+              ]
+            }
+          ]
+        },
+        "tab_order": [
+          {
+            "id": "tgczdbu",
+            "tag": "a",
+            "data_src": "src/App.tsx:8",
+            "text": "Inscription universitaire",
+            "focus_visible": true,
+            "rect": [
+              28,
+              12,
+              181,
+              29
+            ],
+            "announced": "link \"Inscription universitaire\":"
+          },
+          {
+            "id": "pbgb4x0",
+            "tag": "a",
+            "data_src": "src/App.tsx:8",
+            "text": "دفع فاتورة",
+            "focus_visible": true,
+            "rect": [
+              229,
+              12,
+              69,
+              29
+            ],
+            "announced": "link \"دفع فاتورة\":"
+          },
+          {
+            "id": "peqp5u1",
+            "tag": "button",
+            "data_src": "src/App.tsx:12",
+            "text": "",
+            "focus_visible": true,
+            "rect": [
+              1046,
+              12,
+              26,
+              29
+            ],
+            "announced": "button:"
+          },
+          {
+            "id": "778pf8q",
+            "tag": "input",
+            "data_src": "src/pages/Facture.tsx:30",
+            "text": "",
+            "focus_visible": true,
+            "rect": [
+              242,
+              389,
+              616,
+              40
+            ],
+            "announced": "textbox \"مرجع الفاتورة\""
+          },
+          {
+            "id": "pg0t919",
+            "tag": "input",
+            "data_src": "src/pages/Facture.tsx:33",
+            "text": "",
+            "focus_visible": true,
+            "rect": [
+              242,
+              470,
+              616,
+              40
+            ],
+            "announced": "textbox"
+          },
+          {
+            "id": "nz9eodo",
+            "tag": "button",
+            "data_src": "src/pages/Facture.tsx:35",
+            "text": "اقرأ شروط الدفع",
+            "focus_visible": true,
+            "rect": [
+              745,
+              528,
+              113,
+              19
+            ],
+            "announced": "button \"اقرأ شروط الدفع\""
+          },
+          {
+            "id": "bx9r0bf",
+            "tag": "button",
+            "data_src": "src/pages/Facture.tsx:38",
+            "text": "ادفع",
+            "focus_visible": true,
+            "rect": [
+              777,
+              592,
+              81,
+              45
+            ],
+            "announced": "button \"ادفع\""
+          }
+        ],
+        "unreachable_clickables": [],
+        "aria_snapshot": "- navigation:\n  - link \"Inscription universitaire\":\n    - /url: /inscription\n  - link \"دفع فاتورة\":\n    - /url: /facture\n  - button:\n    - img\n- main:\n  - heading \"دفع فاتورة الكهرباء والغاز\" [level=1]\n  - paragraph: ادفع فاتورتك من غير ما تتنقل.\n  - img\n  - text: مرجع الفاتورة\n  - textbox \"مرجع الفاتورة\"\n  - text: المبلغ (د.ت)\n  - textbox\n  - button \"اقرأ شروط الدفع\"\n  - paragraph: لازم توافق على الشروط قبل الدفع.\n  - button \"ادفع\"\n  - paragraph",
+        "duration_s": 1.62
+      }
+    ],
+    "walks": [
+      {
+        "page": "inscription",
+        "persona": "blind",
+        "driver": "scripted",
+        "success": false,
+        "announced": false,
+        "steps": 5,
+        "error": null,
+        "duration_s": 1.31,
+        "findings": [
+          {
+            "rule": "name-missing",
+            "wcag": [
+              "4.1.2",
+              "1.3.1"
+            ],
+            "impact": "critical",
+            "message": "« Numéro de CIN » est affiché mais le lecteur d'écran n'expose aucun textbox portant ce nom.",
+            "data_src": "src/pages/Inscription.tsx:36",
+            "persona": "blind",
+            "page": "inscription"
+          }
+        ],
+        "spoken": [
+          "link \"Inscription universitaire\":",
+          "link \"دفع فاتورة\":",
+          "button:",
+          "textbox \"Nom et prénom\""
+        ],
+        "path": [
+          {
+            "key": "Tab",
+            "why": "aller à « Nom et prénom »",
+            "focus": {
+              "id": "v2i9yuz",
+              "tag": "a",
+              "text": "Inscription universitaire",
+              "data_src": "src/App.tsx:8",
+              "dialog_src": null,
+              "announced": "link \"Inscription universitaire\":"
+            }
+          },
+          {
+            "key": "Tab",
+            "why": "aller à « Nom et prénom »",
+            "focus": {
+              "id": "nwl7tmq",
+              "tag": "a",
+              "text": "دفع فاتورة",
+              "data_src": "src/App.tsx:8",
+              "dialog_src": null,
+              "announced": "link \"دفع فاتورة\":"
+            }
+          },
+          {
+            "key": "Tab",
+            "why": "aller à « Nom et prénom »",
+            "focus": {
+              "id": "vec6itn",
+              "tag": "button",
+              "text": "",
+              "data_src": "src/App.tsx:12",
+              "dialog_src": null,
+              "announced": "button:"
+            }
+          },
+          {
+            "key": "Tab",
+            "why": "aller à « Nom et prénom »",
+            "focus": {
+              "id": "5214w6l",
+              "tag": "input",
+              "text": "",
+              "data_src": "src/pages/Inscription.tsx:33",
+              "dialog_src": null,
+              "announced": "textbox \"Nom et prénom\""
+            }
+          },
+          {
+            "key": "type «Amira Ben Salah»",
+            "focus": {
+              "id": "5214w6l",
+              "tag": "input",
+              "text": "Amira Ben Salah",
+              "data_src": "src/pages/Inscription.tsx:33",
+              "dialog_src": null,
+              "announced": "textbox \"Nom et prénom\": Amira Ben Salah"
+            }
+          }
+        ]
+      },
+      {
+        "page": "inscription",
+        "persona": "keyboard",
+        "driver": "scripted",
+        "success": false,
+        "announced": false,
+        "steps": 16,
+        "error": null,
+        "duration_s": 2.0,
+        "findings": [
+          {
+            "rule": "clickable-not-focusable",
+            "wcag": [
+              "2.1.1"
+            ],
+            "impact": "critical",
+            "message": "« Valider l'inscription » ne reçoit jamais le focus avec Tab.",
+            "data_src": "src/pages/Inscription.tsx:50",
+            "persona": "keyboard",
+            "page": "inscription"
+          }
+        ],
+        "spoken": [
+          "link \"Inscription universitaire\":",
+          "link \"دفع فاتورة\":",
+          "button:",
+          "textbox \"Nom et prénom\"",
+          "textbox",
+          "combobox \"Faculté\":",
+          "link \"Inscription universitaire\":",
+          "link \"دفع فاتورة\":",
+          "button:",
+          "textbox \"Nom et prénom\": Amira Ben Salah",
+          "textbox: \"09876543\"",
+          "combobox \"Faculté\":"
+        ],
+        "path": [
+          {
+            "key": "Tab",
+            "why": "aller à « Nom et prénom »",
+            "focus": {
+              "id": "9rnu95k",
+              "tag": "a",
+              "text": "Inscription universitaire",
+              "data_src": "src/App.tsx:8",
+              "dialog_src": null,
+              "announced": "link \"Inscription universitaire\":"
+            }
+          },
+          {
+            "key": "Tab",
+            "why": "aller à « Nom et prénom »",
+            "focus": {
+              "id": "s60mk2q",
+              "tag": "a",
+              "text": "دفع فاتورة",
+              "data_src": "src/App.tsx:8",
+              "dialog_src": null,
+              "announced": "link \"دفع فاتورة\":"
+            }
+          },
+          {
+            "key": "Tab",
+            "why": "aller à « Nom et prénom »",
+            "focus": {
+              "id": "elr2561",
+              "tag": "button",
+              "text": "",
+              "data_src": "src/App.tsx:12",
+              "dialog_src": null,
+              "announced": "button:"
+            }
+          },
+          {
+            "key": "Tab",
+            "why": "aller à « Nom et prénom »",
+            "focus": {
+              "id": "bnpwjng",
+              "tag": "input",
+              "text": "",
+              "data_src": "src/pages/Inscription.tsx:33",
+              "dialog_src": null,
+              "announced": "textbox \"Nom et prénom\""
+            }
+          },
+          {
+            "key": "type «Amira Ben Salah»",
+            "focus": {
+              "id": "bnpwjng",
+              "tag": "input",
+              "text": "Amira Ben Salah",
+              "data_src": "src/pages/Inscription.tsx:33",
+              "dialog_src": null,
+              "announced": "textbox \"Nom et prénom\": Amira Ben Salah"
+            }
+          },
+          {
+            "key": "Tab",
+            "why": "aller à « Numéro de CIN »",
+            "focus": {
+              "id": "9nguyhx",
+              "tag": "input",
+              "text": "",
+              "data_src": "src/pages/Inscription.tsx:36",
+              "dialog_src": null,
+              "announced": "textbox"
+            }
+          },
+          {
+            "key": "type «09876543»",
+            "focus": {
+              "id": "9nguyhx",
+              "tag": "input",
+              "text": "09876543",
+              "data_src": "src/pages/Inscription.tsx:36",
+              "dialog_src": null,
+              "announced": "textbox: \"09876543\""
+            }
+          },
+          {
+            "key": "Tab",
+            "why": "aller à « Faculté »",
+            "focus": {
+              "id": "8t25xm8",
+              "tag": "select",
+              "text": "—\nFaculté des sciences\nFaculté de droit\nFaculté des lettres",
+              "data_src": "src/pages/Inscription.tsx:40",
+              "dialog_src": null,
+              "announced": "combobox \"Faculté\":"
+            }
+          },
+          {
+            "key": "choisir fst",
+            "focus": {
+              "id": "8t25xm8",
+              "tag": "select",
+              "text": "—\nFaculté des sciences\nFaculté de droit\nFaculté des lettres",
+              "data_src": "src/pages/Inscription.tsx:40",
+              "dialog_src": null,
+              "announced": "combobox \"Faculté\":"
+            }
+          },
+          {
+            "key": "Tab",
+            "why": "aller à « Valider l'inscription »",
+            "focus": null
+          },
+          {
+            "key": "Tab",
+            "why": "aller à « Valider l'inscription »",
+            "focus": {
+              "id": "9rnu95k",
+              "tag": "a",
+              "text": "Inscription universitaire",
+              "data_src": "src/App.tsx:8",
+              "dialog_src": null,
+              "announced": "link \"Inscription universitaire\":"
+            }
+          },
+          {
+            "key": "Tab",
+            "why": "aller à « Valider l'inscription »",
+            "focus": {
+              "id": "s60mk2q",
+              "tag": "a",
+              "text": "دفع فاتورة",
+              "data_src": "src/App.tsx:8",
+              "dialog_src": null,
+              "announced": "link \"دفع فاتورة\":"
+            }
+          },
+          {
+            "key": "Tab",
+            "why": "aller à « Valider l'inscription »",
+            "focus": {
+              "id": "elr2561",
+              "tag": "button",
+              "text": "",
+              "data_src": "src/App.tsx:12",
+              "dialog_src": null,
+              "announced": "button:"
+            }
+          },
+          {
+            "key": "Tab",
+            "why": "aller à « Valider l'inscription »",
+            "focus": {
+              "id": "bnpwjng",
+              "tag": "input",
+              "text": "Amira Ben Salah",
+              "data_src": "src/pages/Inscription.tsx:33",
+              "dialog_src": null,
+              "announced": "textbox \"Nom et prénom\": Amira Ben Salah"
+            }
+          },
+          {
+            "key": "Tab",
+            "why": "aller à « Valider l'inscription »",
+            "focus": {
+              "id": "9nguyhx",
+              "tag": "input",
+              "text": "09876543",
+              "data_src": "src/pages/Inscription.tsx:36",
+              "dialog_src": null,
+              "announced": "textbox: \"09876543\""
+            }
+          },
+          {
+            "key": "Tab",
+            "why": "aller à « Valider l'inscription »",
+            "focus": {
+              "id": "8t25xm8",
+              "tag": "select",
+              "text": "—\nFaculté des sciences\nFaculté de droit\nFaculté des lettres",
+              "data_src": "src/pages/Inscription.tsx:40",
+              "dialog_src": null,
+              "announced": "combobox \"Faculté\":"
+            }
+          }
+        ]
+      },
+      {
+        "page": "inscription",
+        "persona": "low_vision",
+        "driver": "scripted",
+        "success": false,
+        "announced": false,
+        "steps": 16,
+        "error": null,
+        "duration_s": 1.94,
+        "findings": [
+          {
+            "rule": "clickable-not-focusable",
+            "wcag": [
+              "2.1.1"
+            ],
+            "impact": "critical",
+            "message": "« Valider l'inscription » ne reçoit jamais le focus avec Tab.",
+            "data_src": "src/pages/Inscription.tsx:50",
+            "persona": "low_vision",
+            "page": "inscription"
+          }
+        ],
+        "spoken": [
+          "link \"Inscription universitaire\":",
+          "link \"دفع فاتورة\":",
+          "button:",
+          "textbox \"Nom et prénom\"",
+          "textbox",
+          "combobox \"Faculté\":",
+          "link \"Inscription universitaire\":",
+          "link \"دفع فاتورة\":",
+          "button:",
+          "textbox \"Nom et prénom\": Amira Ben Salah",
+          "textbox: \"09876543\"",
+          "combobox \"Faculté\":"
+        ],
+        "path": [
+          {
+            "key": "Tab",
+            "why": "aller à « Nom et prénom »",
+            "focus": {
+              "id": "dbejts6",
+              "tag": "a",
+              "text": "Inscription universitaire",
+              "data_src": "src/App.tsx:8",
+              "dialog_src": null,
+              "announced": "link \"Inscription universitaire\":"
+            }
+          },
+          {
+            "key": "Tab",
+            "why": "aller à « Nom et prénom »",
+            "focus": {
+              "id": "b67mofw",
+              "tag": "a",
+              "text": "دفع فاتورة",
+              "data_src": "src/App.tsx:8",
+              "dialog_src": null,
+              "announced": "link \"دفع فاتورة\":"
+            }
+          },
+          {
+            "key": "Tab",
+            "why": "aller à « Nom et prénom »",
+            "focus": {
+              "id": "3i2mmmb",
+              "tag": "button",
+              "text": "",
+              "data_src": "src/App.tsx:12",
+              "dialog_src": null,
+              "announced": "button:"
+            }
+          },
+          {
+            "key": "Tab",
+            "why": "aller à « Nom et prénom »",
+            "focus": {
+              "id": "gmlh5j1",
+              "tag": "input",
+              "text": "",
+              "data_src": "src/pages/Inscription.tsx:33",
+              "dialog_src": null,
+              "announced": "textbox \"Nom et prénom\""
+            }
+          },
+          {
+            "key": "type «Amira Ben Salah»",
+            "focus": {
+              "id": "gmlh5j1",
+              "tag": "input",
+              "text": "Amira Ben Salah",
+              "data_src": "src/pages/Inscription.tsx:33",
+              "dialog_src": null,
+              "announced": "textbox \"Nom et prénom\": Amira Ben Salah"
+            }
+          },
+          {
+            "key": "Tab",
+            "why": "aller à « Numéro de CIN »",
+            "focus": {
+              "id": "8fcyz9x",
+              "tag": "input",
+              "text": "",
+              "data_src": "src/pages/Inscription.tsx:36",
+              "dialog_src": null,
+              "announced": "textbox"
+            }
+          },
+          {
+            "key": "type «09876543»",
+            "focus": {
+              "id": "8fcyz9x",
+              "tag": "input",
+              "text": "09876543",
+              "data_src": "src/pages/Inscription.tsx:36",
+              "dialog_src": null,
+              "announced": "textbox: \"09876543\""
+            }
+          },
+          {
+            "key": "Tab",
+            "why": "aller à « Faculté »",
+            "focus": {
+              "id": "dlkz0ir",
+              "tag": "select",
+              "text": "—\nFaculté des sciences\nFaculté de droit\nFaculté des lettres",
+              "data_src": "src/pages/Inscription.tsx:40",
+              "dialog_src": null,
+              "announced": "combobox \"Faculté\":"
+            }
+          },
+          {
+            "key": "choisir fst",
+            "focus": {
+              "id": "dlkz0ir",
+              "tag": "select",
+              "text": "—\nFaculté des sciences\nFaculté de droit\nFaculté des lettres",
+              "data_src": "src/pages/Inscription.tsx:40",
+              "dialog_src": null,
+              "announced": "combobox \"Faculté\":"
+            }
+          },
+          {
+            "key": "Tab",
+            "why": "aller à « Valider l'inscription »",
+            "focus": null
+          },
+          {
+            "key": "Tab",
+            "why": "aller à « Valider l'inscription »",
+            "focus": {
+              "id": "dbejts6",
+              "tag": "a",
+              "text": "Inscription universitaire",
+              "data_src": "src/App.tsx:8",
+              "dialog_src": null,
+              "announced": "link \"Inscription universitaire\":"
+            }
+          },
+          {
+            "key": "Tab",
+            "why": "aller à « Valider l'inscription »",
+            "focus": {
+              "id": "b67mofw",
+              "tag": "a",
+              "text": "دفع فاتورة",
+              "data_src": "src/App.tsx:8",
+              "dialog_src": null,
+              "announced": "link \"دفع فاتورة\":"
+            }
+          },
+          {
+            "key": "Tab",
+            "why": "aller à « Valider l'inscription »",
+            "focus": {
+              "id": "3i2mmmb",
+              "tag": "button",
+              "text": "",
+              "data_src": "src/App.tsx:12",
+              "dialog_src": null,
+              "announced": "button:"
+            }
+          },
+          {
+            "key": "Tab",
+            "why": "aller à « Valider l'inscription »",
+            "focus": {
+              "id": "gmlh5j1",
+              "tag": "input",
+              "text": "Amira Ben Salah",
+              "data_src": "src/pages/Inscription.tsx:33",
+              "dialog_src": null,
+              "announced": "textbox \"Nom et prénom\": Amira Ben Salah"
+            }
+          },
+          {
+            "key": "Tab",
+            "why": "aller à « Valider l'inscription »",
+            "focus": {
+              "id": "8fcyz9x",
+              "tag": "input",
+              "text": "09876543",
+              "data_src": "src/pages/Inscription.tsx:36",
+              "dialog_src": null,
+              "announced": "textbox: \"09876543\""
+            }
+          },
+          {
+            "key": "Tab",
+            "why": "aller à « Valider l'inscription »",
+            "focus": {
+              "id": "dlkz0ir",
+              "tag": "select",
+              "text": "—\nFaculté des sciences\nFaculté de droit\nFaculté des lettres",
+              "data_src": "src/pages/Inscription.tsx:40",
+              "dialog_src": null,
+              "announced": "combobox \"Faculté\":"
+            }
+          }
+        ]
+      },
+      {
+        "page": "facture",
+        "persona": "blind",
+        "driver": "scripted",
+        "success": false,
+        "announced": false,
+        "steps": 5,
+        "error": null,
+        "duration_s": 1.21,
+        "findings": [
+          {
+            "rule": "name-missing",
+            "wcag": [
+              "4.1.2",
+              "1.3.1"
+            ],
+            "impact": "critical",
+            "message": "« المبلغ » est affiché mais le lecteur d'écran n'expose aucun textbox portant ce nom.",
+            "data_src": "src/pages/Facture.tsx:33",
+            "persona": "blind",
+            "page": "facture"
+          }
+        ],
+        "spoken": [
+          "link \"Inscription universitaire\":",
+          "link \"دفع فاتورة\":",
+          "button:",
+          "textbox \"مرجع الفاتورة\""
+        ],
+        "path": [
+          {
+            "key": "Tab",
+            "why": "aller à « مرجع الفاتورة »",
+            "focus": {
+              "id": "ylenkbz",
+              "tag": "a",
+              "text": "Inscription universitaire",
+              "data_src": "src/App.tsx:8",
+              "dialog_src": null,
+              "announced": "link \"Inscription universitaire\":"
+            }
+          },
+          {
+            "key": "Tab",
+            "why": "aller à « مرجع الفاتورة »",
+            "focus": {
+              "id": "3vigu8n",
+              "tag": "a",
+              "text": "دفع فاتورة",
+              "data_src": "src/App.tsx:8",
+              "dialog_src": null,
+              "announced": "link \"دفع فاتورة\":"
+            }
+          },
+          {
+            "key": "Tab",
+            "why": "aller à « مرجع الفاتورة »",
+            "focus": {
+              "id": "pnt2cng",
+              "tag": "button",
+              "text": "",
+              "data_src": "src/App.tsx:12",
+              "dialog_src": null,
+              "announced": "button:"
+            }
+          },
+          {
+            "key": "Tab",
+            "why": "aller à « مرجع الفاتورة »",
+            "focus": {
+              "id": "qhylib1",
+              "tag": "input",
+              "text": "",
+              "data_src": "src/pages/Facture.tsx:30",
+              "dialog_src": null,
+              "announced": "textbox \"مرجع الفاتورة\""
+            }
+          },
+          {
+            "key": "type «123456789012»",
+            "focus": {
+              "id": "qhylib1",
+              "tag": "input",
+              "text": "123456789012",
+              "data_src": "src/pages/Facture.tsx:30",
+              "dialog_src": null,
+              "announced": "textbox \"مرجع الفاتورة\": \"123456789012\""
+            }
+          }
+        ]
+      },
+      {
+        "page": "facture",
+        "persona": "keyboard",
+        "driver": "scripted",
+        "success": false,
+        "announced": false,
+        "steps": 17,
+        "error": null,
+        "duration_s": 2.12,
+        "findings": [
+          {
+            "rule": "keyboard-trap",
+            "wcag": [
+              "2.1.2"
+            ],
+            "impact": "critical",
+            "message": "Piège clavier : Échap ne ferme pas la fenêtre et Tab tourne en boucle à l'intérieur.",
+            "data_src": "src/components/Modal.tsx:25",
+            "persona": "keyboard",
+            "page": "facture"
+          },
+          {
+            "rule": "clickable-not-focusable",
+            "wcag": [
+              "2.1.1",
+              "2.1.2"
+            ],
+            "impact": "critical",
+            "message": "La seule sortie « × » est un élément cliquable que le clavier n'atteint pas.",
+            "data_src": "src/components/Modal.tsx:26",
+            "persona": "keyboard",
+            "page": "facture"
+          }
+        ],
+        "spoken": [
+          "link \"Inscription universitaire\":",
+          "link \"دفع فاتورة\":",
+          "button:",
+          "textbox \"مرجع الفاتورة\"",
+          "textbox",
+          "button \"اقرأ شروط الدفع\"",
+          "checkbox \"نوافق على الشروط\" [checked]",
+          "checkbox \"نوافق على الشروط\" [checked]",
+          "checkbox \"نوافق على الشروط\" [checked]",
+          "checkbox \"نوافق على الشروط\" [checked]",
+          "checkbox \"نوافق على الشروط\" [checked]",
+          "checkbox \"نوافق على الشروط\" [checked]"
+        ],
+        "path": [
+          {
+            "key": "Tab",
+            "why": "aller à « مرجع الفاتورة »",
+            "focus": {
+              "id": "205k46k",
+              "tag": "a",
+              "text": "Inscription universitaire",
+              "data_src": "src/App.tsx:8",
+              "dialog_src": null,
+              "announced": "link \"Inscription universitaire\":"
+            }
+          },
+          {
+            "key": "Tab",
+            "why": "aller à « مرجع الفاتورة »",
+            "focus": {
+              "id": "01hf6a3",
+              "tag": "a",
+              "text": "دفع فاتورة",
+              "data_src": "src/App.tsx:8",
+              "dialog_src": null,
+              "announced": "link \"دفع فاتورة\":"
+            }
+          },
+          {
+            "key": "Tab",
+            "why": "aller à « مرجع الفاتورة »",
+            "focus": {
+              "id": "pqsvual",
+              "tag": "button",
+              "text": "",
+              "data_src": "src/App.tsx:12",
+              "dialog_src": null,
+              "announced": "button:"
+            }
+          },
+          {
+            "key": "Tab",
+            "why": "aller à « مرجع الفاتورة »",
+            "focus": {
+              "id": "sogxu8n",
+              "tag": "input",
+              "text": "",
+              "data_src": "src/pages/Facture.tsx:30",
+              "dialog_src": null,
+              "announced": "textbox \"مرجع الفاتورة\""
+            }
+          },
+          {
+            "key": "type «123456789012»",
+            "focus": {
+              "id": "sogxu8n",
+              "tag": "input",
+              "text": "123456789012",
+              "data_src": "src/pages/Facture.tsx:30",
+              "dialog_src": null,
+              "announced": "textbox \"مرجع الفاتورة\": \"123456789012\""
+            }
+          },
+          {
+            "key": "Tab",
+            "why": "aller à « المبلغ »",
+            "focus": {
+              "id": "hgk0h1f",
+              "tag": "input",
+              "text": "",
+              "data_src": "src/pages/Facture.tsx:33",
+              "dialog_src": null,
+              "announced": "textbox"
+            }
+          },
+          {
+            "key": "type «87.450»",
+            "focus": {
+              "id": "hgk0h1f",
+              "tag": "input",
+              "text": "87.450",
+              "data_src": "src/pages/Facture.tsx:33",
+              "dialog_src": null,
+              "announced": "textbox: \"87.450\""
+            }
+          },
+          {
+            "key": "Tab",
+            "why": "aller à « اقرأ شروط الدفع »",
+            "focus": {
+              "id": "9nvq3b6",
+              "tag": "button",
+              "text": "اقرأ شروط الدفع",
+              "data_src": "src/pages/Facture.tsx:35",
+              "dialog_src": null,
+              "announced": "button \"اقرأ شروط الدفع\""
+            }
+          },
+          {
+            "key": "Enter",
+            "why": "activer",
+            "focus": {
+              "id": "9crc6od",
+              "tag": "input",
+              "text": "on",
+              "data_src": "src/pages/Facture.tsx:47",
+              "dialog_src": "src/components/Modal.tsx:25",
+              "announced": "checkbox \"نوافق على الشروط\""
+            }
+          },
+          {
+            "key": "Space",
+            "why": "cocher",
+            "focus": {
+              "id": "9crc6od",
+              "tag": "input",
+              "text": "on",
+              "data_src": "src/pages/Facture.tsx:47",
+              "dialog_src": "src/components/Modal.tsx:25",
+              "announced": "checkbox \"نوافق على الشروط\" [checked]"
+            }
+          },
+          {
+            "key": "Escape",
+            "why": "fermer la fenêtre",
+            "focus": {
+              "id": "9crc6od",
+              "tag": "input",
+              "text": "on",
+              "data_src": "src/pages/Facture.tsx:47",
+              "dialog_src": "src/components/Modal.tsx:25",
+              "announced": "checkbox \"نوافق على الشروط\" [checked]"
+            }
+          },
+          {
+            "key": "Tab",
+            "why": "chercher une sortie",
+            "focus": {
+              "id": "9crc6od",
+              "tag": "input",
+              "text": "on",
+              "data_src": "src/pages/Facture.tsx:47",
+              "dialog_src": "src/components/Modal.tsx:25",
+              "announced": "checkbox \"نوافق على الشروط\" [checked]"
+            }
+          },
+          {
+            "key": "Tab",
+            "why": "chercher une sortie",
+            "focus": {
+              "id": "9crc6od",
+              "tag": "input",
+              "text": "on",
+              "data_src": "src/pages/Facture.tsx:47",
+              "dialog_src": "src/components/Modal.tsx:25",
+              "announced": "checkbox \"نوافق على الشروط\" [checked]"
+            }
+          },
+          {
+            "key": "Tab",
+            "why": "chercher une sortie",
+            "focus": {
+              "id": "9crc6od",
+              "tag": "input",
+              "text": "on",
+              "data_src": "src/pages/Facture.tsx:47",
+              "dialog_src": "src/components/Modal.tsx:25",
+              "announced": "checkbox \"نوافق على الشروط\" [checked]"
+            }
+          },
+          {
+            "key": "Tab",
+            "why": "chercher une sortie",
+            "focus": {
+              "id": "9crc6od",
+              "tag": "input",
+              "text": "on",
+              "data_src": "src/pages/Facture.tsx:47",
+              "dialog_src": "src/components/Modal.tsx:25",
+              "announced": "checkbox \"نوافق على الشروط\" [checked]"
+            }
+          },
+          {
+            "key": "Tab",
+            "why": "chercher une sortie",
+            "focus": {
+              "id": "9crc6od",
+              "tag": "input",
+              "text": "on",
+              "data_src": "src/pages/Facture.tsx:47",
+              "dialog_src": "src/components/Modal.tsx:25",
+              "announced": "checkbox \"نوافق على الشروط\" [checked]"
+            }
+          },
+          {
+            "key": "Tab",
+            "why": "chercher une sortie",
+            "focus": {
+              "id": "9crc6od",
+              "tag": "input",
+              "text": "on",
+              "data_src": "src/pages/Facture.tsx:47",
+              "dialog_src": "src/components/Modal.tsx:25",
+              "announced": "checkbox \"نوافق على الشروط\" [checked]"
+            }
+          }
+        ]
+      },
+      {
+        "page": "facture",
+        "persona": "low_vision",
+        "driver": "scripted",
+        "success": false,
+        "announced": false,
+        "steps": 17,
+        "error": null,
+        "duration_s": 2.14,
+        "findings": [
+          {
+            "rule": "keyboard-trap",
+            "wcag": [
+              "2.1.2"
+            ],
+            "impact": "critical",
+            "message": "Piège clavier : Échap ne ferme pas la fenêtre et Tab tourne en boucle à l'intérieur.",
+            "data_src": "src/components/Modal.tsx:25",
+            "persona": "low_vision",
+            "page": "facture"
+          },
+          {
+            "rule": "clickable-not-focusable",
+            "wcag": [
+              "2.1.1",
+              "2.1.2"
+            ],
+            "impact": "critical",
+            "message": "La seule sortie « × » est un élément cliquable que le clavier n'atteint pas.",
+            "data_src": "src/components/Modal.tsx:26",
+            "persona": "low_vision",
+            "page": "facture"
+          }
+        ],
+        "spoken": [
+          "link \"Inscription universitaire\":",
+          "link \"دفع فاتورة\":",
+          "button:",
+          "textbox \"مرجع الفاتورة\"",
+          "textbox",
+          "button \"اقرأ شروط الدفع\"",
+          "checkbox \"نوافق على الشروط\" [checked]",
+          "checkbox \"نوافق على الشروط\" [checked]",
+          "checkbox \"نوافق على الشروط\" [checked]",
+          "checkbox \"نوافق على الشروط\" [checked]",
+          "checkbox \"نوافق على الشروط\" [checked]",
+          "checkbox \"نوافق على الشروط\" [checked]"
+        ],
+        "path": [
+          {
+            "key": "Tab",
+            "why": "aller à « مرجع الفاتورة »",
+            "focus": {
+              "id": "b5twxzm",
+              "tag": "a",
+              "text": "Inscription universitaire",
+              "data_src": "src/App.tsx:8",
+              "dialog_src": null,
+              "announced": "link \"Inscription universitaire\":"
+            }
+          },
+          {
+            "key": "Tab",
+            "why": "aller à « مرجع الفاتورة »",
+            "focus": {
+              "id": "pfkcya8",
+              "tag": "a",
+              "text": "دفع فاتورة",
+              "data_src": "src/App.tsx:8",
+              "dialog_src": null,
+              "announced": "link \"دفع فاتورة\":"
+            }
+          },
+          {
+            "key": "Tab",
+            "why": "aller à « مرجع الفاتورة »",
+            "focus": {
+              "id": "cahwacz",
+              "tag": "button",
+              "text": "",
+              "data_src": "src/App.tsx:12",
+              "dialog_src": null,
+              "announced": "button:"
+            }
+          },
+          {
+            "key": "Tab",
+            "why": "aller à « مرجع الفاتورة »",
+            "focus": {
+              "id": "m1n0vtt",
+              "tag": "input",
+              "text": "",
+              "data_src": "src/pages/Facture.tsx:30",
+              "dialog_src": null,
+              "announced": "textbox \"مرجع الفاتورة\""
+            }
+          },
+          {
+            "key": "type «123456789012»",
+            "focus": {
+              "id": "m1n0vtt",
+              "tag": "input",
+              "text": "123456789012",
+              "data_src": "src/pages/Facture.tsx:30",
+              "dialog_src": null,
+              "announced": "textbox \"مرجع الفاتورة\": \"123456789012\""
+            }
+          },
+          {
+            "key": "Tab",
+            "why": "aller à « المبلغ »",
+            "focus": {
+              "id": "w203kza",
+              "tag": "input",
+              "text": "",
+              "data_src": "src/pages/Facture.tsx:33",
+              "dialog_src": null,
+              "announced": "textbox"
+            }
+          },
+          {
+            "key": "type «87.450»",
+            "focus": {
+              "id": "w203kza",
+              "tag": "input",
+              "text": "87.450",
+              "data_src": "src/pages/Facture.tsx:33",
+              "dialog_src": null,
+              "announced": "textbox: \"87.450\""
+            }
+          },
+          {
+            "key": "Tab",
+            "why": "aller à « اقرأ شروط الدفع »",
+            "focus": {
+              "id": "49mxdvu",
+              "tag": "button",
+              "text": "اقرأ شروط الدفع",
+              "data_src": "src/pages/Facture.tsx:35",
+              "dialog_src": null,
+              "announced": "button \"اقرأ شروط الدفع\""
+            }
+          },
+          {
+            "key": "Enter",
+            "why": "activer",
+            "focus": {
+              "id": "yfj6ykz",
+              "tag": "input",
+              "text": "on",
+              "data_src": "src/pages/Facture.tsx:47",
+              "dialog_src": "src/components/Modal.tsx:25",
+              "announced": "checkbox \"نوافق على الشروط\""
+            }
+          },
+          {
+            "key": "Space",
+            "why": "cocher",
+            "focus": {
+              "id": "yfj6ykz",
+              "tag": "input",
+              "text": "on",
+              "data_src": "src/pages/Facture.tsx:47",
+              "dialog_src": "src/components/Modal.tsx:25",
+              "announced": "checkbox \"نوافق على الشروط\" [checked]"
+            }
+          },
+          {
+            "key": "Escape",
+            "why": "fermer la fenêtre",
+            "focus": {
+              "id": "yfj6ykz",
+              "tag": "input",
+              "text": "on",
+              "data_src": "src/pages/Facture.tsx:47",
+              "dialog_src": "src/components/Modal.tsx:25",
+              "announced": "checkbox \"نوافق على الشروط\" [checked]"
+            }
+          },
+          {
+            "key": "Tab",
+            "why": "chercher une sortie",
+            "focus": {
+              "id": "yfj6ykz",
+              "tag": "input",
+              "text": "on",
+              "data_src": "src/pages/Facture.tsx:47",
+              "dialog_src": "src/components/Modal.tsx:25",
+              "announced": "checkbox \"نوافق على الشروط\" [checked]"
+            }
+          },
+          {
+            "key": "Tab",
+            "why": "chercher une sortie",
+            "focus": {
+              "id": "yfj6ykz",
+              "tag": "input",
+              "text": "on",
+              "data_src": "src/pages/Facture.tsx:47",
+              "dialog_src": "src/components/Modal.tsx:25",
+              "announced": "checkbox \"نوافق على الشروط\" [checked]"
+            }
+          },
+          {
+            "key": "Tab",
+            "why": "chercher une sortie",
+            "focus": {
+              "id": "yfj6ykz",
+              "tag": "input",
+              "text": "on",
+              "data_src": "src/pages/Facture.tsx:47",
+              "dialog_src": "src/components/Modal.tsx:25",
+              "announced": "checkbox \"نوافق على الشروط\" [checked]"
+            }
+          },
+          {
+            "key": "Tab",
+            "why": "chercher une sortie",
+            "focus": {
+              "id": "yfj6ykz",
+              "tag": "input",
+              "text": "on",
+              "data_src": "src/pages/Facture.tsx:47",
+              "dialog_src": "src/components/Modal.tsx:25",
+              "announced": "checkbox \"نوافق على الشروط\" [checked]"
+            }
+          },
+          {
+            "key": "Tab",
+            "why": "chercher une sortie",
+            "focus": {
+              "id": "yfj6ykz",
+              "tag": "input",
+              "text": "on",
+              "data_src": "src/pages/Facture.tsx:47",
+              "dialog_src": "src/components/Modal.tsx:25",
+              "announced": "checkbox \"نوافق على الشروط\" [checked]"
+            }
+          },
+          {
+            "key": "Tab",
+            "why": "chercher une sortie",
+            "focus": {
+              "id": "yfj6ykz",
+              "tag": "input",
+              "text": "on",
+              "data_src": "src/pages/Facture.tsx:47",
+              "dialog_src": "src/components/Modal.tsx:25",
+              "announced": "checkbox \"نوافق على الشروط\" [checked]"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "patch": "diff --git a/demo-app/src/index.css b/demo-app/src/index.css\nindex 1cd690b..c82d2b9 100644\n--- a/demo-app/src/index.css\n+++ b/demo-app/src/index.css\n@@ -12,7 +12,7 @@ h1 { margin: 0; font-size: 24px; color: #0b4f6c; }\n .form label, .lbl { font-weight: 600; margin-top: 10px; }\n input, select { padding: 10px 12px; font-size: 16px; border: 1.5px solid #9fb6c1; border-radius: 8px; font-family: inherit; }\n input[type=checkbox] { width: 20px; height: 20px; }\n-.hint { margin: 2px 0 0; font-size: 13px; color: #b4bcc2; }\n+.hint { margin: 2px 0 0; font-size: 13px; color: #4a6572; }\n .facture { width: 260px; margin-top: 16px; }\n .btn { align-self: flex-start; margin-top: 16px; display: inline-block; border: none; font: inherit; font-size: 17px; font-weight: 600; background: #0b4f6c; color: #fff; padding: 12px 26px; border-radius: 10px; cursor: pointer; }\n .link { align-self: flex-start; background: none; border: none; padding: 0; margin-top: 12px; color: #0b4f6c; text-decoration: underline; font: inherit; cursor: pointer; }\n",
+  "skipped": {
+    "button-name-ee76ce20": "LLM fixer failed: replay: no recorded answer (952e868fc23e6b3c9aa8bdef)",
+    "label-ddedb95a": "LLM fixer failed: replay: no recorded answer (2291e063875e4518141f2295)",
+    "clickable-not-focusable-158c82cf": "LLM fixer failed: replay: no recorded answer (2291e063875e4518141f2295)",
+    "name-missing-b56b3d61": "LLM fixer failed: replay: no recorded answer (2291e063875e4518141f2295)",
+    "label-9d9b35bd": "LLM fixer failed: replay: no recorded answer (0f408a581c66c8c6b070a57e)",
+    "lang-mismatch-1c0f1784": "LLM fixer failed: replay: no recorded answer (0f408a581c66c8c6b070a57e)",
+    "dir-missing-9039f429": "LLM fixer failed: replay: no recorded answer (0f408a581c66c8c6b070a57e)",
+    "image-alt-103747aa": "LLM fixer failed: replay: no recorded answer (0f408a581c66c8c6b070a57e)",
+    "name-missing-35695298": "LLM fixer failed: replay: no recorded answer (0f408a581c66c8c6b070a57e)",
+    "keyboard-trap-83194c8e": "LLM fixer failed: replay: no recorded answer (10c3d2ebfb46de49ec62a584)",
+    "clickable-not-focusable-cc2bd71c": "LLM fixer failed: replay: no recorded answer (10c3d2ebfb46de49ec62a584)"
+  }
+}

@@ -1,0 +1,180 @@
+[
+  {
+    "file": "demo-app/src/App.tsx",
+    "backend": "rules+llm",
+    "findings": [
+      "button-name-ee76ce20"
+    ],
+    "fixed": [],
+    "also": {},
+    "diff": "",
+    "edits": [],
+    "skipped": [
+      {
+        "finding_id": "button-name-ee76ce20",
+        "reason": "LLM fixer failed: replay: no recorded answer (952e868fc23e6b3c9aa8bdef)"
+      }
+    ],
+    "guardrails": {
+      "final": {
+        "ok": false,
+        "problems": [
+          "no edit kept"
+        ]
+      },
+      "rejected": []
+    },
+    "error": "replay: no recorded answer (952e868fc23e6b3c9aa8bdef)",
+    "by_llm": []
+  },
+  {
+    "file": "demo-app/src/index.css",
+    "backend": "rules",
+    "findings": [
+      "color-contrast-9ef57d37"
+    ],
+    "fixed": [
+      "color-contrast-9ef57d37"
+    ],
+    "also": {},
+    "diff": "--- a/demo-app/src/index.css\n+++ b/demo-app/src/index.css\n@@ -12,7 +12,7 @@\n .form label, .lbl { font-weight: 600; margin-top: 10px; }\n input, select { padding: 10px 12px; font-size: 16px; border: 1.5px solid #9fb6c1; border-radius: 8px; font-family: inherit; }\n input[type=checkbox] { width: 20px; height: 20px; }\n-.hint { margin: 2px 0 0; font-size: 13px; color: #b4bcc2; }\n+.hint { margin: 2px 0 0; font-size: 13px; color: #4a6572; }\n .facture { width: 260px; margin-top: 16px; }\n .btn { align-self: flex-start; margin-top: 16px; display: inline-block; border: none; font: inherit; font-size: 17px; font-weight: 600; background: #0b4f6c; color: #fff; padding: 12px 26px; border-radius: 10px; cursor: pointer; }\n .link { align-self: flex-start; background: none; border: none; padding: 0; margin-top: 12px; color: #0b4f6c; text-decoration: underline; font: inherit; cursor: pointer; }\n",
+    "edits": [
+      {
+        "finding_id": "color-contrast-9ef57d37",
+        "line": 15,
+        "old": "color: #b4bcc2;",
+        "new": "color: #4a6572;",
+        "why": "#b4bcc2 on #ffffff = 1.92:1 → nearest brand color #4a6572 = 6.18:1 (≥ 4.5:1)"
+      }
+    ],
+    "skipped": [],
+    "guardrails": {
+      "final": {
+        "ok": true,
+        "problems": []
+      },
+      "rejected": []
+    },
+    "error": null,
+    "by_llm": []
+  },
+  {
+    "file": "demo-app/src/pages/Inscription.tsx",
+    "backend": "rules+llm",
+    "findings": [
+      "label-ddedb95a",
+      "clickable-not-focusable-158c82cf",
+      "name-missing-b56b3d61"
+    ],
+    "fixed": [],
+    "also": {},
+    "diff": "",
+    "edits": [],
+    "skipped": [
+      {
+        "finding_id": "label-ddedb95a",
+        "reason": "LLM fixer failed: replay: no recorded answer (2291e063875e4518141f2295)"
+      },
+      {
+        "finding_id": "clickable-not-focusable-158c82cf",
+        "reason": "LLM fixer failed: replay: no recorded answer (2291e063875e4518141f2295)"
+      },
+      {
+        "finding_id": "name-missing-b56b3d61",
+        "reason": "LLM fixer failed: replay: no recorded answer (2291e063875e4518141f2295)"
+      }
+    ],
+    "guardrails": {
+      "final": {
+        "ok": false,
+        "problems": [
+          "no edit kept"
+        ]
+      },
+      "rejected": []
+    },
+    "error": "replay: no recorded answer (2291e063875e4518141f2295)",
+    "by_llm": []
+  },
+  {
+    "file": "demo-app/src/pages/Facture.tsx",
+    "backend": "rules+llm",
+    "findings": [
+      "label-9d9b35bd",
+      "lang-mismatch-1c0f1784",
+      "dir-missing-9039f429",
+      "image-alt-103747aa",
+      "name-missing-35695298"
+    ],
+    "fixed": [],
+    "also": {},
+    "diff": "",
+    "edits": [],
+    "skipped": [
+      {
+        "finding_id": "label-9d9b35bd",
+        "reason": "LLM fixer failed: replay: no recorded answer (0f408a581c66c8c6b070a57e)"
+      },
+      {
+        "finding_id": "lang-mismatch-1c0f1784",
+        "reason": "LLM fixer failed: replay: no recorded answer (0f408a581c66c8c6b070a57e)"
+      },
+      {
+        "finding_id": "dir-missing-9039f429",
+        "reason": "LLM fixer failed: replay: no recorded answer (0f408a581c66c8c6b070a57e)"
+      },
+      {
+        "finding_id": "image-alt-103747aa",
+        "reason": "LLM fixer failed: replay: no recorded answer (0f408a581c66c8c6b070a57e)"
+      },
+      {
+        "finding_id": "name-missing-35695298",
+        "reason": "LLM fixer failed: replay: no recorded answer (0f408a581c66c8c6b070a57e)"
+      }
+    ],
+    "guardrails": {
+      "final": {
+        "ok": false,
+        "problems": [
+          "no edit kept"
+        ]
+      },
+      "rejected": []
+    },
+    "error": "replay: no recorded answer (0f408a581c66c8c6b070a57e)",
+    "by_llm": []
+  },
+  {
+    "file": "demo-app/src/components/Modal.tsx",
+    "backend": "rules+llm",
+    "findings": [
+      "keyboard-trap-83194c8e",
+      "clickable-not-focusable-cc2bd71c"
+    ],
+    "fixed": [],
+    "also": {},
+    "diff": "",
+    "edits": [],
+    "skipped": [
+      {
+        "finding_id": "keyboard-trap-83194c8e",
+        "reason": "LLM fixer failed: replay: no recorded answer (10c3d2ebfb46de49ec62a584)"
+      },
+      {
+        "finding_id": "clickable-not-focusable-cc2bd71c",
+        "reason": "LLM fixer failed: replay: no recorded answer (10c3d2ebfb46de49ec62a584)"
+      }
+    ],
+    "guardrails": {
+      "final": {
+        "ok": false,
+        "problems": [
+          "no edit kept"
+        ]
+      },
+      "rejected": []
+    },
+    "error": "replay: no recorded answer (10c3d2ebfb46de49ec62a584)",
+    "by_llm": []
+  }
+]

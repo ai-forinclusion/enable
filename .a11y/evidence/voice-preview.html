@@ -1,0 +1,19 @@
+<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><title>A11y Agent — aperçu vocal</title>
+<style>body{font-family:system-ui,Segoe UI,Arial;margin:0;background:#f4f6f8;color:#16212a}header{background:#14213d;color:#fff;padding:18px 28px}
+main{max-width:1000px;margin:auto;padding:20px}section{background:#fff;border-radius:12px;padding:16px 22px;margin-bottom:16px}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:18px}li.bad{color:#b3261e}button{font:inherit;padding:8px 14px;border:0;border-radius:8px;background:#14213d;color:#fff;cursor:pointer}
+button:focus-visible{outline:3px solid #fca311;outline-offset:2px}</style></head><body>
+<header><h1>🔊 Ce qu'entend une personne aveugle, touche Tab par touche Tab</h1><p>Annonces relevées par l'agent dans l'arbre d'accessibilité (avant / après correctifs). Synthèse vocale du navigateur, dans la langue de la page.</p></header>
+<main><section><h2>inscription <small>langue fr</small></h2>
+<div class="cols"><div><h3>Avant — bloquée</h3>
+<button onclick="speak('inscription','before')">▶ Écouter avant</button><ol><li class="">link &quot;Inscription universitaire&quot;:</li><li class="">link &quot;دفع فاتورة&quot;:</li><li class="bad">button:</li><li class="">textbox &quot;Nom et prénom&quot;</li></ol></div>
+<div><h3>Après — bloquée</h3>
+<button onclick="speak('inscription','after')">▶ Écouter après</button><ol><li class="">link &quot;Inscription universitaire&quot;:</li><li class="">link &quot;دفع فاتورة&quot;:</li><li class="">button:</li><li class="">textbox &quot;Nom et prénom&quot;</li></ol></div></div></section><section><h2>facture <small>langue ar</small></h2>
+<div class="cols"><div><h3>Avant — bloquée</h3>
+<button onclick="speak('facture','before')">▶ Écouter avant</button><ol><li class="">link &quot;Inscription universitaire&quot;:</li><li class="">link &quot;دفع فاتورة&quot;:</li><li class="bad">button:</li><li class="">textbox &quot;مرجع الفاتورة&quot;</li></ol></div>
+<div><h3>Après — bloquée</h3>
+<button onclick="speak('facture','after')">▶ Écouter après</button><ol><li class="">link &quot;Inscription universitaire&quot;:</li><li class="">link &quot;دفع فاتورة&quot;:</li><li class="">button:</li><li class="">textbox &quot;مرجع الفاتورة&quot;</li></ol></div></div></section></main><script>
+const D={"inscription": {"lang": "fr", "before": ["link \"Inscription universitaire\":", "link \"دفع فاتورة\":", "button:", "textbox \"Nom et prénom\""], "after": ["link \"Inscription universitaire\":", "link \"دفع فاتورة\":", "button:", "textbox \"Nom et prénom\""]}, "facture": {"lang": "ar", "before": ["link \"Inscription universitaire\":", "link \"دفع فاتورة\":", "button:", "textbox \"مرجع الفاتورة\""], "after": ["link \"Inscription universitaire\":", "link \"دفع فاتورة\":", "button:", "textbox \"مرجع الفاتورة\""]}};
+function speak(p,k){speechSynthesis.cancel();const L=D[p].lang==='ar'?'ar':'fr';const v=speechSynthesis.getVoices().find(x=>x.lang.toLowerCase().startsWith(L));
+for(const t of D[p][k]){const u=new SpeechSynthesisUtterance(t||'…');u.lang=L==='ar'?'ar-SA':'fr-FR';if(v)u.voice=v;speechSynthesis.speak(u);}}
+</script></body></html>

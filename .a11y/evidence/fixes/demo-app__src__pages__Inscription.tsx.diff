@@ -1,0 +1,22 @@
+--- a/demo-app/src/pages/Inscription.tsx
++++ b/demo-app/src/pages/Inscription.tsx
+@@ -32,8 +32,8 @@
+         <label htmlFor="nom">Nom et prénom</label>
+         <input id="nom" value={nom} onChange={(e) => setNom(e.target.value)} autoComplete="name" />
+ 
+-        <div className="lbl">Numéro de CIN</div>
+-        <input value={cin} onChange={(e) => setCin(e.target.value)} inputMode="numeric" maxLength={8} />
++        <label className="lbl" htmlFor="numero-de-cin">Numéro de CIN</label>
++        <input id="numero-de-cin" value={cin} onChange={(e) => setCin(e.target.value)} inputMode="numeric" maxLength={8} />
+         <p className="hint">8 chiffres, tels qu'ils figurent au recto de la carte.</p>
+ 
+         <label htmlFor="faculte">Faculté</label>
+@@ -47,7 +47,7 @@
+         {/* PLANTED barrier: justified fine print with tight line spacing, hard to read with dyslexia */}
+         <p className="notice">En validant, vous certifiez l'exactitude des informations saisies. Toute fausse déclaration entraîne l'annulation de l'inscription. Les données sont traitées par l'université pour la seule gestion de votre dossier.</p>
+ 
+-        <div className="btn" onClick={envoyer}>Valider l'inscription</div>
++        <button type="button" className="btn" onClick={envoyer}>Valider l'inscription</button>
+       </form>
+ 
+       <p className="resultat">{message}</p>
