@@ -117,3 +117,12 @@ def test_honesty_check():
     f = {"before": {"keys_pressed": 5}}
     assert honest(Story(fr="5 touches", derja="ok"), f) and not honest(Story(fr="certifié", derja=""), f)
     assert template({"page": "p", "before": None, "after": None}).fr == ""
+
+
+def test_bad_key_becomes_llm_failed(monkeypatch):
+    srv, url, calls = serve(lambda body, n: "{}")
+    monkeypatch.setenv("ANTHROPIC_API_KEY", "bad")
+    monkeypatch.setenv("A11Y_LLM_BASE_URL", "http://127.0.0.1:9")   # nothing listens: connection error
+    monkeypatch.setitem(llm.SPENT, "usd", 0.0)
+    with pytest.raises(llm.LLMFailed, match="anthropic"):
+        ask()

@@ -56,7 +56,7 @@ CACHE_DIR = Path(os.environ.get("A11Y_LLM_CACHE_DIR") or Path(__file__).resolve(
 
 
 USED: dict[str, int] = {}   # source ("gemini", "anthropic", "replay") -> answers used this run
-SPENT = {"usd": 0.0}       # live API cost of this run; A11Y_MAX_USD caps it (then rules take over)
+SPENT: dict[str, float] = {"usd": 0.0}       # live API cost of this run; A11Y_MAX_USD caps it (then rules take over)
 
 
 def max_usd() -> float:
@@ -110,16 +110,23 @@ async def _raw(sys: str, messages: list[dict[str, Any]], max_tokens: int, client
     if mode == "replay" or provider() is None:
         raise LLMFailed(f"replay: no recorded answer ({key})")
     if client is not None:
+        if SPENT.get("dead_key"):
+            raise LLMFailed("anthropic: the API key was refused earlier in this run (401): rules only")
         if SPENT["usd"] >= max_usd():
             raise LLMFailed(f"cost cap reached ({SPENT['usd']:.3f} $ >= A11Y_MAX_USD {max_usd()} $): rules only from here")
         m = model(tier)
         # thinking off: these are short structured answers, thinking tokens would be most of the bill
         thinking = {"type": "between_tools"} if m.startswith("claude-sonnet-5-5") else {"type": "disabled"}
-        async with _sem():
-            r = await client.messages.create(
-                model=m, max_tokens=max_tokens, messages=messages, thinking=thinking,  # type: ignore[arg-type]
-                # the system prompt (rules + JSON schema) repeats across calls: cache it
-                system=[{"type": "text", "text": sys, "cache_control": {"type": "ephemeral"}}])
+        try:
+            async with _sem():
+                r = await client.messages.create(
+                    model=m, max_tokens=max_tokens, messages=messages, thinking=thinking,  # type: ignore[arg-type]
+                    # the system prompt (rules + JSON schema) repeats across calls: cache it
+                    system=[{"type": "text", "text": sys, "cache_control": {"type": "ephemeral"}}])
+        except Exception as e:   # auth, network, rate limit: the caller falls back to rules
+            if "Authentication" in type(e).__name__ or "PermissionDenied" in type(e).__name__:
+                SPENT["dead_key"] = 1   # a refused key will not work later in this run: stop asking
+            raise LLMFailed(f"anthropic: {type(e).__name__}: {str(e)[:200]}") from e
         u = r.usage
         cr, cw = getattr(u, "cache_read_input_tokens", 0) or 0, getattr(u, "cache_creation_input_tokens", 0) or 0
         SPENT["usd"] += cost(m, u.input_tokens + int(cw * 1.25), u.output_tokens, cr)
