@@ -18,6 +18,7 @@ from playwright.async_api import async_playwright
 from . import REPORTS
 from .browser import launch
 from .perceiver import perceive_page
+from .reporter import READING_FR
 
 
 def _slug(url: str) -> str:
@@ -74,7 +75,10 @@ def report(pages: list[dict[str, Any]]) -> str:
               f"- Éléments cliquables inatteignables au clavier : **{len(p['unreachable_clickables'])}**",
               f"- Arrêts Tab (40 max) : {len(tabs)}, dont **{sum(1 for t in tabs if not t.get('focus_visible', True))}** sans focus visible",
               f"- Langue déclarée : `{p['lang'].get('html_lang') or '—'}` · langue du contenu estimée : `{p['lang'].get('content_lang')}`"
-              f" · problèmes de langue/direction : {len(p['lang_issues'])}", "",
+              f" · problèmes de langue/direction : {len(p['lang_issues'])}",
+              "- Attention / dyslexie (animations réduites demandées) : "
+              + (", ".join(f"{n} × {READING_FR.get(r, r)}" for r, n in Counter(x["rule"] for x in p.get("reading_issues", [])).items()) or "aucune gêne mesurée")
+              + (f" · lien d'évitement : {'oui' if p.get('bypass', {}).get('skip_link') else 'non'}" if p.get("bypass") else ""), "",
               "| Règle | Impact | Éléments |", "|---|---|---|"]
         L += [f"| `{v['rule']}` | {v['impact']} | {len(v['nodes'])} |" for v in sorted(vs, key=lambda v: -len(v["nodes"]))]
         L.append("")

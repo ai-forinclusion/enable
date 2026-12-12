@@ -36,6 +36,9 @@ PERSONAS: dict[str, dict[str, Any]] = {
     "blind": {"label": "Personne aveugle (lecteur d'écran)", "viewport": {"width": 1100, "height": 900}, "scale": 1},
     "keyboard": {"label": "Personne au clavier seul", "viewport": {"width": 1100, "height": 900}, "scale": 1},
     "low_vision": {"label": "Personne malvoyante (zoom 200 %, 320 px)", "viewport": {"width": 320, "height": 640}, "scale": 2},
+    # Dyslexia / attention: asks the system to reduce motion, uses the keyboard, and counts what pulls the eye away.
+    "attention": {"label": "Attention / dyslexie (animations réduites)", "viewport": {"width": 1100, "height": 900}, "scale": 1,
+                  "reduced_motion": "reduce"},
 }
 
 JS_FOCUS = """() => { const el = document.activeElement;
@@ -222,7 +225,8 @@ class Walk:
         b = budget("walker", overrides)
         who = {"blind": "You are blind and use a screen reader. You only know what the accessibility tree and announcements say.",
                "keyboard": "You cannot use a mouse. You see the screen and use only the keyboard.",
-               "low_vision": "You have low vision: the page is zoomed to 200% on a small screen. You use only the keyboard."}[self.persona]
+               "low_vision": "You have low vision: the page is zoomed to 200% on a small screen. You use only the keyboard.",
+               "attention": "You have dyslexia and are easily distracted: you asked your system to reduce motion. You use only the keyboard."}[self.persona]
         system = (f"{who}\nGoal: {self.task['goal']}\nEach turn choose ONE key action. 'type' types text into the focused field. "
                   "Say 'done' when the page confirms success, 'stuck' if you cannot go on.")
         history: list[str] = []
@@ -263,13 +267,18 @@ class Walk:
         if success and self.persona == "blind" and not live["announced"]:
             self.find("status-not-announced", ["4.1.3"], "La confirmation s'affiche mais le lecteur d'écran ne l'annonce pas.",
                       live["data_src"], "serious")
+        distractions: list[dict[str, Any]] = []
+        if self.persona == "attention":   # measured on the page as this person sees it (reduced motion requested)
+            from .perceiver import JS_READING
+            distractions = [{"rule": r["rule"], "data_src": r["data_src"], "text": r["text"]}
+                            for r in await self.page.evaluate(JS_READING)]
         if self.persona == "low_vision":
             overflow = await self.page.evaluate("() => document.documentElement.scrollWidth - document.documentElement.clientWidth")
             if overflow > 4:
                 self.find("reflow", ["1.4.10"], f"Défilement horizontal de {overflow}px à 320 px de large.", None, "serious")
         return {"page": self.page_id, "persona": self.persona, "driver": driver, "success": success,
                 "announced": bool(live and live["announced"]), "steps": self.steps, "error": error,
-                "duration_s": round(time.time() - t0, 2), "findings": self.findings,
+                "duration_s": round(time.time() - t0, 2), "findings": self.findings, "distractions": distractions,
                 "spoken": [p["focus"]["announced"] for p in self.path if p.get("focus") and p["key"] in ("Tab", "Shift+Tab")],
                 "path": self.path}
 
@@ -308,7 +317,8 @@ async def walk_all(config: dict[str, Any], base_url: str | None = None) -> list[
                         reason="task has no steps and no AI key: give \"steps\" or set ANTHROPIC_API_KEY / GEMINI_API_KEY")
                     return None
                 p = PERSONAS[persona]
-                ctx = await b.new_context(viewport=p["viewport"], device_scale_factor=p["scale"])
+                ctx = await b.new_context(viewport=p["viewport"], device_scale_factor=p["scale"],
+                                          reduced_motion=p.get("reduced_motion", "no-preference"))
                 page = await ctx.new_page()
                 await page.goto(base + spec["path"], wait_until="networkidle")
                 limit = wc.get("max_steps", 25) if d == "llm" else wc.get("max_keys_scripted", 80)
@@ -328,7 +338,8 @@ def summary(walks: list[dict[str, Any]]) -> str:
     lines = []
     for w in walks:
         lines.append(f"{w['page']:<12} {w['persona']:<11} [{w['driver']}] {'✅ réussi' if w['success'] else '❌ bloqué'}"
-                     f" en {w['steps']} touches" + (f" · {w['error']}" if w["error"] else ""))
+                     f" en {w['steps']} touches" + (f" · {w['error']}" if w["error"] else "")
+                     + (f" · {len(w['distractions'])} gêne(s) de lecture/attention" if w.get("distractions") else ""))
         for f in w["findings"]:
             lines.append(f"     {f['rule']:<24} WCAG {','.join(f['wcag']):<10} {f['data_src'] or '?'} — {f['message'][:90]}")
     return "\n".join(lines)

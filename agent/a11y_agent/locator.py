@@ -96,6 +96,22 @@ def _css_for_contrast(src: Path, element_html: str, fg: str | None) -> tuple[str
     return None
 
 
+def _css_decl(src: Path, classes: list[str], prop: str) -> tuple[str, int] | None:
+    """The CSS declaration `<prop>: …` in a rule whose selector names one of the element's classes."""
+    for f in sorted(src.rglob("*.css")):
+        text = f.read_text(encoding="utf-8")
+        for m in re.finditer(r"([^{}]+)\{([^}]*)\}", text):
+            if not any(re.search(rf"\.{re.escape(c)}\b", m.group(1)) for c in classes):
+                continue
+            d = re.search(rf"(?<![-\w]){re.escape(prop)}\s*:", m.group(2))
+            if d:
+                return _rel(f), text[: m.start(2) + d.start()].count("\n") + 1
+    return None
+
+
+CSS_READING = {"text-justified", "line-height-tight", "text-small"}   # fixed in the CSS rule, if the class has one
+
+
 def locate(scan: dict[str, Any], config: dict[str, Any]) -> list[Finding]:
     src = _src_dir(config)
     found: dict[str, Finding] = {}
@@ -142,6 +158,17 @@ def locate(scan: dict[str, Any], config: dict[str, Any]) -> list[Finding]:
                         data_src=u["data_src"], file=loc[0] if loc else None, line=loc[1] if loc else None,
                         status="located" if loc else "needs_human", reason=None if loc else "no data-src",
                         data={"text": u["text"], "locate": "data-src"}), p["id"])
+    for p in scan["pages"]:
+        for r in p.get("reading_issues", []):
+            css = _css_decl(src, r["classes"], r["prop"]) if r["rule"] in CSS_READING and r.get("prop") else None
+            loc = css or _from_data_src(r["data_src"], src)
+            how = "css rule for element class" if css else "data-src"
+            add(Finding(id=_fid_at(r["rule"], loc, "" if loc else p["id"]), rule=r["rule"], source="reading", impact=r["impact"],
+                        wcag=r["wcag"], help=r["message"], data_src=r["data_src"],
+                        file=loc[0] if loc else None, line=loc[1] if loc else None,
+                        status="located" if loc else "needs_human", reason=None if loc else "page-level: no single line to change",
+                        data={"prop": r["prop"], "value": r["value"], "text": r["text"], "locate": how,
+                              "personas": ["attention"]}), p["id"])
     # Persona walks: evidence of WHO was blocked. Same element as an existing finding → attach; else new finding.
     related = {"name-missing": {"label", "select-name", "button-name"}, "clickable-not-focusable": {"clickable-not-focusable"}}
     for w in scan.get("walks", []):

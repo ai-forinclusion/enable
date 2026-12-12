@@ -17,7 +17,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 var(--sans);o
 a{color:inherit}
 :focus-visible{outline:3px solid var(--acc);outline-offset:3px;border-radius:6px}
 h1,h2,h3{margin:0 0 .35em;letter-spacing:-.035em;line-height:1.05;font-weight:800}
-h1{font-size:clamp(40px,7vw,84px)}h2{font-size:clamp(30px,4.2vw,48px)}h3{font-size:17px;letter-spacing:-.01em;font-weight:700}
+h1{font-size:clamp(38px,6vw,74px)}h2{font-size:clamp(30px,4.2vw,48px)}h3{font-size:17px;letter-spacing:-.01em;font-weight:700}
 p{margin:0 0 1em}
 code,.mono{font-family:var(--mono)}
 .wrap{max-width:1240px;margin-inline:auto;padding-inline:max(4vw,16px)}
@@ -40,7 +40,27 @@ nav .right{display:flex;gap:14px;align-items:center}
 .btn.dark{background:var(--ink);color:var(--bg)}.btn.line{border-color:var(--line);background:var(--card);color:var(--ink)}
 .btn.acc{background:var(--acc);color:#fff}
 .hero{padding-top:clamp(56px,9vw,120px);padding-bottom:40px}
-.hero h1{max-width:13ch;margin-inline:auto}
+.hero h1{max-width:17ch;margin-inline:auto}
+.hero{position:relative;isolation:isolate}
+.hero::before{content:"";position:absolute;inset:-60px 0 0;z-index:-1;pointer-events:none;
+  background:radial-gradient(600px 320px at 50% 18%,color-mix(in srgb,var(--acc) 16%,transparent),transparent 70%),
+  radial-gradient(circle,var(--dot) 1px,transparent 1.2px) 0 0/22px 22px;
+  -webkit-mask-image:linear-gradient(#000 35%,transparent 85%);mask-image:linear-gradient(#000 35%,transparent 85%)}
+.pillnew{display:inline-flex;align-items:center;gap:8px;margin-bottom:22px;padding:6px 14px 6px 6px;border:1px solid var(--line);border-radius:999px;background:var(--card);font-size:14px;font-weight:600;color:var(--ink);text-decoration:none}
+.pillnew b{background:var(--acc);color:#fff;border-radius:999px;padding:3px 9px;font-size:12px}
+.night .pillnew b,.pillnew b{color:#fff}
+.prc{max-width:860px;margin:44px auto 0;text-align:left;border:1px solid var(--line);border-radius:16px;background:var(--card);box-shadow:0 30px 60px -30px rgba(20,20,40,.35);overflow:hidden}
+.prc header{display:flex;align-items:center;gap:10px;padding:12px 16px;border-bottom:1px solid var(--line);background:var(--soft);font-size:14px}
+.prc header .av{width:24px;height:24px;border-radius:50%;background:var(--acc);display:grid;place-items:center;color:#fff;font-size:13px}
+.prc header span{color:var(--mute)}
+.prc .body{padding:16px 18px 6px}
+.prc .prc-t{font-size:16px;margin:0 0 10px;letter-spacing:-.01em}
+.prc table{width:100%;border-collapse:collapse;font-size:14px}
+.prc th{text-align:left;color:var(--mute);font-weight:600;padding:8px 10px;border-bottom:1px solid var(--line)}
+.prc td{padding:9px 10px;border-bottom:1px solid var(--line)}
+.prc tr:last-child td{border-bottom:0}
+.prc .ko{color:var(--bad);font-weight:600}.prc .okk{color:var(--ok);font-weight:600}
+.prc footer{padding:10px 18px 14px;font-size:13px;color:var(--mute)}
 .cmd{display:inline-flex;align-items:center;gap:10px;margin-top:26px;padding:6px 6px 6px 14px;border:1px solid var(--line);border-radius:14px;background:var(--card);box-shadow:0 6px 20px -10px rgba(19,19,22,.25);max-width:100%}
 .cmd code{font-size:15px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .cmd .dots{display:flex}.cmd .dots i{width:22px;height:22px;border-radius:50%;border:2px solid var(--card);margin-left:-6px;display:block}
@@ -66,7 +86,7 @@ nav .right{display:flex;gap:14px;align-items:center}
 .keys{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 12px}
 .keys span{min-width:48px;height:44px;border-radius:9px;display:grid;place-items:center;border:1px solid var(--line);box-shadow:0 3px 0 var(--line);font:600 13px var(--sans);padding:0 10px}
 .keys .hit{border-color:var(--acc);color:var(--acc)}
-.diff{font:13px/1.55 var(--mono);background:var(--soft);border-radius:10px;padding:10px 12px;overflow-x:auto;white-space:pre;margin:0;max-width:100%}
+.diff{font:13px/1.6 var(--mono);background:#121216;color:#e6e6ee;padding:16px 18px!important;border:1px solid #26262c;border-radius:10px;padding:10px 12px;overflow-x:auto;white-space:pre;margin:0;max-width:100%}
 .diff .m{color:var(--bad)}.diff .p{color:var(--ok)}
 .checks{display:grid;gap:8px;margin:0;padding:0;list-style:none}
 .checks li{display:flex;justify-content:space-between;gap:12px;padding:9px 12px;border-radius:9px;background:var(--soft)}
@@ -81,6 +101,43 @@ nav .right{display:flex;gap:14px;align-items:center}
 .ring{width:96px;height:96px;border-radius:50%;background:radial-gradient(circle at 50% 35%,#2a2a31,#151518);border:1px solid #33333b;display:grid;place-items:center;box-shadow:0 0 0 14px rgba(255,255,255,.02),0 10px 30px rgba(0,0,0,.5)}
 .boxes{display:flex;gap:9px}.boxes i{width:38px;height:46px;border-radius:8px;background:#121215;border:1px solid #2c2c33;box-shadow:inset 0 1px 0 #2f2f36}
 .boxes i.on{border-color:var(--acc);box-shadow:0 0 0 3px rgba(155,140,255,.18)}
+h1 .hl{color:var(--acc);white-space:nowrap}
+.kbwrap{display:flex;flex-direction:column;align-items:center;gap:14px}
+.tabkey{font:600 12px/1 var(--mono);color:#c9c9d2;border:1px solid #2c2c33;border-bottom-width:3px;border-radius:7px;padding:7px 10px;transition:border-color .25s}
+.boxes i{transition:border-color .2s,box-shadow .2s,transform .2s}
+/* Hover: the focus ring walks the boxes like Tab presses. Off when the visitor asks for reduced motion. */
+@media (hover:hover) and (prefers-reduced-motion:no-preference){
+.cell.kb:hover .boxes i{animation:tabstop 2.5s linear infinite}
+.cell.kb:hover .boxes i:nth-child(2){animation-delay:.5s}.cell.kb:hover .boxes i:nth-child(3){animation-delay:1s}
+.cell.kb:hover .boxes i:nth-child(4){animation-delay:1.5s}.cell.kb:hover .boxes i:nth-child(5){animation-delay:2s}
+.cell.kb:hover .boxes i.on{border-color:#2c2c33;box-shadow:inset 0 1px 0 #2f2f36}
+.cell.kb:hover .tabkey{border-color:var(--acc);animation:keypress .5s ease-out infinite}
+}
+@keyframes tabstop{0%,16%{border-color:var(--acc);box-shadow:0 0 0 3px rgba(155,140,255,.35);transform:translateY(-4px)}22%,100%{border-color:#2c2c33;box-shadow:inset 0 1px 0 #2f2f36;transform:none}}
+@keyframes keypress{0%{transform:translateY(2px);border-bottom-width:1px}30%,100%{transform:none;border-bottom-width:3px}}
+/* Every bento card plays its own short animation on hover. Off when the visitor asks for reduced motion. */
+.ring,.sw span,.flow span,.rtl{transition:transform .3s,box-shadow .3s,border-color .3s}
+@media (hover:hover) and (prefers-reduced-motion:no-preference){
+.cell{transition:border-color .3s,transform .3s}.cell:hover{border-color:#3a3a46;transform:translateY(-3px)}
+.cell.vox:hover .wave i{animation:bar .9s ease-in-out infinite;transform-origin:center}
+.cell.vox:hover .wave i:nth-child(2n){animation-delay:.15s}.cell.vox:hover .wave i:nth-child(3n){animation-delay:.3s}.cell.vox:hover .wave i:nth-child(5n){animation-delay:.45s}
+.cell.rtlc:hover .rtl{animation:rtlreveal 1.6s ease-out infinite}
+.cell.flowc:hover .flow span{animation:flowstep 3s linear infinite}
+.cell.flowc:hover .flow span:nth-of-type(2){animation-delay:.5s}.cell.flowc:hover .flow span:nth-of-type(3){animation-delay:1s}
+.cell.flowc:hover .flow span:nth-of-type(4){animation-delay:1.5s}.cell.flowc:hover .flow span:nth-of-type(5){animation-delay:2s}.cell.flowc:hover .flow span:nth-of-type(6){animation-delay:2.5s}
+.cell.swc:hover .sw span:first-child{transform:scale(.88) rotate(-4deg);opacity:.6}
+.cell.swc:hover .sw span:last-child{transform:scale(1.12);animation:glow 1.2s ease-in-out infinite}
+.cell.guard:hover .ring,.cell.lockc:hover .ring,.cell.docc:hover .ring{transform:scale(1.06);box-shadow:0 0 0 14px rgba(155,140,255,.08),0 10px 30px rgba(0,0,0,.5)}
+.cell.guard:hover .tick{stroke-dasharray:20;animation:draw 1.2s ease-out infinite}
+.cell.lockc:hover .shackle{animation:lock 1.4s ease-in-out infinite}
+.cell.docc:hover .lines{stroke-dasharray:10;animation:draw 1.4s ease-out infinite}
+}
+@keyframes bar{0%,100%{transform:scaleY(1)}50%{transform:scaleY(.35)}}
+@keyframes rtlreveal{0%{clip-path:inset(0 0 0 100%)}55%,100%{clip-path:inset(0 0 0 0)}}
+@keyframes flowstep{0%,14%{border-color:var(--acc);box-shadow:0 0 0 3px rgba(155,140,255,.3);color:#fff}20%,100%{border-color:#2c2c33;box-shadow:none}}
+@keyframes glow{0%,100%{box-shadow:0 0 0 0 rgba(155,140,255,.5)}50%{box-shadow:0 0 0 10px rgba(155,140,255,0)}}
+@keyframes draw{0%{stroke-dashoffset:20}60%,100%{stroke-dashoffset:0}}
+@keyframes lock{0%,100%{transform:translateY(-4px)}40%,70%{transform:translateY(0)}}
 .wave{display:flex;gap:4px;align-items:center;height:60px}.wave i{width:6px;border-radius:3px;background:#3a3a44}
 .wave i.l{background:var(--acc)}
 .sw{display:flex;gap:10px}.sw span{width:64px;height:64px;border-radius:12px;display:grid;place-items:end center;padding-bottom:6px;font:600 12px var(--sans)}
@@ -94,6 +151,14 @@ nav .right{display:flex;gap:14px;align-items:center}
 .plan ul{padding:0;margin:18px 0 22px;list-style:none;flex:1;display:grid;gap:9px;align-content:start}
 .plan li{padding-left:24px;position:relative}.plan li::before{content:"";position:absolute;left:2px;top:.5em;width:11px;height:6px;border-left:2px solid var(--acc);border-bottom:2px solid var(--acc);transform:rotate(-45deg)}
 .plan .btn{width:100%}
+/* Pricing cards: a soft light follows the pointer, the card lifts. No movement with reduced motion. */
+.plan{position:relative;overflow:hidden;transition:transform .25s,border-color .25s,box-shadow .25s}
+.plan::after{content:"";position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .25s;
+  background:radial-gradient(260px circle at var(--mx,50%) var(--my,0%),color-mix(in srgb,var(--acc) 16%,transparent),transparent 70%)}
+.plan:hover::after{opacity:1}
+.plan>*{position:relative;z-index:1}
+@media (hover:hover) and (prefers-reduced-motion:no-preference){.plan:hover{transform:translateY(-6px);border-color:var(--acc);box-shadow:0 18px 40px -18px color-mix(in srgb,var(--acc) 45%,transparent)}}
+
 .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,4vw,64px);align-items:start}
 form{display:grid;gap:14px;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:26px;box-shadow:0 20px 50px -30px rgba(19,19,22,.35)}
 form h3{font-size:20px;text-align:center;margin-bottom:0}
@@ -127,18 +192,30 @@ footer .wrap{display:flex;gap:20px;flex-wrap:wrap;justify-content:space-between;
 <main id="main">
 <section class="hero center" id="top">
   <div class="wrap">
-    <h1>Testez chaque PR comme vos utilisateurs aveugles</h1>
-    <p class="sub" style="margin-top:18px">L'agent parcourt votre application au clavier, corrige les barrières sûres et ouvre une PR brouillon avec la preuve. Arabe et français, RTL compris.</p>
+    <a class="pillnew" href="#features"><b>Nouveau</b> Persona attention et dyslexie ▸</a>
+    <h1>Chaque pull request, testée par ceux que <span class="hl">vos tests oublient</span>.</h1>
+    <p class="sub" style="margin-top:18px">Un agent fait la vraie tâche comme une personne aveugle, au clavier seul, malvoyante ou dyslexique. Il corrige les barrières sûres et ouvre une PR brouillon avec la preuve. Arabe et français, RTL compris.</p>
     <div class="cmd"><span class="dots" aria-hidden="true"><i style="background:#5b47f5;margin-left:0"></i><i style="background:#131316"></i><i style="background:#0a7a3d"></i></span>
       <code id="cmd-text">uses: ai-forinclusion/enable@v1</code>
       <button class="btn dark" type="button" id="copy-cmd">Copier</button></div>
     <div class="stats" role="list">
-      <div class="stat" role="listitem"><b>6 / 6</b><span>parcours bloqués avant, réussis après</span></div>
-      <div class="stat" role="listitem"><b>11</b><span>correctifs vérifiés et gardés</span></div>
-      <div class="stat" role="listitem"><b>59 s</b><span>cycle complet, build compris</span></div>
+      <div class="stat" role="listitem"><b>8 / 8</b><span>parcours bloqués avant, réussis après</span></div>
+      <div class="stat" role="listitem"><b>13</b><span>correctifs vérifiés et gardés</span></div>
+      <div class="stat" role="listitem"><b>68 s</b><span>cycle complet, build compris</span></div>
       <div class="stat" role="listitem"><b>0</b><span>fusion sans un humain</span></div>
     </div>
     <p class="small" style="margin-top:12px">Mesuré sur notre application de démonstration (inscription en français, facture en arabe).</p>
+    <div class="prc" role="figure" aria-label="Exemple de commentaire de l'agent sur une pull request">
+      <header><span class="av" aria-hidden="true">♿</span><b>a11y-agent</b><span>a commenté la PR #2 · Inscription 2027</span></header>
+      <div class="body"><h2 class="prc-t">4 personas ont tenté l'inscription</h2>
+        <table><thead><tr><th scope="col">Persona</th><th scope="col">Avant</th><th scope="col">Après les correctifs</th></tr></thead><tbody>
+          <tr><td>Aveugle (lecteur d'écran)</td><td class="ko">Bloquée : champ CIN sans nom</td><td class="okk">Réussie, confirmation annoncée</td></tr>
+          <tr><td>Clavier seul</td><td class="ko">Bloquée : « Valider » hors du Tab</td><td class="okk">Réussie en 11 touches</td></tr>
+          <tr><td>Malvoyant (200 %, 320 px)</td><td class="ko">Bloquée</td><td class="okk">Réussie</td></tr>
+          <tr><td>Attention / dyslexie</td><td class="ko">Bloquée, 3 gênes de lecture</td><td class="okk">Réussie, 1 gêne laissée à un humain</td></tr>
+        </tbody></table></div>
+      <footer>PR brouillon ouverte avec 13 correctifs vérifiés · conformité : non déterminée, audit complet requis</footer>
+    </div>
   </div>
 </section>
 
@@ -186,21 +263,21 @@ footer .wrap{display:flex;gap:20px;flex-wrap:wrap;justify-content:space-between;
     <h2>Des tests qui suivent vos utilisateurs</h2>
     <p class="sub">Les scanners listent des règles. A11y Agent vérifie qu'une personne peut finir la tâche, puis prouve chaque correction.</p>
     <div class="bento">
-      <div class="cell"><div class="art" aria-hidden="true"><div class="boxes"><i></i><i></i><i class="on"></i><i></i><i></i></div></div>
+      <div class="cell kb"><div class="art" aria-hidden="true"><div class="kbwrap"><div class="boxes"><i></i><i></i><i class="on"></i><i></i><i></i></div><span class="tabkey">Tab ⇥</span></div></div>
         <h3>Parcours au clavier</h3><p>Chaque arrêt Tab est relevé : focus visible, ordre, éléments cliquables inatteignables.</p></div>
-      <div class="cell"><div class="art" aria-hidden="true"><div class="wave"><i style="height:18px"></i><i style="height:34px"></i><i class="l" style="height:52px"></i><i class="l" style="height:40px"></i><i style="height:24px"></i><i class="l" style="height:58px"></i><i style="height:30px"></i><i style="height:16px"></i><i class="l" style="height:44px"></i><i style="height:22px"></i></div></div>
+      <div class="cell vox"><div class="art" aria-hidden="true"><div class="wave"><i style="height:18px"></i><i style="height:34px"></i><i class="l" style="height:52px"></i><i class="l" style="height:40px"></i><i style="height:24px"></i><i class="l" style="height:58px"></i><i style="height:30px"></i><i style="height:16px"></i><i class="l" style="height:44px"></i><i style="height:22px"></i></div></div>
         <h3>Aperçu vocal</h3><p>Écoutez ce qu'entend une personne aveugle, avant et après, dans la langue de la page.</p></div>
-      <div class="cell"><div class="art" aria-hidden="true"><div class="rtl">ادفع الفاتورة<small>lang="ar" dir="rtl"</small></div></div>
+      <div class="cell rtlc"><div class="art" aria-hidden="true"><div class="rtl">ادفع الفاتورة<small>lang="ar" dir="rtl"</small></div></div>
         <h3>Arabe et RTL</h3><p>Langue et sens de lecture vérifiés, pour que le lecteur d'écran change de voix.</p></div>
-      <div class="cell wide"><div class="art" aria-hidden="true"><div class="flow"><span>PR #2</span><em>→</em><span>3 personas</span><em>→</em><span>file:line</span><em>→</em><span>correctif</span><em>→</em><span>vérification</span><em>→</em><span>PR brouillon</span></div></div>
+      <div class="cell wide flowc"><div class="art" aria-hidden="true"><div class="flow"><span>PR #2</span><em>→</em><span>3 personas</span><em>→</em><span>file:line</span><em>→</em><span>correctif</span><em>→</em><span>vérification</span><em>→</em><span>PR brouillon</span></div></div>
         <h3>De la barrière à la ligne de code</h3><p>Un plugin de build ajoute fichier et ligne à chaque élément : la barrière vue par le persona devient un diff précis.</p></div>
-      <div class="cell"><div class="art" aria-hidden="true"><div class="sw"><span style="background:#ffffff"><svg width="40" height="14" viewBox="0 0 40 14"><text x="20" y="11" text-anchor="middle" font-family="var(--sans)" font-size="12" font-weight="600" fill="#b4bcc2">2,1:1</text></svg></span><span style="background:#ffffff;color:#4a6572;outline:2px solid #9b8cff">5,9:1</span></div></div>
+      <div class="cell swc"><div class="art" aria-hidden="true"><div class="sw"><span style="background:#ffffff"><svg width="40" height="14" viewBox="0 0 40 14"><text x="20" y="11" text-anchor="middle" font-family="var(--sans)" font-size="12" font-weight="600" fill="#b4bcc2">2,1:1</text></svg></span><span style="background:#ffffff;color:#4a6572;outline:2px solid #9b8cff">5,9:1</span></div></div>
         <h3>Contraste à vos couleurs</h3><p>La couleur suffisamment contrastée la plus proche est prise dans votre charte, pas inventée.</p></div>
-      <div class="cell"><div class="art" aria-hidden="true"><div class="ring"><svg width="40" height="40" viewBox="0 0 40 40"><path d="M20 4l13 5v10c0 8-5.6 14.6-13 17C12.6 33.6 7 27 7 19V9z" fill="none" stroke="#9b8cff" stroke-width="2.4"/><path d="M14 20l4.5 4.5L27 16" fill="none" stroke="#9b8cff" stroke-width="2.4" stroke-linecap="round"/></svg></div></div>
+      <div class="cell guard"><div class="art" aria-hidden="true"><div class="ring"><svg width="40" height="40" viewBox="0 0 40 40"><path d="M20 4l13 5v10c0 8-5.6 14.6-13 17C12.6 33.6 7 27 7 19V9z" fill="none" stroke="#9b8cff" stroke-width="2.4"/><path class="tick" d="M14 20l4.5 4.5L27 16" fill="none" stroke="#9b8cff" stroke-width="2.4" stroke-linecap="round"/></svg></div></div>
         <h3>Garde-fous codés</h3><p>Pas de aria-hidden sur un élément actif, pas de logique modifiée. Refus explicite, motif à l'appui.</p></div>
-      <div class="cell"><div class="art" aria-hidden="true"><div class="ring"><svg width="40" height="40" viewBox="0 0 40 40"><rect x="9" y="17" width="22" height="16" rx="3" fill="none" stroke="#9b8cff" stroke-width="2.4"/><path d="M14 17v-4a6 6 0 0112 0v4" fill="none" stroke="#9b8cff" stroke-width="2.4"/></svg></div></div>
+      <div class="cell lockc"><div class="art" aria-hidden="true"><div class="ring"><svg width="40" height="40" viewBox="0 0 40 40"><rect x="9" y="17" width="22" height="16" rx="3" fill="none" stroke="#9b8cff" stroke-width="2.4"/><path class="shackle" d="M14 17v-4a6 6 0 0112 0v4" fill="none" stroke="#9b8cff" stroke-width="2.4"/></svg></div></div>
         <h3>Votre code reste chez vous</h3><p>L'agent tourne dans votre CI. La licence est vérifiée hors ligne, par signature.</p></div>
-      <div class="cell"><div class="art" aria-hidden="true"><div class="ring"><svg width="40" height="40" viewBox="0 0 40 40"><path d="M12 8h12l6 6v18H12z" fill="none" stroke="#9b8cff" stroke-width="2.4"/><path d="M16 20h10M16 25h10" stroke="#9b8cff" stroke-width="2.4"/></svg></div></div>
+      <div class="cell docc"><div class="art" aria-hidden="true"><div class="ring"><svg width="40" height="40" viewBox="0 0 40 40"><path d="M12 8h12l6 6v18H12z" fill="none" stroke="#9b8cff" stroke-width="2.4"/><path class="lines" d="M16 20h10M16 25h10" stroke="#9b8cff" stroke-width="2.4"/></svg></div></div>
         <h3>Brouillon de déclaration</h3><p>Structure RGAA et tableau WCAG. Conformité marquée « non déterminée » tant qu'un auditeur n'a pas tout évalué.</p></div>
     </div>
     <p class="small" style="margin-top:28px">Scan en lecture seule de la page d'accueil de mes.tn (12 décembre 2026) : 40 arrêts Tab sur 40 sans focus visible, 13 liens sans nom accessible, langue non déclarée.</p>
@@ -213,12 +290,12 @@ footer .wrap{display:flex;gap:20px;flex-wrap:wrap;justify-content:space-between;
     <h2>Gratuit sur un dépôt. Team pour les correctifs.</h2>
     <div class="plans">
       <div class="plan"><h3>Gratuit</h3><div class="price">0 € <small>pour toujours</small></div>
-        <ul><li>3 personas sur chaque PR</li><li>Barrières localisées dans le code</li><li>Rapport en commentaire de PR</li><li>2 pages testées</li></ul>
+        <ul><li>4 personas sur chaque PR</li><li>Barrières localisées dans le code</li><li>Rapport en commentaire de PR</li><li>2 pages testées</li></ul>
         <a class="btn line" href="#trial">Installer</a></div>
-      <div class="plan best"><h3>Team</h3><div class="price">299 € <small>/ mois / organisation</small></div>
+      <div class="plan best"><h3>Team</h3><div class="price">99 € <small>/ mois / organisation</small></div>
         <ul><li>Tout le plan Gratuit</li><li>PR brouillon de correctifs vérifiés</li><li>Auditeur visuel : textes alternatifs, focus, ordre RTL</li><li>Brouillon de déclaration RGAA + tableau WCAG</li><li>20 pages, dépôts illimités</li></ul>
         <button class="btn acc" type="button" id="buy-team">Acheter Team</button></div>
-      <div class="plan"><h3>Enterprise</h3><div class="price">990 € <small>/ mois, à partir de</small></div>
+      <div class="plan"><h3>Enterprise</h3><div class="price">Sur devis <small>selon vos dépôts</small></div>
         <ul><li>Tout le plan Team</li><li>Pages illimitées</li><li>Sur site, votre propre clé de modèle IA</li><li>Pilote de 4 semaines, support prioritaire</li></ul>
         <a class="btn line" href="#quote">Demander un devis</a></div>
     </div>
@@ -240,9 +317,9 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: ai-forinclusion/enable@v1
-        env:
-          A11Y_LICENSE: ${{ secrets.A11Y_LICENSE }}</pre>
-      <p class="small" style="margin-top:10px">L'action <code>@v1</code> est en préparation : en attendant, copiez <a href="https://github.com/ai-forinclusion/enable/blob/main/.github/workflows/a11y.yml">notre workflow</a>.</p>
+        with:
+          license: ${{ secrets.A11Y_LICENSE }}</pre>
+      <p class="small" style="margin-top:10px">Sans clé, l'action tourne sur le plan Gratuit : parcours et rapport.</p>
     </div>
     <form id="trial-form" novalidate>
       <h3>Créer votre clé d'essai</h3>
@@ -371,6 +448,12 @@ jobs:
     } catch (err) { out.innerHTML = '<p class="err">' + esc(err.message) + "</p>"; }
   });
 }
+
+// Pricing spotlight: follow the pointer inside each card.
+document.querySelectorAll('.plan').forEach(c => c.addEventListener('pointermove', e => {
+  const r = c.getBoundingClientRect();
+  c.style.setProperty('--mx', (e.clientX - r.left) + 'px'); c.style.setProperty('--my', (e.clientY - r.top) + 'px');
+}));
 </script>
 </body>
 </html>
