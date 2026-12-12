@@ -175,7 +175,9 @@ async def _gemini(sys: str, messages: list[dict[str, Any]], max_tokens: int) -> 
         return out
     body = {"system_instruction": {"parts": [{"text": sys}]},
             "contents": [{"role": "model" if m["role"] == "assistant" else "user", "parts": parts(m["content"])} for m in messages],
-            "generationConfig": {"maxOutputTokens": max_tokens, "responseMimeType": "application/json"}}
+            "generationConfig": {"maxOutputTokens": max_tokens + 4096, "responseMimeType": "application/json",
+                                 # Gemini's thinking tokens come out of maxOutputTokens: without this the JSON was cut mid-string
+                                 "thinkingConfig": {"thinkingLevel": "low"}}}
     base = os.environ.get("A11Y_LLM_BASE_URL")
     url = (base.rstrip("/") + "/models/{model}:generateContent" if base else GEMINI_URL).format(model=model())
     req = urllib.request.Request(url, data=json.dumps(body).encode(), method="POST",

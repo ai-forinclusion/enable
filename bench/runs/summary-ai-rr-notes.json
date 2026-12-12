@@ -1,0 +1,102 @@
+[
+  {
+    "app": "rr-notes",
+    "label": "React Router v6 example: notes",
+    "original": {
+      "seconds": null,
+      "exit": null,
+      "llm_calls": null,
+      "usd": null
+    },
+    "original_findings": 5,
+    "original_rules": [
+      "landmark-one-main",
+      "region"
+    ],
+    "seeded": {
+      "seconds": 286.6,
+      "exit": 0,
+      "llm_calls": 12,
+      "llm_tokens": 17325,
+      "providers": [
+        "gemini"
+      ],
+      "usd": 0.0
+    },
+    "seeded_findings": 10,
+    "seeds": [
+      {
+        "rule": "label",
+        "where": "src/routes/new.jsx:16",
+        "detected": true,
+        "fixed": true,
+        "status": [
+          "located"
+        ],
+        "reason": [
+          null
+        ],
+        "ids": [
+          "label-3af82d09"
+        ]
+      },
+      {
+        "rule": "label",
+        "where": "src/routes/new.jsx:11",
+        "detected": true,
+        "fixed": true,
+        "status": [
+          "located"
+        ],
+        "reason": [
+          null
+        ],
+        "ids": [
+          "label-90667109"
+        ]
+      },
+      {
+        "rule": "color-contrast",
+        "where": "src/routes/new.jsx:19",
+        "detected": true,
+        "fixed": false,
+        "status": [
+          "needs_human"
+        ],
+        "reason": [
+          "no CSS rule sets this color"
+        ],
+        "ids": [
+          "color-contrast-2199c12e"
+        ]
+      }
+    ],
+    "kept_units": [
+      {
+        "file": "src/routes/new.jsx",
+        "ids": [
+          "label-90667109"
+        ],
+        "backend": "rules",
+        "diff": "--- a/src/routes/new.jsx\n+++ b/src/routes/new.jsx\n@@ -6,9 +6,9 @@\n   return (\n     <Form method=\"post\">\n       <p>\n-        <span>Title</span>\n+        <label htmlFor=\"title\">Title</label>\n           <br />\n-          <input type=\"text\" name=\"title\" />\n+          <input id=\"title\" type=\"text\" name=\"title\" />\n       </p>\n       <p>\n         <span>Content</span>\n"
+      },
+      {
+        "file": "src/routes/new.jsx",
+        "ids": [
+          "label-3af82d09"
+        ],
+        "backend": "rules",
+        "diff": "--- a/src/routes/new.jsx\n+++ b/src/routes/new.jsx\n@@ -11,7 +11,7 @@\n           <input type=\"text\" name=\"title\" />\n       </p>\n       <p>\n-        <span>Content</span>\n+        <label htmlFor=\"content\">Content</label>\n         <br />\n         <textarea name=\"content\" rows=\"10\" cols=\"30\" id=\"content\" />\n       </p>\n"
+      },
+      {
+        "file": "src/routes/root.jsx",
+        "ids": [
+          "region-7307498c"
+        ],
+        "backend": "llm",
+        "diff": "--- a/src/routes/root.jsx\n+++ b/src/routes/root.jsx\n@@ -10,7 +10,7 @@\n \n   return (\n     <div style={{ display: \"flex\" }}>\n-      <div style={{ padding: \"0 2rem\", borderRight: \"solid 1px #ccc\" }}>\n+      <aside style={{ padding: \"0 2rem\", borderRight: \"solid 1px #ccc\" }}>\n         <h1>Notes!</h1>\n         <p>\n           <Link to=\"new\">Create Note</Link>\n@@ -22,11 +22,11 @@\n             </li>\n           ))}\n         </ul>\n-      </div>\n+      </aside>\n \n-      <div style={{ flex: 1, padding: \"0 2rem\" }}>\n+      <main style={{ flex: 1, padding: \"0 2rem\" }}>\n         <Outlet />\n-      </div>\n+      </main>\n     </div>\n   );\n }\n"
+      }
+    ],
+    "dropped_units": []
+  }
+]

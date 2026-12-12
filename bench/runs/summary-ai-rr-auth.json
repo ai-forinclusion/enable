@@ -1,0 +1,88 @@
+[
+  {
+    "app": "rr-auth",
+    "label": "React Router v6 example: auth",
+    "original": {
+      "seconds": null,
+      "exit": null,
+      "llm_calls": null,
+      "usd": null
+    },
+    "original_findings": 14,
+    "original_rules": [
+      "heading-order",
+      "landmark-one-main",
+      "line-height-tight",
+      "region"
+    ],
+    "seeded": {
+      "seconds": 76.4,
+      "exit": 0,
+      "llm_calls": 7,
+      "llm_tokens": 17623,
+      "providers": [
+        "gemini"
+      ],
+      "usd": 0.0
+    },
+    "seeded_findings": 10,
+    "seeds": [
+      {
+        "rule": "label",
+        "where": "src/App.tsx:174",
+        "detected": true,
+        "fixed": false,
+        "status": [
+          "located"
+        ],
+        "reason": [
+          null
+        ],
+        "ids": [
+          "label-0121e90a"
+        ]
+      },
+      {
+        "rule": "button-name",
+        "where": "src/App.tsx:175",
+        "detected": true,
+        "fixed": true,
+        "status": [
+          "located"
+        ],
+        "reason": [
+          null
+        ],
+        "ids": [
+          "button-name-f3444382"
+        ]
+      },
+      {
+        "rule": "html-has-lang",
+        "where": "page",
+        "detected": true,
+        "fixed": false,
+        "status": [
+          "needs_human"
+        ],
+        "reason": [
+          "no match by text, id, class or name"
+        ],
+        "ids": [
+          "html-has-lang-e7df6f62"
+        ]
+      }
+    ],
+    "kept_units": [
+      {
+        "file": "src/App.tsx",
+        "ids": [
+          "button-name-f3444382"
+        ],
+        "backend": "llm",
+        "diff": "--- a/src/App.tsx\n+++ b/src/App.tsx\n@@ -172,7 +172,7 @@\n \n       <form onSubmit={handleSubmit}>\n         Username: <input name=\"username\" type=\"text\" />{\" \"}\n-        <button type=\"submit\"><svg width=\"16\" height=\"16\" aria-hidden=\"true\"><path d=\"M2 8h12\" /></svg></button>\n+        <button type=\"submit\" aria-label=\"Sign in\"><svg width=\"16\" height=\"16\" aria-hidden=\"true\"><path d=\"M2 8h12\" /></svg></button>\n       </form>\n     </div>\n   );\n"
+      }
+    ],
+    "dropped_units": []
+  }
+]

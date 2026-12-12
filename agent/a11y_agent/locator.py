@@ -167,10 +167,10 @@ def locate(scan: dict[str, Any], config: dict[str, Any]) -> list[Finding]:
                 if v["rule"] == "color-contrast" and loc:
                     c = n.get("contrast") or {}
                     data["contrast"] = c
-                    data["element_src"] = f"{loc[0]}:{loc[1]}"
+                    data["element_src"] = f"{loc[0]}:{loc[1]}"   # also keeps two unlocated elements apart (same selector, different lines)
                     css = _css_for_contrast(src, n["html"], c.get("fgColor"))
                     loc, data["locate"] = (css, "css rule for element class") if css else (None, "no CSS rule sets this color")
-                f = Finding(id=_fid_at(v["rule"], loc, "" if loc else (n["target"] or n["html"])), rule=v["rule"], source="axe",
+                f = Finding(id=_fid_at(v["rule"], loc, "" if loc else (data.get("element_src") or n["target"] or n["html"])), rule=v["rule"], source="axe",
                             impact=v["impact"], wcag=v["wcag"], help=v["help"], element_html=n["html"],
                             data_src=n["data_src"], file=loc[0] if loc else None, line=loc[1] if loc else None,
                             status="located" if loc else "needs_human", reason=None if loc else data["locate"], data=data)
