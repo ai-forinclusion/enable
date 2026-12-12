@@ -1,7 +1,7 @@
 """One door to the LLM. Every call returns a pydantic-validated object or raises LLMFailed.
 
 Provider: Anthropic (ANTHROPIC_API_KEY, Anthropic SDK) or Gemini (GEMINI_API_KEY, REST); Anthropic wins
-if both are set. Model from A11Y_MODEL. Invalid JSON / schema → retry once with the
+if both are set, then Groq (GROQ_API_KEY, free tier), then Gemini. Model from A11Y_MODEL. Invalid JSON / schema → retry once with the
 exact validation error → LLMFailed. Token usage is charged to the caller's Budget.
 """
 from __future__ import annotations
@@ -24,6 +24,9 @@ CHEAP_MODEL = "claude-haiku-5-5"      # "cheap" tier: walker steps, simplifier, 
 PRICES = {"claude-haiku-5-5": (0.10, 0.50, 0.01), "claude-sonnet-5-5": (2.0, 10.0, 0.10),
           "claude-opus-5-5": (4.0, 20.0, 0.20)}
 GEMINI_DEFAULT = "gemini-3.6-flash"
+GROQ_DEFAULT = "qwen/qwen3.8-27b"     # free tier, sees images, JSON mode (console.groq.com/docs/vision)
+GROQ_URL = "https://api.groq.com/openai/v1/chat/completions"
+GROQ_MAX_IMAGES = 3
 GEMINI_URL = "https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
 
 
@@ -45,8 +48,10 @@ def _sem():
 
 
 def provider() -> str | None:
-    if os.environ.get("ANTHROPIC_API_KEY"):
-        return "anthropic"
+    if os.environ.get("ANTHROPIC_API_KEY") and not SPENT.get("dead_key"):
+        return "anthropic"   # once Claude refuses the key (401), the next provider takes over for this run
+    if os.environ.get("GROQ_API_KEY"):
+        return "groq"
     if os.environ.get("GEMINI_API_KEY"):
         return "gemini"
     return None
@@ -110,8 +115,6 @@ async def _raw(sys: str, messages: list[dict[str, Any]], max_tokens: int, client
     if mode == "replay" or provider() is None:
         raise LLMFailed(f"replay: no recorded answer ({key})")
     if client is not None:
-        if SPENT.get("dead_key"):
-            raise LLMFailed("anthropic: the API key was refused earlier in this run (401): rules only")
         if SPENT["usd"] >= max_usd():
             raise LLMFailed(f"cost cap reached ({SPENT['usd']:.3f} $ >= A11Y_MAX_USD {max_usd()} $): rules only from here")
         m = model(tier)
@@ -132,10 +135,11 @@ async def _raw(sys: str, messages: list[dict[str, Any]], max_tokens: int, client
         SPENT["usd"] += cost(m, u.input_tokens + int(cw * 1.25), u.output_tokens, cr)
         text, tokens = "".join(getattr(b, "text", "") for b in r.content), u.input_tokens + u.output_tokens + cr + cw
     else:
+        name = provider() or "?"
         try:
-            text, tokens = await _gemini(sys, messages, max_tokens)
+            text, tokens = await (_groq if name == "groq" else _gemini)(sys, messages, max_tokens)
         except Exception as e:   # HTTP / network errors: the caller marks the item failed
-            raise LLMFailed(f"gemini: {type(e).__name__}: {str(e)[:200]}") from e
+            raise LLMFailed(f"{name}: {type(e).__name__}: {str(e)[:200]}") from e
     if mode != "off":
         CACHE_DIR.mkdir(parents=True, exist_ok=True)
         path.write_text(json.dumps({"provider": provider(), "model": model(tier), "text": text}, ensure_ascii=False, indent=1), encoding="utf-8")
@@ -147,6 +151,8 @@ def model(tier: str = "smart") -> str:
     m = os.environ.get("A11Y_MODEL")
     if provider() == "gemini":
         return m if m and m.startswith("gemini") else GEMINI_DEFAULT
+    if provider() == "groq":
+        return m if m and not m.startswith(("claude", "gemini")) else GROQ_DEFAULT
     if tier == "cheap":
         return os.environ.get("A11Y_MODEL_CHEAP") or CHEAP_MODEL
     return m or DEFAULT_MODEL
@@ -192,6 +198,54 @@ async def _gemini(sys: str, messages: list[dict[str, Any]], max_tokens: int) -> 
     cand = (data.get("candidates") or [{}])[0]
     text = "".join(p.get("text", "") for p in cand.get("content", {}).get("parts", []))
     return text, int(data.get("usageMetadata", {}).get("totalTokenCount", 0))
+
+
+async def _post_json(url: str, body: dict[str, Any], headers: dict[str, str]) -> dict[str, Any]:
+    """POST with back-off on rate limits / overload (free tiers), at most A11Y_LLM_CONCURRENCY in flight."""
+    import asyncio
+    import urllib.error
+    import urllib.request
+    req = urllib.request.Request(url, data=json.dumps(body).encode(), method="POST",
+                                 headers={"content-type": "application/json", **headers})
+
+    def call() -> dict[str, Any]:
+        with urllib.request.urlopen(req, timeout=90) as r:
+            return json.loads(r.read())
+    for wait in (2, 5, 10, 20, None):
+        try:
+            async with _sem():
+                return await asyncio.to_thread(call)
+        except urllib.error.HTTPError as e:
+            if e.code not in RETRY_STATUS or wait is None:
+                raise
+            ra = e.headers.get("retry-after")
+            await asyncio.sleep(float(ra) if ra and ra.replace(".", "").isdigit() else wait)
+    raise LLMFailed("unreachable")
+
+
+async def _groq(sys: str, messages: list[dict[str, Any]], max_tokens: int) -> tuple[str, int]:
+    """Groq's OpenAI-compatible chat API: text + base64 images as data URLs, JSON mode."""
+    seen = 0
+
+    def parts(c: Any) -> Any:
+        nonlocal seen
+        if isinstance(c, str):
+            return c
+        out = []
+        for b in c:
+            if b["type"] == "text":
+                out.append({"type": "text", "text": b["text"]})
+            elif b["type"] == "image" and seen < GROQ_MAX_IMAGES:   # the vision model takes 3 images per request
+                seen += 1
+                out.append({"type": "image_url", "image_url": {"url": f"data:{b['source']['media_type']};base64,{b['source']['data']}"}})
+        return out
+    body = {"model": model(), "max_tokens": max_tokens, "response_format": {"type": "json_object"},
+            "messages": [{"role": "system", "content": sys}] + [{"role": m["role"], "content": parts(m["content"])} for m in messages]}
+    base = os.environ.get("A11Y_LLM_BASE_URL")
+    url = base.rstrip("/") + "/chat/completions" if base else GROQ_URL
+    data = await _post_json(url, body, {"authorization": f"Bearer {os.environ['GROQ_API_KEY']}"})
+    text = ((data.get("choices") or [{}])[0].get("message") or {}).get("content") or ""
+    return text, int((data.get("usage") or {}).get("total_tokens", 0))
 
 
 def _client():

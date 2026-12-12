@@ -79,6 +79,7 @@ jobs:
         env:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
           # License: secret A11Y_LICENSE, else the file .a11y/license, else the free plan (report only)
           A11Y_LICENSE: ${{ secrets.A11Y_LICENSE }}
         run: |

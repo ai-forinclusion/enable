@@ -464,7 +464,7 @@ class Verifier:
             return {"status": "ok" if v.approve else "rejected", **v.model_dump()}
         except (llm.LLMFailed, BudgetExceeded) as e:
             # API down / rate-limited is not a verdict: the measured checks stand, the report says the critic was unavailable.
-            down = str(e).startswith(("gemini:", "replay:")) or isinstance(e, BudgetExceeded)
+            down = str(e).startswith(("gemini:", "groq:", "anthropic:", "replay:")) or isinstance(e, BudgetExceeded)
             return {"status": "unavailable" if down else "failed", "reason": str(e)}
         except Exception as e:   # SDK network / rate-limit errors
             return {"status": "unavailable", "reason": f"{type(e).__name__}: {str(e)[:200]}"}

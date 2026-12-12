@@ -33,6 +33,9 @@ inputs:
   anthropic-api-key:
     description: "Anthropic API key, optional."
     default: ""
+  groq-api-key:
+    description: "Groq API key, optional (free tier)."
+    default: ""
   model:
     description: "Model name, optional."
     default: ""
@@ -95,6 +98,7 @@ runs:
         A11Y_LICENSE: ${{ inputs.license }}
         GEMINI_API_KEY: ${{ inputs.gemini-api-key }}
         ANTHROPIC_API_KEY: ${{ inputs.anthropic-api-key }}
+        GROQ_API_KEY: ${{ inputs.groq-api-key }}
         A11Y_MODEL: ${{ inputs.model }}
         CHROME_PATH: /usr/bin/google-chrome
         PR: ${{ github.event.pull_request.number || 'manual' }}

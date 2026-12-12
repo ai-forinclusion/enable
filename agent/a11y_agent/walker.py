@@ -322,7 +322,7 @@ async def walk_all(config: dict[str, Any], base_url: str | None = None) -> list[
                 d = page_driver(spec["task"], driver)
                 if d is None:
                     log("walk_skipped", page=spec["id"], persona=persona,
-                        reason="task has no steps and no AI key: give \"steps\" or set ANTHROPIC_API_KEY / GEMINI_API_KEY")
+                        reason="task has no steps and no AI key: give \"steps\" or set ANTHROPIC_API_KEY / GROQ_API_KEY / GEMINI_API_KEY")
                     return None
                 p = PERSONAS[persona]
                 ctx = await b.new_context(viewport=p["viewport"], device_scale_factor=p["scale"],
