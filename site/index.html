@@ -7,7 +7,7 @@
 <meta name="claude:search" content="Site vitrine de Qally, un agent CI/CD qui teste chaque pull request comme une personne aveugle ou au clavier et ouvre une PR corrigée. Style blanc épuré à la Stripe : grand titre centré, maquette de pull request animée avec curseur, étapes du pipeline, cartes de fonctionnalités noires et violettes, tableau de bord filtrable, tarifs, essai et FAQ.">
 <meta name="description" content="Qally teste chaque pull request comme une personne aveugle, au clavier seul, malvoyante ou dyslexique, corrige les barrières sûres et ouvre une PR brouillon vérifiée.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Poppins:wght@500;600;700&family=IBM+Plex+Sans+Arabic:wght@500;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Poppins:wght@500;600;700&family=IBM+Plex+Sans+Arabic:wght@500;600&family=Atkinson+Hyperlegible:wght@400;700&display=swap">
 <style>
 :root{
   --bg:#fff;--soft:#f5f5f7;--line:#e7e7ea;--ink:#0b0b0f;--mute:#55565f;
@@ -42,6 +42,29 @@ p{margin:0 0 1em}a{color:inherit}code{font-family:var(--mono)}
 .p-bad{background:var(--bad-soft);color:var(--bad)}.p-ok{background:var(--ok-soft);color:var(--ok)}.p-acc{background:var(--acc-soft);color:var(--acc)}.p-gray{background:var(--soft);color:var(--mute)}
 .reveal{opacity:0;transform:translateY(24px);transition:opacity .8s var(--ease),transform .8s var(--ease)}.reveal.shown{opacity:1;transform:none}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}.reveal{opacity:1;transform:none}}
+/* Préférences de lecture : un réglage d'affichage personnel, pas une correction d'accessibilité */
+.prefs{position:relative}
+.prefs-btn{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:600 14px var(--body);cursor:pointer}
+.prefs-btn svg{width:18px;height:18px;flex:none}
+.prefs-pop{position:absolute;right:0;top:calc(100% + 10px);width:min(340px,86vw);background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:20px;box-shadow:var(--shadow);padding:18px;z-index:60;text-align:left}
+.prefs-pop h2{font:600 16px var(--head);margin:0 0 4px;letter-spacing:0}
+.prefs-pop .note{font-size:13px;line-height:1.5;color:var(--mute);margin:0 0 10px}
+.prefs-pop label{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 0;border-top:1px solid var(--line);font-size:14px;font-weight:500;cursor:pointer}
+.prefs-pop input{width:20px;height:20px;accent-color:var(--acc);flex:none}
+.prefs-pop .reset{margin-top:8px;background:none;border:0;color:var(--acc);font:600 13px var(--body);text-decoration:underline;cursor:pointer;padding:8px 0;min-height:44px}
+.links a{white-space:nowrap}
+@media(min-width:821px) and (max-width:1200px){.top nav{gap:18px}.links{gap:18px}.prefs-btn span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}.prefs-btn{width:44px;padding:0;justify-content:center}}
+.top .logo{flex:none}
+@media(max-width:480px){.top nav{gap:6px}.top .btn{padding:10px 14px;font-size:14px}}
+@media(max-width:420px){.top nav > .btn{display:none}}
+html.pref-contrast{--mute:var(--ink);--line:#7a7a86}
+html.pref-contrast a{text-decoration:underline}
+html.pref-spacing :is(p,li,label,summary,td,th,figcaption){line-height:1.7!important;letter-spacing:.06em!important;word-spacing:.16em!important}
+html.pref-spacing p{margin-bottom:1.4em}
+html.pref-still *,html.pref-still *::before,html.pref-still *::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+html.pref-still .reveal{opacity:1!important;transform:none!important}
+html.pref-font{--body:"Atkinson Hyperlegible","IBM Plex Sans Arabic",system-ui,sans-serif;--head:"Atkinson Hyperlegible",system-ui,sans-serif}
+@media (max-width:640px){.prefs-btn span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}.prefs-btn{width:44px;padding:0;justify-content:center}.prefs-pop{position:fixed;left:12px;right:12px;top:76px;width:auto;max-height:calc(100vh - 96px);overflow:auto}}
 </style>
 </head>
 <body>
@@ -81,6 +104,19 @@ p{margin:0 0 1em}a{color:inherit}code{font-family:var(--mono)}
     <a class="logo" href="#top"><svg aria-hidden="true"><use href="#mark"/></svg>Qally</a>
     <div class="links"><a href="#how">Fonctionnement</a><a href="#features">Fonctionnalités</a><a href="#dashboard">Tableau de bord</a><a href="#pricing">Tarifs</a><a href="#faq">FAQ</a></div>
     <a class="contact hide-m" href="#quote">Contact</a>
+    <div class="prefs">
+      <button type="button" class="prefs-btn" id="prefs-btn" aria-expanded="false" aria-controls="prefs-pop"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg><span>Lecture</span></button>
+      <div class="prefs-pop" id="prefs-pop" role="group" aria-labelledby="prefs-h" hidden>
+        <h2 id="prefs-h">Préférences de lecture</h2>
+        <p class="note">Ces réglages changent l'affichage pour vous seul, sur ce site. Ils ne rendent pas un site accessible : pour cela, il faut corriger son code. Le texte simplifié a été écrit par notre équipe.</p>
+        <label>Contraste renforcé <input type="checkbox" data-pref="contrast"></label>
+        <label>Texte plus espacé <input type="checkbox" data-pref="spacing"></label>
+        <label>Arrêter les animations <input type="checkbox" data-pref="still"></label>
+        <label>Police très lisible (Atkinson Hyperlegible) <input type="checkbox" data-pref="font"></label>
+        <label>Texte simplifié (phrases courtes, mots simples) <input type="checkbox" data-pref="simple"></label>
+        <button type="button" class="reset" id="prefs-reset">Tout réinitialiser</button>
+      </div>
+    </div>
     <button class="theme menu-btn" type="button" id="menu-btn" aria-expanded="false" aria-controls="mnav" aria-label="Menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
     <button class="theme" type="button" id="theme" aria-pressed="false" aria-label="Mode sombre"><svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg><svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></g></svg></button>
     <a class="btn btn-ink" href="#trial">Essai gratuit</a>
@@ -161,7 +197,7 @@ p{margin:0 0 1em}a{color:inherit}code{font-family:var(--mono)}
   <div class="wrap">
     <a class="badge-new" href="#features"><b>Nouveau</b>Persona attention et dyslexie<svg aria-hidden="true"><use href="#i-arrow"/></svg></a>
     <h1>Chaque pull request, testée par ceux que <em>vos tests oublient.</em></h1>
-    <p class="lede">Qally fait la vraie tâche comme une personne aveugle, au clavier seul, malvoyante ou dyslexique. Il corrige les barrières sûres et ouvre une PR brouillon avec la preuve.</p>
+    <p class="lede" data-simple="Qally teste votre site comme une personne handicapée. Il répare ce qui est sûr. Il vous montre la preuve.">Qally fait la vraie tâche comme une personne aveugle, au clavier seul, malvoyante ou dyslexique. Il corrige les barrières sûres et ouvre une PR brouillon avec la preuve.</p>
     <div class="cta"><a class="btn btn-acc" href="#trial">Commencer gratuitement</a><a class="btn btn-line" href="#how">Voir comment ça marche</a></div>
     <div class="cmd"><code id="cmd-text">uses: ai-forinclusion/enable@v1</code><button type="button" id="copy-cmd">Copier</button></div>
 
@@ -315,7 +351,7 @@ p{margin:0 0 1em}a{color:inherit}code{font-family:var(--mono)}
 <section class="band prod center" id="product">
   <div class="wrap">
     <h2 class="reveal">Voyez exactement ce qui change.</h2>
-    <p class="lede reveal">Avant, après, au clavier, dans le code : chaque correctif arrive avec sa preuve.</p>
+    <p class="lede reveal" data-simple="Vous voyez chaque réparation. Avant et après. Avec la preuve.">Avant, après, au clavier, dans le code : chaque correctif arrive avec sa preuve.</p>
     <div class="seg" role="tablist" aria-label="Ce que fait l'agent">
       <span class="seg-ink" id="seg-ink" aria-hidden="true"></span>
       <button class="tab" role="tab" id="t1" aria-controls="p1" aria-selected="true">Avant / après</button>
@@ -378,7 +414,7 @@ p{margin:0 0 1em}a{color:inherit}code{font-family:var(--mono)}
 <section class="band center" id="dashboard">
   <div class="wrap">
     <h2 class="reveal">Un tableau de bord, zéro bruit.</h2>
-    <p class="lede reveal">Pour chaque PR : les parcours réussis, ce qui a été corrigé, et ce qui attend une décision humaine.</p>
+    <p class="lede reveal" data-simple="Pour chaque changement de code, vous voyez ce qui marche, ce qui est réparé, et ce qu&#x27;un humain doit décider.">Pour chaque PR : les parcours réussis, ce qui a été corrigé, et ce qui attend une décision humaine.</p>
     <div class="app reveal" id="app">
       <nav class="side" aria-label="Exemple de navigation"><span class="logo"><svg aria-hidden="true"><use href="#mark"/></svg>Qally</span><a href="#dashboard" aria-current="page">Pull requests</a><a href="#dashboard">Rapports</a><a href="#dashboard">Déclarations</a><a href="#dashboard">Réglages</a></nav>
       <div class="main">
@@ -427,7 +463,7 @@ p{margin:0 0 1em}a{color:inherit}code{font-family:var(--mono)}
 <section class="band center" id="pricing" style="padding-top:0">
   <div class="wrap">
     <h2 class="reveal">Simple et transparent.</h2>
-    <p class="lede reveal">Scanner open source, gratuit sur un dépôt. Team pour les correctifs vérifiés.</p>
+    <p class="lede reveal" data-simple="Le test est gratuit pour un projet. Vous payez Team pour recevoir les réparations.">Scanner open source, gratuit sur un dépôt. Team pour les correctifs vérifiés.</p>
     <div class="plans">
       <div class="plan reveal"><h3>Gratuit</h3><p class="price">0 €</p><p class="muted">pour toujours</p>
         <ul><li><svg aria-hidden="true"><use href="#i-ok"/></svg>4 personas sur chaque PR</li><li><svg aria-hidden="true"><use href="#i-ok"/></svg>Barrières localisées dans le code</li><li><svg aria-hidden="true"><use href="#i-ok"/></svg>Rapport en commentaire de PR</li><li><svg aria-hidden="true"><use href="#i-ok"/></svg>2 pages testées</li></ul>
@@ -463,7 +499,7 @@ pre.code{font:14px/1.7 var(--mono);background:#0b0b0f;color:#e8e8ee;padding:20px
 </style>
 <section class="band" id="trial" style="background:var(--soft)">
   <div class="wrap two">
-    <div class="reveal"><h2>Votre clé d'essai en dix secondes.</h2><p class="lede" style="margin:0">14 jours de Team. Ajoutez la clé comme secret <code>A11Y_LICENSE</code> ; à l'expiration, l'agent repasse au plan Gratuit.</p>
+    <div class="reveal"><h2>Votre clé d'essai en dix secondes.</h2><p class="lede" style="margin:0" data-simple="Vous essayez Team pendant 14 jours. Vous copiez la clé dans votre projet. Après 14 jours, vous revenez à la version gratuite.">14 jours de Team. Ajoutez la clé comme secret <code>A11Y_LICENSE</code> ; à l'expiration, l'agent repasse au plan Gratuit.</p>
 <pre class="code" tabindex="0" role="region" aria-label="Exemple de workflow"># .github/workflows/a11y.yml
 on: pull_request
 jobs:
@@ -486,7 +522,7 @@ jobs:
 </section>
 <section class="band" id="quote">
   <div class="wrap two">
-    <div class="reveal"><h2>Un pilote de 4 semaines, sur devis.</h2><p class="lede" style="margin:0">Pour les ESN, banques et organismes publics : un projet réel, un objectif mesuré convenu à l'avance, une facture et un bon de commande.</p></div>
+    <div class="reveal"><h2>Un pilote de 4 semaines, sur devis.</h2><p class="lede" style="margin:0" data-simple="On teste un vrai projet pendant 4 semaines. On fixe le but ensemble avant de commencer. Vous recevez une facture.">Pour les ESN, banques et organismes publics : un projet réel, un objectif mesuré convenu à l'avance, une facture et un bon de commande.</p></div>
     <form class="card reveal" id="quote-form" novalidate>
       <h3>Demander un devis</h3>
       <div id="quote-sum" tabindex="-1"></div>
@@ -514,12 +550,13 @@ jobs:
   <div class="wrap">
     <h2 class="center">Questions fréquentes</h2>
     <div class="faq">
-      <details><summary>Mon site sera-t-il en règle avec les WCAG ?</summary><p>Nous ne promettons jamais la conformité. Les tests automatiques couvrent une partie des critères WCAG. Qally supprime les barrières qu'il sait prouver et rend l'audit humain plus court et moins cher.</p></details>
-      <details><summary>Mon code est-il envoyé chez vous ?</summary><p>Non. L'agent tourne dans votre CI et la licence est vérifiée hors ligne par signature. Seuls les extraits nécessaires aux textes alternatifs partent vers le fournisseur d'IA que vous choisissez, avec votre clé. En Enterprise, tout reste chez vous.</p></details>
-      <details><summary>L'IA modifie-t-elle mon code toute seule ?</summary><p>Elle propose. Des garde-fous refusent toute modification de logique, d'appel réseau ou de gestionnaire d'événement, un vérificateur séparé reconstruit et reteste l'application, et tout arrive en PR brouillon : un humain fusionne.</p></details>
-      <details><summary>Quelles technologies sont prises en charge ?</summary><p>Les correctifs couvrent React (JSX) et CSS. Toute application web est testée et reçoit le rapport par persona. GitLab CI et d'autres frameworks arrivent ensuite.</p></details>
-      <details><summary>Le scanner est ouvert : qu'est-ce qui empêche de le copier ?</summary><p>Rien, et c'est voulu : le scanner gratuit doit être vérifiable par tous. Ce que l'on paie, c'est le service autour : correctifs vérifiés, mises à jour des règles, support, audit humain sur demande et, en Enterprise, une installation chez vous sous contrat.</p></details>
-      <details><summary>Pourquoi maintenant ?</summary><p>Depuis juin 2025, l'European Accessibility Act s'applique à de nombreux services numériques vendus dans l'Union européenne. Les clients européens l'inscrivent dans leurs contrats, y compris avec leurs prestataires au Maghreb.</p></details>
+      <details><summary>Mon site sera-t-il en règle avec les WCAG ?</summary><p data-simple="Non, nous ne le promettons pas. Qally répare une partie des problèmes. Un expert humain vérifie le reste, plus vite.">Nous ne promettons jamais la conformité. Les tests automatiques couvrent une partie des critères WCAG. Qally supprime les barrières qu'il sait prouver et rend l'audit humain plus court et moins cher.</p></details>
+      <details><summary>Mon code est-il envoyé chez vous ?</summary><p data-simple="Non. Qally tourne chez vous. Seuls de petits morceaux de code partent vers l&#x27;IA que vous choisissez. En Enterprise, rien ne sort.">Non. L'agent tourne dans votre CI et la licence est vérifiée hors ligne par signature. Seuls les extraits nécessaires aux textes alternatifs partent vers le fournisseur d'IA que vous choisissez, avec votre clé. En Enterprise, tout reste chez vous.</p></details>
+      <details><summary>L'IA modifie-t-elle mon code toute seule ?</summary><p data-simple="Non. L&#x27;IA propose seulement. Des règles l&#x27;empêchent de toucher au fonctionnement. Un deuxième robot vérifie. Un humain accepte ou refuse.">Elle propose. Des garde-fous refusent toute modification de logique, d'appel réseau ou de gestionnaire d'événement, un vérificateur séparé reconstruit et reteste l'application, et tout arrive en PR brouillon : un humain fusionne.</p></details>
+      <details><summary>Quelles technologies sont prises en charge ?</summary><p data-simple="Qally teste tous les sites web. Il répare le code React et CSS. D&#x27;autres outils viendront ensuite.">Les correctifs couvrent React (JSX) et CSS. Toute application web est testée et reçoit le rapport par persona. GitLab CI et d'autres frameworks arrivent ensuite.</p></details>
+      <details><summary>Le scanner est ouvert : qu'est-ce qui empêche de le copier ?</summary><p data-simple="Rien. Tout le monde peut vérifier le test gratuit. Vous payez pour le service : réparations, mises à jour, aide.">Rien, et c'est voulu : le scanner gratuit doit être vérifiable par tous. Ce que l'on paie, c'est le service autour : correctifs vérifiés, mises à jour des règles, support, audit humain sur demande et, en Enterprise, une installation chez vous sous contrat.</p></details>
+      <details><summary>Le menu « Lecture » rend-il ce site accessible ?</summary><p>Non. Il permet seulement à chacun d'ajuster l'affichage à son confort. Un tel menu ne remplace jamais un code corrigé : c'est pour cela que Qally corrige le code, et le prouve.</p></details>
+      <details><summary>Pourquoi maintenant ?</summary><p data-simple="Depuis juin 2025, une loi européenne demande des sites accessibles. Les clients en Europe le demandent aussi à leurs prestataires au Maghreb.">Depuis juin 2025, l'European Accessibility Act s'applique à de nombreux services numériques vendus dans l'Union européenne. Les clients européens l'inscrivent dans leurs contrats, y compris avec leurs prestataires au Maghreb.</p></details>
     </div>
   </div>
 </section>
@@ -556,8 +593,32 @@ footer .logo{font-size:18px}footer .logo svg{width:24px;height:24px}
 <script>
 {
   const $ = (id) => document.getElementById(id);
+  /* Préférences de lecture (affichage personnel, gardé dans ce navigateur) */
+  (() => {
+    const btn = document.getElementById("prefs-btn"), pop = document.getElementById("prefs-pop"), KEY = "qally-reading-prefs";
+    const saved = (() => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch { return {}; } })();
+    const boxes = [...pop.querySelectorAll("input[data-pref]")];
+    const apply = (user) => {
+      const st = {};
+      boxes.forEach((b) => { st[b.dataset.pref] = b.checked; document.documentElement.classList.toggle("pref-" + b.dataset.pref, b.checked); });
+      document.querySelectorAll("[data-simple]").forEach((el) => {
+        if (!("orig" in el.dataset)) el.dataset.orig = el.innerHTML;
+        if (st.simple) el.textContent = el.dataset.simple; else el.innerHTML = el.dataset.orig;
+      });
+      const tog = document.getElementById("demo-toggle");
+      if (user && st.still && tog && tog.getAttribute("aria-pressed") === "false") tog.click();
+      try { localStorage.setItem(KEY, JSON.stringify(st)); } catch {}
+    };
+    boxes.forEach((b) => { b.checked = !!saved[b.dataset.pref]; b.addEventListener("change", () => apply(true)); });
+    apply(false);
+    const close = (back) => { pop.hidden = true; btn.setAttribute("aria-expanded", "false"); if (back) btn.focus(); };
+    btn.addEventListener("click", () => { const open = pop.hidden; pop.hidden = !open; btn.setAttribute("aria-expanded", String(open)); if (open) boxes[0].focus(); });
+    pop.addEventListener("keydown", (e) => { if (e.key === "Escape") close(true); });
+    document.addEventListener("click", (e) => { if (e.isTrusted && !pop.hidden && !e.target.closest(".prefs")) close(false); });
+    document.getElementById("prefs-reset").addEventListener("click", () => { boxes.forEach((b) => (b.checked = false)); apply(true); });
+  })();
   const RM = matchMedia("(prefers-reduced-motion: reduce)");
-  const reduced = () => RM.matches;
+  const reduced = () => RM.matches || document.documentElement.classList.contains("pref-still");
   const wait = (ms) => new Promise((r) => setTimeout(r, ms));
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const offline = location.protocol === "file:" || !/netlify|qally|a11y-agent|localhost/.test(location.hostname);
@@ -592,7 +653,7 @@ footer .logo{font-size:18px}footer .logo svg{width:24px;height:24px}
     };
     const ease = (t) => t < .5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2;
     function play() {
-      if (busy || matchMedia("(prefers-reduced-motion: reduce)").matches || innerWidth < 640 || scrollY > 200) return;
+      if (busy || reduced() || innerWidth < 640 || scrollY > 200) return;
       busy = true; syncStyle(); logo.classList.add("emit");
       const em = h1.querySelector("em"), rects = [...em.getClientRects()], hr = hero.getBoundingClientRect();
       const pts = [rel(logo.querySelector("svg"))];
