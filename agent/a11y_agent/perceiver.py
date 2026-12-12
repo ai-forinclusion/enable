@@ -93,6 +93,27 @@ JS_READING = r"""() => {
   return out;
 }"""
 
+JS_PLAIN = r"""() => {
+  // Passages that are hard to read: long sentences, long blocks. Measured only; nothing here changes the page.
+  const visible = (el) => { const r = el.getBoundingClientRect(); return r.width > 0 && r.height > 0; };
+  const src = (el) => el.closest('[data-src]')?.getAttribute('data-src') || null;
+  const out = []; const seen = new Set();
+  for (const el of document.querySelectorAll('p, li, label, small, dd, blockquote, figcaption')) {
+    if (!visible(el)) continue;
+    const text = (el.innerText || '').replace(/\s+/g, ' ').trim();
+    if (text.length < 60 || seen.has(text)) continue; seen.add(text);
+    const sentences = text.split(/(?<=[.!?؟])\s+/).filter(x => x.trim());
+    const words = (t) => t.split(/\s+/).filter(Boolean).length;
+    const longest = Math.max(...sentences.map(words));
+    const total = words(text);
+    if (longest > 25 || total > 80)
+      out.push({ data_src: src(el), text: text.slice(0, 900), words: total, sentences: sentences.length, longest_sentence: longest });
+  }
+  const scope = document.querySelector('main, [role=main]') || document.body;
+  const actions = Array.from(scope.querySelectorAll('a[href], button, input:not([type=hidden]), select, textarea, [role=button]')).filter(visible).length;
+  return { passages: out.slice(0, 12), actions };
+}"""
+
 JS_BYPASS = r"""() => {
   const main = document.querySelector('main, [role=main], h1');
   const skip = Array.from(document.querySelectorAll('a[href^="#"]')).slice(0, 3)
@@ -200,6 +221,7 @@ async def perceive_page(page: Page, base_url: str, spec: dict[str, Any], prefix:
     await page.wait_for_timeout(300)
     reading = await page.evaluate(JS_READING)
     bypass = await page.evaluate(JS_BYPASS)
+    plain = await page.evaluate(JS_PLAIN)
     await page.emulate_media(reduced_motion="no-preference")
     await page.goto(url, wait_until=wait)
     tabs = await tab_walk(page)
@@ -214,7 +236,7 @@ async def perceive_page(page: Page, base_url: str, spec: dict[str, Any], prefix:
         "lang": info, "lang_issues": lang_issues(info),
         "axe": {"version": axe["testEngine"]["version"], "violations": violations},
         "tab_order": tabs, "unreachable_clickables": unreachable,
-        "reading_issues": reading, "bypass": bypass,
+        "reading_issues": reading, "bypass": bypass, "plain": plain,
         "aria_snapshot": aria, "duration_s": round(time.time() - t0, 2),
     }
     log("page", page=spec["id"], violations=len(violations), lang_issues=len(result["lang_issues"]),

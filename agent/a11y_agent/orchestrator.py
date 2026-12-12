@@ -26,6 +26,7 @@ from .locator import locate
 from .memory import RunState
 from .perceiver import perceive, summary
 from .reporter import pr_body, voice_preview
+from .simplifier import simplify
 from .statement import statement
 from .verifier import Server, Verifier, _port_open, units_from
 from .walker import summary as walk_summary
@@ -85,6 +86,11 @@ class Run:
         return S.AUDIT
 
     def audit(self) -> S:
+        # Advice only (never a code change): hard-to-read passages for the attention persona.
+        simp = asyncio.run(simplify(self.ctx["scan"], use_llm=self.ent.allows("auditor")))
+        self.ctx["scan"]["simplify"] = simp
+        print(f"simplifier: {len(simp['suggestions'])} suggestion(s), "
+              f"{sum(x['status'] == 'proposed' for x in simp['suggestions'])} with a proposed wording")
         if not self.ent.allows("auditor"):
             res = {"status": "not_run", "reason": "plan gratuit", "findings": []}
             self.ctx["scan"]["audit"] = res

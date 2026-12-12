@@ -44,8 +44,9 @@ export default function Inscription() {
           <option value="flsh">Faculté des lettres</option>
         </select>
 
-        {/* PLANTED barrier: justified fine print with tight line spacing, hard to read with dyslexia */}
-        <p className="notice">En validant, vous certifiez l'exactitude des informations saisies. Toute fausse déclaration entraîne l'annulation de l'inscription. Les données sont traitées par l'université pour la seule gestion de votre dossier.</p>
+        {/* PLANTED barrier: justified fine print with tight line spacing, hard to read with dyslexia.
+            PLANTED (advice only): a 40-word administrative sentence the simplifier should flag, never rewrite in code */}
+        <p className="notice">Conformément aux dispositions réglementaires en vigueur relatives à l'organisation des études universitaires, toute inscription dont les informations s'avéreraient inexactes ou incomplètes après vérification par les services compétents de l'établissement sera considérée comme nulle et non avenue, sans préjudice d'éventuelles poursuites. Les données sont traitées par l'université pour la seule gestion de votre dossier.</p>
 
         <div className="btn" onClick={envoyer}>Valider l'inscription</div>
       </form>

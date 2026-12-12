@@ -12,6 +12,7 @@ from typing import Any
 
 from . import REPORTS
 from .models import Finding
+from .simplifier import report_lines as simplify_lines
 
 WHO = {  # which persona this barrier blocks, in plain words
     "image-alt": "Personne aveugle (lecteur d'écran) : l'image n'est pas décrite",
@@ -198,7 +199,7 @@ def pr_body(before: dict[str, Any], verification: dict[str, Any], findings: list
     L += ["", f"📄 {stmt} · "
           f"🔊 {link('voice-preview.html', 'aperçu vocal (à télécharger et ouvrir)')} · "
           f"🖼️ captures `{shot}` {link(shot + '.png', 'avant')} / {link('after-' + shot + '.png', 'après')}", "",
-          "### 🔍 Non vérifié automatiquement", ""]
+          ] + simplify_lines(before.get("simplify")) + ["### 🔍 Non vérifié automatiquement", ""]
     audit = before.get("audit") or {}
     if audit.get("status") != "ok":   # honesty rule: a step that failed or did not run says so
         L.append(f"- **Auditeur vision (qualité des alt, focus visible, ordre RTL)** — non exécuté ({audit.get('status', 'absent')}) : "
@@ -234,7 +235,7 @@ def report_only_body(before: dict[str, Any], findings: list[Finding], log_path, 
     for f in findings:
         where = f"`{f.file}:{f.line}`" if f.file else "emplacement non trouvé"
         L.append(f"- **{f.rule}** · WCAG {', '.join(f.wcag)} · {where} — {WHO.get(f.rule, f.help or '')}")
-    L += ["", "### 🔍 Non vérifié automatiquement", ""]
+    L += [""] + simplify_lines(before.get("simplify")) + ["### 🔍 Non vérifié automatiquement", ""]
     L += [f"- **{c}** — {t}" for c, t in NOT_AUTOMATED]
     L += ["", "<sub>A11y Agent · Playwright + axe-core · parcours clavier par persona. Rien n'est modifié dans votre code.</sub>"]
     return "\n".join(L)
