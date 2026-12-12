@@ -26,7 +26,7 @@ from playwright.async_api import Page, async_playwright
 from pydantic import BaseModel, Field
 
 from . import llm
-from .browser import launch
+from .browser import SRC_HELPER, launch
 from .harness import BudgetExceeded, Log, budget
 
 log = Log("walker")
@@ -45,20 +45,20 @@ JS_FOCUS = """() => { const el = document.activeElement;
   for (let p = el; p; p = p.parentElement) if (getComputedStyle(p).position === 'fixed') { fixed = p; break; }
   const dialog = fixed ? (fixed.firstElementChild || fixed) : null;
   return { id: el.dataset.a11yId, tag: el.tagName.toLowerCase(), text: (el.innerText || el.value || '').trim().slice(0, 60),
-           data_src: el.closest('[data-src]')?.getAttribute('data-src') || null,
-           dialog_src: dialog ? dialog.getAttribute('data-src') : null }; }"""
+           data_src: __src(el),
+           dialog_src: __src(dialog) }; }"""
 
 JS_LIVE = """(text) => { const all = Array.from(document.querySelectorAll('body *')).filter(e =>
     e.children.length === 0 ? e.textContent.includes(text) : Array.from(e.childNodes).some(n => n.nodeType === 3 && n.textContent.includes(text)));
   const el = all[0]; if (!el) return null;
   return { announced: !!el.closest('[aria-live]:not([aria-live="off"]),[role=status],[role=alert],output'),
-           data_src: el.closest('[data-src]')?.getAttribute('data-src') || null }; }"""
+           data_src: __src(el) }; }"""
 
 JS_DIALOG_CLICKABLES = """() => { const fixed = Array.from(document.querySelectorAll('body *')).find(e => getComputedStyle(e).position === 'fixed');
   if (!fixed) return [];
   return Array.from(fixed.querySelectorAll('*')).filter(el => getComputedStyle(el).cursor === 'pointer'
       && !el.matches('a[href],button,input,select,textarea,label,[tabindex]') && !el.closest('a[href],button,label,[tabindex]'))
-    .map(el => ({ text: el.innerText.trim().slice(0, 40), data_src: el.closest('[data-src]')?.getAttribute('data-src') || null })); }"""
+    .map(el => ({ text: el.innerText.trim().slice(0, 40), data_src: __src(el) })); }"""
 
 JS_TARGET_AFTER_TEXT = """(re) => { const rx = new RegExp(re, 'i');
   const els = Array.from(document.querySelectorAll('body *')).filter(e => e.offsetParent !== null);
@@ -71,13 +71,13 @@ JS_TARGET_AFTER_TEXT = """(re) => { const rx = new RegExp(re, 'i');
     if (!host.dataset.a11yId) host.dataset.a11yId = Math.random().toString(36).slice(2, 9);
     const inLabel = hit.closest('label'); const ctl = inLabel && inLabel.control;
     const t = ctl || host; if (!t.dataset.a11yId) t.dataset.a11yId = Math.random().toString(36).slice(2, 9);
-    return { id: t.dataset.a11yId, tag: t.tagName.toLowerCase(), data_src: t.closest('[data-src]')?.getAttribute('data-src') || null };
+    return { id: t.dataset.a11yId, tag: t.tagName.toLowerCase(), data_src: __src(t) };
   }
   const all = Array.from(document.querySelectorAll('input,select,textarea'));
   const next = all.find(c => hit.compareDocumentPosition(c) & Node.DOCUMENT_POSITION_FOLLOWING);
   if (!next) return null;
   if (!next.dataset.a11yId) next.dataset.a11yId = Math.random().toString(36).slice(2, 9);
-  return { id: next.dataset.a11yId, tag: next.tagName.toLowerCase(), data_src: next.closest('[data-src]')?.getAttribute('data-src') || null }; }"""
+  return { id: next.dataset.a11yId, tag: next.tagName.toLowerCase(), data_src: __src(next) }; }"""
 
 
 class Action(BaseModel):
@@ -134,7 +134,7 @@ class Walk:
                 return None
             return await loc.evaluate("el => { if (!el.dataset.a11yId) el.dataset.a11yId = Math.random().toString(36).slice(2,9);"
                                       " return { id: el.dataset.a11yId, tag: el.tagName.toLowerCase(),"
-                                      " data_src: el.closest('[data-src]')?.getAttribute('data-src') || null }; }")
+                                      " data_src: __src(el) }; }")
         t = await self.page.evaluate(JS_TARGET_AFTER_TEXT, re.escape(step.get("label", step["name"])))
         if not t:
             self.find("target-not-visible", ["1.4.10"], f"« {step.get('label')} » introuvable à l'écran", None, "serious")
@@ -309,6 +309,7 @@ async def walk_all(config: dict[str, Any], base_url: str | None = None) -> list[
                     return None
                 p = PERSONAS[persona]
                 ctx = await b.new_context(viewport=p["viewport"], device_scale_factor=p["scale"])
+                await ctx.add_init_script(SRC_HELPER)
                 page = await ctx.new_page()
                 await page.goto(base + spec["path"], wait_until="networkidle")
                 limit = wc.get("max_steps", 25) if d == "llm" else wc.get("max_keys_scripted", 80)

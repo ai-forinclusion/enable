@@ -1,7 +1,8 @@
 """LOCATE: map each runtime finding (a DOM node) to file:line in the repo, without an LLM.
 
 1. data-src="src/x.tsx:42" written by babel-plugin-data-src (CI/scan builds)
-2. fallback: search src/ by the element's visible text, then its CSS class, then its id
+2. fallback (also any build without the plugin: plain HTML, Angular templates, Next.js…): search the source
+   by the element's visible text, then id, class, name, placeholder
    → exactly one match is accepted; 0 or >1 → "needs human".
 Contrast findings are moved to the CSS declaration that sets the failing color.
 """
@@ -38,7 +39,13 @@ def _fid_at(rule: str, loc: tuple[str, int] | None, extra: str = "") -> str:
     return _fid(rule, loc[0] if loc else None, loc[1] if loc else None, extra)
 
 
+def _how(data_src: str | None) -> str:
+    return "source search" if (data_src or "").startswith("html:") else "data-src"
+
+
 def _from_data_src(data_src: str | None, src: Path) -> tuple[str, int] | None:
+    if data_src and data_src.startswith("html:"):   # no data-src in this build: search the source for the element
+        return _fallback(data_src[5:], src)[0]
     if not data_src or ":" not in data_src:
         return None
     rel, _, line = data_src.rpartition(":")
@@ -52,31 +59,56 @@ def _from_data_src(data_src: str | None, src: Path) -> tuple[str, int] | None:
     return _rel(f), n
 
 
-def _search(src: Path, needle: str) -> list[tuple[str, int]]:
+SKIP_DIRS = {"node_modules", ".git", ".next", ".angular", "dist", "out"}
+# React (jsx/tsx), plain HTML and Angular templates (.html files; inline `template:` in .ts is not supported).
+SOURCE_GLOBS = ("*.jsx", "*.tsx", "*.html", "*.htm")
+
+
+def _sources(src: Path) -> list[Path]:
+    return sorted(f for g in SOURCE_GLOBS for f in src.rglob(g) if not SKIP_DIRS & set(f.relative_to(src).parts))
+
+
+def _search(src: Path, needle: str, tag: str | None = None, ci: bool = False) -> list[tuple[str, int]]:
+    """Lines containing `needle`; with `tag`, each hit moves up to the line that opens that element (text on its own line)."""
     hits = []
-    for f in sorted(src.rglob("*.[jt]sx")):
-        for i, l in enumerate(f.read_text(encoding="utf-8").splitlines(), 1):
-            if needle in l:
-                hits.append((_rel(f), i))
-    return hits
+    for f in _sources(src):
+        lines = f.read_text(encoding="utf-8").splitlines()
+        for i, l in enumerate(lines, 1):
+            if (needle.lower() in l.lower()) if ci else (needle in l):
+                j = i
+                while tag and j > max(0, i - 15) and not re.search(rf"<{re.escape(tag)}\b", lines[j - 1], re.I):
+                    j -= 1
+                if not tag or re.search(rf"<{re.escape(tag)}\b", lines[j - 1], re.I):
+                    hits.append((_rel(f), j))
+    return list(dict.fromkeys(hits))
 
 
 def _fallback(element_html: str, src: Path) -> tuple[tuple[str, int] | None, str]:
     text = html.unescape(re.sub(r"<[^>]+>", " ", element_html)).strip()
-    cls = re.search(r'class="([^"]+)"', element_html)
-    eid = re.search(r'id="([^"]+)"', element_html)
-    tries = [("text", text.split("  ")[0][:40])] if len(text) >= 3 else []
-    if cls:
-        tries.append(("class", f'className="{cls.group(1)}"'))
-    if eid:
-        tries.append(("id", f'id="{eid.group(1)}"'))
-    for how, needle in tries:
-        hits = _search(src, needle)
+    tag_m = re.match(r"\s*<([a-zA-Z][\w-]*)", element_html)
+    tag = tag_m.group(1).lower() if tag_m else None
+    opening = element_html[: element_html.find(">") + 1]
+    attr = lambda k: (m.group(1) if (m := re.search(rf'\s{k}="([^"]+)"', opening)) else None)  # noqa: E731
+    cls = " ".join(c for c in (attr("class") or "").split() if not c.startswith("ng-"))   # drop Angular's runtime classes
+    tries: list[tuple[str, str, bool]] = [("text", text.split("  ")[0][:40], False)] if len(text) >= 3 else []
+    for how, needle in (("id", f'id="{attr("id")}"' if attr("id") else ""), ("class", f'className="{cls}"' if cls else ""),
+                        ("class", f'class="{cls}"' if cls else ""), ("name", f'name="{attr("name")}"' if attr("name") else ""),
+                        ("placeholder", f'placeholder="{attr("placeholder")}"' if attr("placeholder") else ""),
+                        ("form control", f'formcontrolname="{attr("formcontrolname")}"' if attr("formcontrolname") else "")):
+        if needle:
+            tries.append((how, needle, True))
+    # any other literal attribute (inputmode="numeric" also finds JSX inputMode="numeric"), in the order written
+    for k, v in re.findall(r'\s([\w-]+)="([^"]+)"', opening):
+        if k not in ("id", "class", "name", "placeholder", "formcontrolname", "style", "value") and not k.startswith(("data-", "_ng", "ng-")):
+            tries.append((f"attribute {k}", f'{k}="{v}"', True))
+    ambiguous = ""
+    for how, needle, ci in tries:
+        hits = _search(src, needle, tag, ci)
         if len(hits) == 1:
             return hits[0], f"found by {how}"
-        if len(hits) > 1:
-            return None, f"{len(hits)} matches by {how}: ambiguous"
-    return None, "no match by text, class or id"
+        if len(hits) > 1 and not ambiguous:
+            ambiguous = f"{len(hits)} matches by {how}: ambiguous"
+    return None, ambiguous or "no match by text, id, class or name"
 
 
 def _css_for_contrast(src: Path, element_html: str, fg: str | None) -> tuple[str, int] | None:
@@ -84,7 +116,7 @@ def _css_for_contrast(src: Path, element_html: str, fg: str | None) -> tuple[str
     cm = re.search(r'class="([^"]+)"', element_html)
     classes = cm.group(1).split() if cm else []
     want = css_hex(fg or "")
-    for f in sorted(src.rglob("*.css")):
+    for f in sorted(f for g in ("*.css", "*.scss") for f in src.rglob(g) if not SKIP_DIRS & set(f.relative_to(src).parts)):
         text = f.read_text(encoding="utf-8")
         for m in re.finditer(r"([^{}]+)\{([^}]*)\}", text):
             if not any(re.search(rf"\.{re.escape(c)}\b", m.group(1)) for c in classes):
@@ -133,7 +165,7 @@ def locate(scan: dict[str, Any], config: dict[str, Any]) -> list[Finding]:
                         wcag=i["wcag"], help=i["message"], data_src=i["data_src"],
                         file=loc[0] if loc else None, line=loc[1] if loc else None,
                         status="located" if loc else "needs_human", reason=None if loc else "no data-src on <main>",
-                        data={"content_lang": p["lang"]["content_lang"], "locate": "data-src"}), p["id"])
+                        data={"content_lang": p["lang"]["content_lang"], "locate": _how(i["data_src"])}), p["id"])
         for u in p["unreachable_clickables"]:
             loc = _from_data_src(u["data_src"], src)
             add(Finding(id=_fid_at("clickable-not-focusable", loc), rule="clickable-not-focusable",
@@ -141,7 +173,7 @@ def locate(scan: dict[str, Any], config: dict[str, Any]) -> list[Finding]:
                         help=f"« {u['text']} » looks clickable but the keyboard can never reach it.",
                         data_src=u["data_src"], file=loc[0] if loc else None, line=loc[1] if loc else None,
                         status="located" if loc else "needs_human", reason=None if loc else "no data-src",
-                        data={"text": u["text"], "locate": "data-src"}), p["id"])
+                        data={"text": u["text"], "locate": _how(u["data_src"])}), p["id"])
     # Persona walks: evidence of WHO was blocked. Same element as an existing finding → attach; else new finding.
     related = {"name-missing": {"label", "select-name", "button-name"}, "clickable-not-focusable": {"clickable-not-focusable"}}
     for w in scan.get("walks", []):
@@ -160,7 +192,7 @@ def locate(scan: dict[str, Any], config: dict[str, Any]) -> list[Finding]:
                         impact=wf["impact"], wcag=wf["wcag"], help=wf["message"], data_src=wf["data_src"],
                         file=loc[0] if loc else None, line=loc[1] if loc else None,
                         status="located" if loc else "needs_human", reason=None if loc else "no data-src for this element",
-                        data={"personas": [w["persona"]], "locate": "data-src (walker)"})
+                        data={"personas": [w["persona"]], "locate": _how(wf["data_src"]) + " (walker)"})
             add(f, w["page"])
             if w["persona"] not in found[f.id].data["personas"]:
                 found[f.id].data["personas"].append(w["persona"])

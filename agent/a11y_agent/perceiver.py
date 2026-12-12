@@ -18,7 +18,7 @@ from typing import Any, Literal
 from playwright.async_api import Page, async_playwright
 
 from . import HOME, REPORTS, ROOT
-from .browser import launch
+from .browser import SRC_HELPER, launch
 from .harness import Log
 
 AXE = HOME / "node_modules" / "axe-core" / "axe.min.js"
@@ -42,7 +42,7 @@ JS_LANG = r"""() => {
            html_lang: document.documentElement.getAttribute('lang'),
            css_direction: cssDir, arabic_chars: ar, latin_chars: lat,
            content_lang: (mainAr * 2 > mainLat) ? 'ar' : 'fr',
-           main_src: main.getAttribute('data-src') };
+           main_src: __src(main) };
 }"""
 
 JS_FOCUSED = """() => { const el = document.activeElement;
@@ -50,7 +50,7 @@ JS_FOCUSED = """() => { const el = document.activeElement;
   if (!el.dataset.a11yId) el.dataset.a11yId = Math.random().toString(36).slice(2, 9);
   const r = el.getBoundingClientRect(), s = getComputedStyle(el);
   const visible = (s.outlineStyle !== 'none' && parseFloat(s.outlineWidth) > 0) || s.boxShadow !== 'none';
-  return { id: el.dataset.a11yId, tag: el.tagName.toLowerCase(), data_src: el.closest('[data-src]')?.getAttribute('data-src') || null,
+  return { id: el.dataset.a11yId, tag: el.tagName.toLowerCase(), data_src: __src(el),
            text: (el.innerText || el.value || '').trim().slice(0, 60), focus_visible: visible,
            rect: [Math.round(r.x), Math.round(r.y), Math.round(r.width), Math.round(r.height)] }; }"""
 
@@ -63,7 +63,7 @@ JS_UNREACHABLE = """() => Array.from(document.querySelectorAll('body *')).filter
         && !el.parentElement.matches('a[href],button,label,[tabindex]')) return false;  // report outermost only
     return el.innerText.trim().length > 0;
   }).map(el => ({ tag: el.tagName.toLowerCase(), text: el.innerText.trim().slice(0, 60),
-                  data_src: el.closest('[data-src]')?.getAttribute('data-src') || null }))"""
+                  data_src: __src(el) }))"""
 
 
 def wcag_from_tags(tags: list[str]) -> list[str]:
@@ -160,6 +160,7 @@ async def perceive(config: dict[str, Any], base_url: str | None = None, prefix: 
         browser = await launch(pw)
         try:
             ctx = await browser.new_context(viewport={"width": 1100, "height": 900})
+            await ctx.add_init_script(SRC_HELPER)
             pages = []
             for spec in config["pages"]:
                 page = await ctx.new_page()
