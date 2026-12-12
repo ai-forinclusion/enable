@@ -7,7 +7,7 @@ export A11Y_DATA_SRC := 1
 setup:                      ## install everything (Node tooling, demo app, Python agent)
 	npm install
 	cd demo-app && npm install
-	python3 -m venv .venv && $(PY) -m pip install -q -e "agent[dev,llm]"
+	python3 -m venv .venv && $(PY) -m pip install -q -e "agent[dev,llm,graph]"
 
 build-scan:                 ## build the demo app with data-src="file:line" on every element
 	cd demo-app && npm run build
@@ -34,6 +34,7 @@ lint:                       ## ruff + mypy on the agent
 
 test:                       ## unit + smoke tests
 	cd babel-plugin-data-src && node --test
+	cd site && node --test --experimental-strip-types lib/license.test.mts
 	./scripts/with-preview.sh $(PY) -m a11y_agent.perceiver >/dev/null
 	./scripts/with-preview.sh $(PY) -m pytest -q agent/tests
 

@@ -1,0 +1,300 @@
+[
+  {
+    "app": "vite-react-ts",
+    "label": "Vite React-TS template (vitejs/vite)",
+    "original": {
+      "seconds": 6.4,
+      "exit": 0,
+      "llm_calls": 0,
+      "usd": 0.0
+    },
+    "original_findings": 10,
+    "original_rules": [
+      "color-contrast",
+      "landmark-one-main",
+      "region"
+    ],
+    "seeded": {
+      "seconds": 5.8,
+      "exit": 0,
+      "llm_calls": 0,
+      "llm_tokens": 0,
+      "providers": [],
+      "usd": 0.0
+    },
+    "seeded_findings": 12,
+    "seeds": [
+      {
+        "rule": "image-alt",
+        "where": "src/App.tsx:15",
+        "detected": true,
+        "fixed": false,
+        "status": [
+          "located"
+        ],
+        "reason": [
+          null
+        ],
+        "ids": [
+          "image-alt-8ec56f60"
+        ]
+      },
+      {
+        "rule": "button-name",
+        "where": "src/App.tsx:24",
+        "detected": true,
+        "fixed": false,
+        "status": [
+          "located"
+        ],
+        "reason": [
+          null
+        ],
+        "ids": [
+          "button-name-abf3f462"
+        ]
+      },
+      {
+        "rule": "color-contrast",
+        "where": "src/App.tsx:20",
+        "detected": true,
+        "fixed": false,
+        "status": [
+          "needs_human"
+        ],
+        "reason": [
+          "no CSS rule sets this color"
+        ],
+        "ids": [
+          "color-contrast-33a372a6"
+        ]
+      }
+    ],
+    "kept_units": [],
+    "dropped_units": []
+  },
+  {
+    "app": "rr-auth",
+    "label": "React Router v6 example: auth",
+    "original": {
+      "seconds": 9.7,
+      "exit": 0,
+      "llm_calls": 0,
+      "usd": 0.0
+    },
+    "original_findings": 14,
+    "original_rules": [
+      "heading-order",
+      "landmark-one-main",
+      "line-height-tight",
+      "region"
+    ],
+    "seeded": {
+      "seconds": 9.8,
+      "exit": 0,
+      "llm_calls": 0,
+      "llm_tokens": 0,
+      "providers": [],
+      "usd": 0.0
+    },
+    "seeded_findings": 10,
+    "seeds": [
+      {
+        "rule": "label",
+        "where": "src/App.tsx:174",
+        "detected": true,
+        "fixed": false,
+        "status": [
+          "located"
+        ],
+        "reason": [
+          null
+        ],
+        "ids": [
+          "label-0121e90a"
+        ]
+      },
+      {
+        "rule": "button-name",
+        "where": "src/App.tsx:175",
+        "detected": true,
+        "fixed": false,
+        "status": [
+          "located"
+        ],
+        "reason": [
+          null
+        ],
+        "ids": [
+          "button-name-f3444382"
+        ]
+      },
+      {
+        "rule": "html-has-lang",
+        "where": "page",
+        "detected": true,
+        "fixed": false,
+        "status": [
+          "needs_human"
+        ],
+        "reason": [
+          "no match by text, id, class or name"
+        ],
+        "ids": [
+          "html-has-lang-e7df6f62"
+        ]
+      }
+    ],
+    "kept_units": [],
+    "dropped_units": []
+  },
+  {
+    "app": "rr-notes",
+    "label": "React Router v6 example: notes",
+    "original": {
+      "seconds": 9.8,
+      "exit": 0,
+      "llm_calls": 0,
+      "usd": 0.0
+    },
+    "original_findings": 5,
+    "original_rules": [
+      "landmark-one-main",
+      "region"
+    ],
+    "seeded": {
+      "seconds": 29.6,
+      "exit": 0,
+      "llm_calls": 0,
+      "llm_tokens": 0,
+      "providers": [],
+      "usd": 0.0
+    },
+    "seeded_findings": 8,
+    "seeds": [
+      {
+        "rule": "label",
+        "where": "src/routes/new.jsx:16",
+        "detected": true,
+        "fixed": true,
+        "status": [
+          "located"
+        ],
+        "reason": [
+          null
+        ],
+        "ids": [
+          "label-3af82d09"
+        ]
+      },
+      {
+        "rule": "label",
+        "where": "src/routes/new.jsx:11",
+        "detected": true,
+        "fixed": true,
+        "status": [
+          "located"
+        ],
+        "reason": [
+          null
+        ],
+        "ids": [
+          "label-90667109"
+        ]
+      },
+      {
+        "rule": "color-contrast",
+        "where": "src/routes/new.jsx:19",
+        "detected": true,
+        "fixed": false,
+        "status": [
+          "needs_human"
+        ],
+        "reason": [
+          "no CSS rule sets this color"
+        ],
+        "ids": [
+          "color-contrast-2199c12e"
+        ]
+      }
+    ],
+    "kept_units": [
+      {
+        "file": "src/routes/new.jsx",
+        "ids": [
+          "label-90667109"
+        ],
+        "backend": "rules",
+        "diff": "--- a/src/routes/new.jsx\n+++ b/src/routes/new.jsx\n@@ -6,9 +6,9 @@\n   return (\n     <Form method=\"post\">\n       <p>\n-        <span>Title</span>\n+        <label htmlFor=\"title\">Title</label>\n           <br />\n-          <input type=\"text\" name=\"title\" />\n+          <input id=\"title\" type=\"text\" name=\"title\" />\n       </p>\n       <p>\n         <span>Content</span>\n"
+      },
+      {
+        "file": "src/routes/new.jsx",
+        "ids": [
+          "label-3af82d09"
+        ],
+        "backend": "rules",
+        "diff": "--- a/src/routes/new.jsx\n+++ b/src/routes/new.jsx\n@@ -11,7 +11,7 @@\n           <input type=\"text\" name=\"title\" />\n       </p>\n       <p>\n-        <span>Content</span>\n+        <label htmlFor=\"content\">Content</label>\n         <br />\n         <textarea name=\"content\" rows=\"10\" cols=\"30\" id=\"content\" />\n       </p>\n"
+      }
+    ],
+    "dropped_units": []
+  },
+  {
+    "app": "rr-modal",
+    "label": "React Router v6 example: modal gallery",
+    "original": {
+      "seconds": 10.7,
+      "exit": 0,
+      "llm_calls": 0,
+      "usd": 0.0
+    },
+    "original_findings": 10,
+    "original_rules": [
+      "landmark-one-main",
+      "line-height-tight",
+      "region"
+    ],
+    "seeded": {
+      "seconds": 11.2,
+      "exit": 0,
+      "llm_calls": 0,
+      "llm_tokens": 0,
+      "providers": [],
+      "usd": 0.0
+    },
+    "seeded_findings": 14,
+    "seeds": [
+      {
+        "rule": "image-alt",
+        "where": "src/App.tsx:136",
+        "detected": true,
+        "fixed": false,
+        "status": [
+          "located"
+        ],
+        "reason": [
+          null
+        ],
+        "ids": [
+          "image-alt-bbef9319"
+        ]
+      },
+      {
+        "rule": "color-contrast",
+        "where": "src/App.tsx:119",
+        "detected": true,
+        "fixed": false,
+        "status": [
+          "needs_human"
+        ],
+        "reason": [
+          "no CSS rule sets this color"
+        ],
+        "ids": [
+          "color-contrast-73ff6571"
+        ]
+      }
+    ],
+    "kept_units": [],
+    "dropped_units": []
+  }
+]

@@ -64,7 +64,7 @@ jobs:
         run: |
           npm ci --no-audit --no-fund
           (cd "$APP_DIR" && npm ci --no-audit --no-fund)
-          pip install -q -e "agent[llm]"
+          pip install -q -e "agent[llm,graph]"
 
       - name: Build the app with data-src="file:line"
         run: cd "$APP_DIR" && npm run build
@@ -82,6 +82,8 @@ jobs:
           GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
           # License: secret A11Y_LICENSE, else the file .a11y/license, else the free plan (report only)
           A11Y_LICENSE: ${{ secrets.A11Y_LICENSE }}
+          # Opt-in: counts only, to the stats page (repo variable A11Y_STATS_URL, e.g. https://<site>/api/stats)
+          A11Y_STATS_URL: ${{ vars.A11Y_STATS_URL }}
         run: |
           FIX_BRANCH="a11y-fix/pr-${PR}"
           echo "fix_branch=$FIX_BRANCH" >> "$GITHUB_OUTPUT"

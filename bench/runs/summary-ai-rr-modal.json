@@ -1,0 +1,63 @@
+[
+  {
+    "app": "rr-modal",
+    "label": "React Router v6 example: modal gallery",
+    "original": {
+      "seconds": null,
+      "exit": null,
+      "llm_calls": null,
+      "usd": null
+    },
+    "original_findings": 10,
+    "original_rules": [
+      "landmark-one-main",
+      "line-height-tight",
+      "region"
+    ],
+    "seeded": {
+      "seconds": 281.5,
+      "exit": 0,
+      "llm_calls": 5,
+      "llm_tokens": 6892,
+      "providers": [
+        "gemini"
+      ],
+      "usd": 0.0
+    },
+    "seeded_findings": 14,
+    "seeds": [
+      {
+        "rule": "image-alt",
+        "where": "src/App.tsx:136",
+        "detected": true,
+        "fixed": false,
+        "status": [
+          "located"
+        ],
+        "reason": [
+          null
+        ],
+        "ids": [
+          "image-alt-bbef9319"
+        ]
+      },
+      {
+        "rule": "color-contrast",
+        "where": "src/App.tsx:119",
+        "detected": true,
+        "fixed": false,
+        "status": [
+          "needs_human"
+        ],
+        "reason": [
+          "no CSS rule sets this color"
+        ],
+        "ids": [
+          "color-contrast-73ff6571"
+        ]
+      }
+    ],
+    "kept_units": [],
+    "dropped_units": []
+  }
+]

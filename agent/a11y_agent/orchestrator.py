@@ -18,7 +18,7 @@ from enum import Enum
 from pathlib import Path
 from typing import Any
 
-from . import REPORTS, ROOT, app_env, license, llm
+from . import REPORTS, ROOT, app_env, license, llm, stats
 from .auditor import audit_pages
 from .fixer import fix_all
 from .harness import Log
@@ -29,6 +29,7 @@ from .perceiver import perceive, summary
 from .reporter import pr_body, voice_preview
 from .simplifier import simplify
 from .statement import statement
+from .triage import triage
 from .verifier import Server, Verifier, _port_open, build_command, units_from
 from .walker import summary as walk_summary
 from .walker import walk_all
@@ -107,6 +108,9 @@ class Run:
         (REPORTS / "scan.json").write_text(json.dumps(self.ctx["scan"], ensure_ascii=False, indent=2), encoding="utf-8")
         fs = locate(self.ctx["scan"], self.c)
         self.ctx["findings"] = fs
+        self.ctx["scan"]["triage"] = asyncio.run(triage(fs, self.ctx["scan"].get("walks", []), use_llm=self.ent.allows("auditor")))
+        t = self.ctx["scan"]["triage"]
+        print(f"triage ({t['source']}): {t['counts']['bloquant']} bloquant(s), {t['counts']['gênant']} gênant(s), {t['counts']['mineur']} mineur(s)")
         (REPORTS / "findings.json").write_text(json.dumps([f.model_dump() for f in fs], ensure_ascii=False, indent=2), encoding="utf-8")
         if not self.ent.allows("fix"):   # free plan: report the barriers, propose no code
             self.ctx["verification"] = {"units": [], "patch": "", "skipped": {}, "mode": "report_only"}
@@ -193,7 +197,22 @@ class Run:
                        pass2=self.ctx.get("pass2", []), license_note=self.ent.note_fr(),
                        statement=self.ent.allows("statement"))
         (REPORTS / "pr-body.md").write_text(body, encoding="utf-8")
+        self.send_stats()
         return S.DONE
+
+    def send_stats(self) -> None:
+        """Opt-in (A11Y_STATS_URL) and paid plans only: this run's counts to the client's stats page."""
+        if not os.environ.get("A11Y_STATS_URL"):
+            return
+        key, repo = license.load_key(), license.current_repo()
+        if self.ent.plan == "free" or not key or not repo:
+            log("stats", status="skipped", reason="free plan, or no key / repo")
+            return
+        data = stats.payload(repo, self.ctx["scan"], self.ctx["verification"], self.ctx["findings"],
+                             sum(self.ctx["timings"].values()))
+        status = stats.send(data, key)
+        log("stats", status=status, **data)
+        print(f"stats: {status}")
 
     # -- loop -----------------------------------------------------------------------
     def run(self) -> S:
@@ -240,8 +259,20 @@ def main() -> None:
         (REPORTS / f).unlink(missing_ok=True)
     config = json.loads((ROOT / "a11y.config.json").read_text(encoding="utf-8"))
     run = Run(config, S(a.until), a.skip_build)
-    end = run.run()
-    print(f"\n{end.value} · timings {run.ctx['timings']}")
+    engine = os.environ.get("A11Y_ENGINE", "langgraph")   # same handlers either way; native = the plain while loop
+    if engine == "langgraph":
+        try:
+            import langgraph  # noqa: F401
+        except ImportError:              # a run on stage never dies on a missing package
+            print("engine: langgraph not installed (pip install -e agent[graph]), using the native loop")
+            engine = "native"
+    if engine == "langgraph":
+        from .graph import run_graph
+        end = run_graph(run)
+    else:
+        end = run.run()
+    log("engine", engine=engine)
+    print(f"\n{end.value} · engine {engine} · timings {run.ctx['timings']}")
     if end == S.FAILED:
         print(run.ctx.get("error"))
         raise SystemExit(1)

@@ -33,6 +33,10 @@ inputs:
   anthropic-api-key:
     description: "Anthropic API key, optional."
     default: ""
+  stats-url:
+    description: "Optional, paid plans: send each run's counts (never code) to your stats page, e.g. https://<site>/api/stats"
+    required: false
+    default: ""
   groq-api-key:
     description: "Groq API key, optional (free tier)."
     default: ""
@@ -76,7 +80,7 @@ runs:
       run: |
         cd "$GITHUB_ACTION_PATH"
         npm ci --no-audit --no-fund
-        pip install -q -e "agent[llm]"
+        pip install -q -e "agent[llm,graph]"
 
     - name: Install the project's app
       shell: bash
@@ -99,6 +103,7 @@ runs:
         GEMINI_API_KEY: ${{ inputs.gemini-api-key }}
         ANTHROPIC_API_KEY: ${{ inputs.anthropic-api-key }}
         GROQ_API_KEY: ${{ inputs.groq-api-key }}
+        A11Y_STATS_URL: ${{ inputs.stats-url }}
         A11Y_MODEL: ${{ inputs.model }}
         CHROME_PATH: /usr/bin/google-chrome
         PR: ${{ github.event.pull_request.number || 'manual' }}

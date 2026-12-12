@@ -21,6 +21,7 @@ jobs:
           cache-dependency-path: |
             package-lock.json
             demo-app/package-lock.json
+            site/package-lock.json
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
@@ -30,7 +31,8 @@ jobs:
         run: |
           npm ci --no-audit --no-fund
           (cd demo-app && npm ci --no-audit --no-fund)
-          pip install -q -e "agent[dev,llm]" ruff mypy
+          (cd site && npm ci --no-audit --no-fund)
+          pip install -q -e "agent[dev,llm,graph]" ruff mypy
       - name: Lint (ruff) and types (mypy)
         run: make lint PY=$(which python)
       - name: Build the demo app (with data-src)
