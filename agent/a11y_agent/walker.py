@@ -318,7 +318,12 @@ async def walk_all(config: dict[str, Any], base_url: str | None = None) -> list[
                 log("walk", page=spec["id"], persona=persona, driver=d, success=r["success"], steps=r["steps"],
                     findings=[f["rule"] for f in r["findings"]])
                 return r
-            jobs = [one(s, per) for s in config["pages"] if s.get("task") for per in wc.get("personas", PERSONAS)]
+            wanted = list(wc.get("personas", PERSONAS))
+            unknown = [x for x in wanted if x not in PERSONAS]
+            if unknown:   # a config newer than this agent: say so, walk the personas it knows
+                log("persona_unknown", personas=unknown, known=list(PERSONAS))
+                print(f"walker: unknown persona(s) {unknown} in a11y.config.json, skipped (this agent knows {list(PERSONAS)})")
+            jobs = [one(s, per) for s in config["pages"] if s.get("task") for per in wanted if per in PERSONAS]
             out = [r for r in await asyncio.gather(*jobs) if r]
         finally:
             await b.close()
