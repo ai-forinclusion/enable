@@ -1,0 +1,5 @@
+{
+ "provider": "gemini",
+ "model": "gemini-flash-lite-latest",
+ "text": "{\n  \"edits\": [\n    {\n      \"finding_id\": \"image-alt-103747aa\",\n      \"line\": 26,\n      \"old\": \"<img src=\\\"/img/facture-steg.svg\\\" className=\\\"facture\\\" />\",\n      \"new\": \"<img src=\\\"/img/facture-steg.svg\\\" className=\\\"facture\\\" alt=\\\"شعار فاتورة الكهرباء والغاز\\\" />\",\n      \"why\": \"Add descriptive Arabic alt text to the illustration as required by WCAG 1.1.1.\"\n    }\n  ],\n  \"skipped\": []\n}"
+}

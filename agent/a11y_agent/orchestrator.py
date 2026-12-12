@@ -153,7 +153,7 @@ class Run:
         return S.REPORT
 
     def report(self) -> S:
-        model = llm.model() if llm.enabled() else None
+        model = llm.label()
         after = self.ctx["verification"].get("after_scan") or self.ctx["scan"]
         (REPORTS / "voice-preview.html").write_text(voice_preview(self.ctx["scan"], after), encoding="utf-8")
         (REPORTS / "statement.md").write_text(statement(self.ctx["scan"], after, self.ctx["findings"], self.ctx["verification"], model), encoding="utf-8")

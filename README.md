@@ -49,6 +49,11 @@ Design choices:
 - **Works without a key.** Rules cover labels, div→button, lang/dir, contrast (nearest brand color) and status messages;
   alt text and icon names go to "needs human" until `ANTHROPIC_API_KEY` is set.
 
+### Replay mode (safe live demo)
+Every AI answer is saved in `.a11y/llm-cache/` (keyed by the exact prompt). `A11Y_LLM_CACHE=replay make demo`
+replays a recorded run with no key and no network to the model; a prompt that changed is a miss and is reported as such.
+The report always says how many answers were live and how many were replayed. `A11Y_LLM_CACHE=off` disables it.
+
 ### GitHub setup
 1. Repository secret `ANTHROPIC_API_KEY` **or** `GEMINI_API_KEY` (Anthropic is used if both are set; optional variable `A11Y_MODEL`, Gemini default `gemini-3.6-flash`; free tier allows about 20 calls a day per model, one run uses about 15).
 2. Settings → Actions → General → Workflow permissions: **Read and write**, and tick
