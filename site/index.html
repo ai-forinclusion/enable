@@ -17,7 +17,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 var(--sans);o
 a{color:inherit}
 :focus-visible{outline:3px solid var(--acc);outline-offset:3px;border-radius:6px}
 h1,h2,h3{margin:0 0 .35em;letter-spacing:-.035em;line-height:1.05;font-weight:800}
-h1{font-size:clamp(40px,7vw,84px)}h2{font-size:clamp(30px,4.2vw,48px)}h3{font-size:17px;letter-spacing:-.01em;font-weight:700}
+h1{font-size:clamp(38px,6vw,74px)}h2{font-size:clamp(30px,4.2vw,48px)}h3{font-size:17px;letter-spacing:-.01em;font-weight:700}
 p{margin:0 0 1em}
 code,.mono{font-family:var(--mono)}
 .wrap{max-width:1240px;margin-inline:auto;padding-inline:max(4vw,16px)}
@@ -40,7 +40,27 @@ nav .right{display:flex;gap:14px;align-items:center}
 .btn.dark{background:var(--ink);color:var(--bg)}.btn.line{border-color:var(--line);background:var(--card);color:var(--ink)}
 .btn.acc{background:var(--acc);color:#fff}
 .hero{padding-top:clamp(56px,9vw,120px);padding-bottom:40px}
-.hero h1{max-width:13ch;margin-inline:auto}
+.hero h1{max-width:17ch;margin-inline:auto}
+.hero{position:relative;isolation:isolate}
+.hero::before{content:"";position:absolute;inset:-60px 0 0;z-index:-1;pointer-events:none;
+  background:radial-gradient(600px 320px at 50% 18%,color-mix(in srgb,var(--acc) 16%,transparent),transparent 70%),
+  radial-gradient(circle,var(--dot) 1px,transparent 1.2px) 0 0/22px 22px;
+  -webkit-mask-image:linear-gradient(#000 35%,transparent 85%);mask-image:linear-gradient(#000 35%,transparent 85%)}
+.pillnew{display:inline-flex;align-items:center;gap:8px;margin-bottom:22px;padding:6px 14px 6px 6px;border:1px solid var(--line);border-radius:999px;background:var(--card);font-size:14px;font-weight:600;color:var(--ink);text-decoration:none}
+.pillnew b{background:var(--acc);color:#fff;border-radius:999px;padding:3px 9px;font-size:12px}
+.night .pillnew b,.pillnew b{color:#fff}
+.prc{max-width:860px;margin:44px auto 0;text-align:left;border:1px solid var(--line);border-radius:16px;background:var(--card);box-shadow:0 30px 60px -30px rgba(20,20,40,.35);overflow:hidden}
+.prc header{display:flex;align-items:center;gap:10px;padding:12px 16px;border-bottom:1px solid var(--line);background:var(--soft);font-size:14px}
+.prc header .av{width:24px;height:24px;border-radius:50%;background:var(--acc);display:grid;place-items:center;color:#fff;font-size:13px}
+.prc header span{color:var(--mute)}
+.prc .body{padding:16px 18px 6px}
+.prc .prc-t{font-size:16px;margin:0 0 10px;letter-spacing:-.01em}
+.prc table{width:100%;border-collapse:collapse;font-size:14px}
+.prc th{text-align:left;color:var(--mute);font-weight:600;padding:8px 10px;border-bottom:1px solid var(--line)}
+.prc td{padding:9px 10px;border-bottom:1px solid var(--line)}
+.prc tr:last-child td{border-bottom:0}
+.prc .ko{color:var(--bad);font-weight:600}.prc .okk{color:var(--ok);font-weight:600}
+.prc footer{padding:10px 18px 14px;font-size:13px;color:var(--mute)}
 .cmd{display:inline-flex;align-items:center;gap:10px;margin-top:26px;padding:6px 6px 6px 14px;border:1px solid var(--line);border-radius:14px;background:var(--card);box-shadow:0 6px 20px -10px rgba(19,19,22,.25);max-width:100%}
 .cmd code{font-size:15px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .cmd .dots{display:flex}.cmd .dots i{width:22px;height:22px;border-radius:50%;border:2px solid var(--card);margin-left:-6px;display:block}
@@ -66,7 +86,7 @@ nav .right{display:flex;gap:14px;align-items:center}
 .keys{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 12px}
 .keys span{min-width:48px;height:44px;border-radius:9px;display:grid;place-items:center;border:1px solid var(--line);box-shadow:0 3px 0 var(--line);font:600 13px var(--sans);padding:0 10px}
 .keys .hit{border-color:var(--acc);color:var(--acc)}
-.diff{font:13px/1.55 var(--mono);background:var(--soft);border-radius:10px;padding:10px 12px;overflow-x:auto;white-space:pre;margin:0;max-width:100%}
+.diff{font:13px/1.6 var(--mono);background:#121216;color:#e6e6ee;padding:16px 18px!important;border:1px solid #26262c;border-radius:10px;padding:10px 12px;overflow-x:auto;white-space:pre;margin:0;max-width:100%}
 .diff .m{color:var(--bad)}.diff .p{color:var(--ok)}
 .checks{display:grid;gap:8px;margin:0;padding:0;list-style:none}
 .checks li{display:flex;justify-content:space-between;gap:12px;padding:9px 12px;border-radius:9px;background:var(--soft)}
@@ -131,6 +151,14 @@ h1 .hl{color:var(--acc);white-space:nowrap}
 .plan ul{padding:0;margin:18px 0 22px;list-style:none;flex:1;display:grid;gap:9px;align-content:start}
 .plan li{padding-left:24px;position:relative}.plan li::before{content:"";position:absolute;left:2px;top:.5em;width:11px;height:6px;border-left:2px solid var(--acc);border-bottom:2px solid var(--acc);transform:rotate(-45deg)}
 .plan .btn{width:100%}
+/* Pricing cards: a soft light follows the pointer, the card lifts. No movement with reduced motion. */
+.plan{position:relative;overflow:hidden;transition:transform .25s,border-color .25s,box-shadow .25s}
+.plan::after{content:"";position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .25s;
+  background:radial-gradient(260px circle at var(--mx,50%) var(--my,0%),color-mix(in srgb,var(--acc) 16%,transparent),transparent 70%)}
+.plan:hover::after{opacity:1}
+.plan>*{position:relative;z-index:1}
+@media (hover:hover) and (prefers-reduced-motion:no-preference){.plan:hover{transform:translateY(-6px);border-color:var(--acc);box-shadow:0 18px 40px -18px color-mix(in srgb,var(--acc) 45%,transparent)}}
+
 .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,4vw,64px);align-items:start}
 form{display:grid;gap:14px;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:26px;box-shadow:0 20px 50px -30px rgba(19,19,22,.35)}
 form h3{font-size:20px;text-align:center;margin-bottom:0}
@@ -164,18 +192,30 @@ footer .wrap{display:flex;gap:20px;flex-wrap:wrap;justify-content:space-between;
 <main id="main">
 <section class="hero center" id="top">
   <div class="wrap">
+    <a class="pillnew" href="#features"><b>Nouveau</b> Persona attention et dyslexie ▸</a>
     <h1>Chaque pull request, testée par ceux que <span class="hl">vos tests oublient</span>.</h1>
     <p class="sub" style="margin-top:18px">Un agent fait la vraie tâche comme une personne aveugle, au clavier seul, malvoyante ou dyslexique. Il corrige les barrières sûres et ouvre une PR brouillon avec la preuve. Arabe et français, RTL compris.</p>
     <div class="cmd"><span class="dots" aria-hidden="true"><i style="background:#5b47f5;margin-left:0"></i><i style="background:#131316"></i><i style="background:#0a7a3d"></i></span>
       <code id="cmd-text">uses: ai-forinclusion/enable@v1</code>
       <button class="btn dark" type="button" id="copy-cmd">Copier</button></div>
     <div class="stats" role="list">
-      <div class="stat" role="listitem"><b>6 / 6</b><span>parcours bloqués avant, réussis après</span></div>
-      <div class="stat" role="listitem"><b>11</b><span>correctifs vérifiés et gardés</span></div>
-      <div class="stat" role="listitem"><b>59 s</b><span>cycle complet, build compris</span></div>
+      <div class="stat" role="listitem"><b>8 / 8</b><span>parcours bloqués avant, réussis après</span></div>
+      <div class="stat" role="listitem"><b>13</b><span>correctifs vérifiés et gardés</span></div>
+      <div class="stat" role="listitem"><b>68 s</b><span>cycle complet, build compris</span></div>
       <div class="stat" role="listitem"><b>0</b><span>fusion sans un humain</span></div>
     </div>
     <p class="small" style="margin-top:12px">Mesuré sur notre application de démonstration (inscription en français, facture en arabe).</p>
+    <div class="prc" role="figure" aria-label="Exemple de commentaire de l'agent sur une pull request">
+      <header><span class="av" aria-hidden="true">♿</span><b>a11y-agent</b><span>a commenté la PR #2 · Inscription 2027</span></header>
+      <div class="body"><h2 class="prc-t">4 personas ont tenté l'inscription</h2>
+        <table><thead><tr><th scope="col">Persona</th><th scope="col">Avant</th><th scope="col">Après les correctifs</th></tr></thead><tbody>
+          <tr><td>Aveugle (lecteur d'écran)</td><td class="ko">Bloquée : champ CIN sans nom</td><td class="okk">Réussie, confirmation annoncée</td></tr>
+          <tr><td>Clavier seul</td><td class="ko">Bloquée : « Valider » hors du Tab</td><td class="okk">Réussie en 11 touches</td></tr>
+          <tr><td>Malvoyant (200 %, 320 px)</td><td class="ko">Bloquée</td><td class="okk">Réussie</td></tr>
+          <tr><td>Attention / dyslexie</td><td class="ko">Bloquée, 3 gênes de lecture</td><td class="okk">Réussie, 1 gêne laissée à un humain</td></tr>
+        </tbody></table></div>
+      <footer>PR brouillon ouverte avec 13 correctifs vérifiés · conformité : non déterminée, audit complet requis</footer>
+    </div>
   </div>
 </section>
 
@@ -250,12 +290,12 @@ footer .wrap{display:flex;gap:20px;flex-wrap:wrap;justify-content:space-between;
     <h2>Gratuit sur un dépôt. Team pour les correctifs.</h2>
     <div class="plans">
       <div class="plan"><h3>Gratuit</h3><div class="price">0 € <small>pour toujours</small></div>
-        <ul><li>3 personas sur chaque PR</li><li>Barrières localisées dans le code</li><li>Rapport en commentaire de PR</li><li>2 pages testées</li></ul>
+        <ul><li>4 personas sur chaque PR</li><li>Barrières localisées dans le code</li><li>Rapport en commentaire de PR</li><li>2 pages testées</li></ul>
         <a class="btn line" href="#trial">Installer</a></div>
-      <div class="plan best"><h3>Team</h3><div class="price">299 € <small>/ mois / organisation</small></div>
+      <div class="plan best"><h3>Team</h3><div class="price">99 € <small>/ mois / organisation</small></div>
         <ul><li>Tout le plan Gratuit</li><li>PR brouillon de correctifs vérifiés</li><li>Auditeur visuel : textes alternatifs, focus, ordre RTL</li><li>Brouillon de déclaration RGAA + tableau WCAG</li><li>20 pages, dépôts illimités</li></ul>
         <button class="btn acc" type="button" id="buy-team">Acheter Team</button></div>
-      <div class="plan"><h3>Enterprise</h3><div class="price">990 € <small>/ mois, à partir de</small></div>
+      <div class="plan"><h3>Enterprise</h3><div class="price">Sur devis <small>selon vos dépôts</small></div>
         <ul><li>Tout le plan Team</li><li>Pages illimitées</li><li>Sur site, votre propre clé de modèle IA</li><li>Pilote de 4 semaines, support prioritaire</li></ul>
         <a class="btn line" href="#quote">Demander un devis</a></div>
     </div>
@@ -277,9 +317,9 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: ai-forinclusion/enable@v1
-        env:
-          A11Y_LICENSE: ${{ secrets.A11Y_LICENSE }}</pre>
-      <p class="small" style="margin-top:10px">L'action <code>@v1</code> est en préparation : en attendant, copiez <a href="https://github.com/ai-forinclusion/enable/blob/main/.github/workflows/a11y.yml">notre workflow</a>.</p>
+        with:
+          license: ${{ secrets.A11Y_LICENSE }}</pre>
+      <p class="small" style="margin-top:10px">Sans clé, l'action tourne sur le plan Gratuit : parcours et rapport.</p>
     </div>
     <form id="trial-form" novalidate>
       <h3>Créer votre clé d'essai</h3>
@@ -408,6 +448,12 @@ jobs:
     } catch (err) { out.innerHTML = '<p class="err">' + esc(err.message) + "</p>"; }
   });
 }
+
+// Pricing spotlight: follow the pointer inside each card.
+document.querySelectorAll('.plan').forEach(c => c.addEventListener('pointermove', e => {
+  const r = c.getBoundingClientRect();
+  c.style.setProperty('--mx', (e.clientX - r.left) + 'px'); c.style.setProperty('--my', (e.clientY - r.top) + 'px');
+}));
 </script>
 </body>
 </html>
