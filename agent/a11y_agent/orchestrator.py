@@ -29,6 +29,7 @@ from .perceiver import perceive, summary
 from .reporter import pr_body, voice_preview
 from .simplifier import simplify
 from .statement import statement
+from .triage import triage
 from .verifier import Server, Verifier, _port_open, build_command, units_from
 from .walker import summary as walk_summary
 from .walker import walk_all
@@ -107,6 +108,9 @@ class Run:
         (REPORTS / "scan.json").write_text(json.dumps(self.ctx["scan"], ensure_ascii=False, indent=2), encoding="utf-8")
         fs = locate(self.ctx["scan"], self.c)
         self.ctx["findings"] = fs
+        self.ctx["scan"]["triage"] = asyncio.run(triage(fs, self.ctx["scan"].get("walks", []), use_llm=self.ent.allows("auditor")))
+        t = self.ctx["scan"]["triage"]
+        print(f"triage ({t['source']}): {t['counts']['bloquant']} bloquant(s), {t['counts']['gênant']} gênant(s), {t['counts']['mineur']} mineur(s)")
         (REPORTS / "findings.json").write_text(json.dumps([f.model_dump() for f in fs], ensure_ascii=False, indent=2), encoding="utf-8")
         if not self.ent.allows("fix"):   # free plan: report the barriers, propose no code
             self.ctx["verification"] = {"units": [], "patch": "", "skipped": {}, "mode": "report_only"}

@@ -79,6 +79,7 @@ BUDGETS = {
     "fixer": dict(seconds=90, tokens=30_000, attempts=2),
     "walker": dict(seconds=120, tokens=60_000, attempts=1),
     "narrator": dict(seconds=60, tokens=8_000, attempts=1),
+    "triage": dict(seconds=60, tokens=12_000, attempts=1),
     "auditor": dict(seconds=60, tokens=20_000, attempts=1),
     "critic": dict(seconds=60, tokens=15_000, attempts=1),
 }

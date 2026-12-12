@@ -14,6 +14,7 @@ from . import REPORTS
 from .models import Finding
 from .narrator import report_lines as amira_lines
 from .simplifier import report_lines as simplify_lines
+from .triage import report_lines as triage_lines
 
 WHO = {  # which persona this barrier blocks, in plain words
     "image-alt": "Personne aveugle (lecteur d'écran) : l'image n'est pas décrite",
@@ -161,7 +162,7 @@ def pr_body(before: dict[str, Any], verification: dict[str, Any], findings: list
         b, a = cb[pid], ca.get(pid, cb[pid])
         L.append(f"| `{pid}` | {_cell(b['axe'], a['axe'])} | {_cell(b['critical'], a['critical'])} | {_cell(b['lang'], a['lang'])} | "
                  f"{_cell(b['clickables'], a['clickables'])} | {_cell(b['tabs'], a['tabs'], False)} |")
-    L += [""] + persona_table(before, after)
+    L += [""] + persona_table(before, after) + triage_lines(before.get("triage"), findings)
 
     L += [f"### ✅ Correctifs gardés ({len(kept)})", ""]
     for u in kept:
@@ -238,7 +239,7 @@ def report_only_body(before: dict[str, Any], findings: list[Finding], log_path, 
          "|---|---|---|---|---|---|"]
     for pid, b in cb.items():
         L.append(f"| `{pid}` | {b['axe']} | {b['critical']} | {b['lang']} | {b['clickables']} | {b['tabs']} |")
-    L += [""] + persona_table(before, None)
+    L += [""] + persona_table(before, None) + triage_lines(before.get("triage"), findings)
     L += [f"### 📍 Barrières et emplacement ({len(findings)})", ""]
     for f in findings:
         where = f"`{f.file}:{f.line}`" if f.file else "emplacement non trouvé"
