@@ -7,7 +7,7 @@
 <meta name="claude:search" content="Site de vente d'A11y Agent, un agent qui teste chaque pull request comme une personne aveugle ou au clavier, corrige les barrières sûres et ouvre une PR brouillon vérifiée. On y lit le fonctionnement par onglets, des mesures, une grille de fonctionnalités sur fond sombre, les offres Gratuit, Team et Enterprise, et on obtient une clé d'essai. Page produit SaaS de style outil développeur, gros titre centré.">
 <meta name="description" content="A11y Agent teste chaque pull request comme une personne aveugle ou au clavier, corrige les barrières sûres et prouve le résultat. Arabe et français, RTL compris.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700;800&family=Geist+Mono:wght@400;500&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700;800&family=Geist+Mono:wght@400;500&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Atkinson+Hyperlegible:wght@400;700&display=swap">
 <style>
 :root{--sans:Geist,"IBM Plex Sans Arabic",system-ui,"Segoe UI",Arial,sans-serif;--mono:"Geist Mono",ui-monospace,Consolas,monospace;color-scheme:light dark;--bg:light-dark(#ffffff,#0f0f12);--ink:light-dark(#131316,#f4f4f6);--mute:light-dark(#5e5f6e,#a1a1ad);--line:light-dark(#e6e6eb,#26262c);--dot:light-dark(#d9d9e0,#2b2b33);--soft:light-dark(#f7f7f8,#16161a);--card:light-dark(#ffffff,#18181c);--acc:light-dark(#5b47f5,#9b8cff);--ok:light-dark(#0a7a3d,#5fd38f);--bad:light-dark(#b3261e,#ff8a80)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
@@ -187,6 +187,34 @@ footer .wrap{display:flex;gap:20px;flex-wrap:wrap;justify-content:space-between;
 @media(max-width:900px){.panel,.two{grid-template-columns:minmax(0,1fr)}.bento,.plans{grid-template-columns:minmax(0,1fr)}.cell.wide{grid-column:auto}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.stat:nth-child(3){border-left:0}.stat:nth-child(-n+2){border-bottom:1px dashed var(--dot)}.tablist{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:640px){nav .links{display:none}nav .brand{border-right:0;margin-right:auto}.announce a{display:block;border:0;margin:4px 0 0;padding:0}}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
+
+/* Reading preferences: a personal display setting, not an accessibility fix */
+.prefs{position:relative}
+.prefs-btn{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:8px 12px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:600 14px var(--sans);cursor:pointer}
+.prefs-btn svg{flex:none}
+.prefs-pop{position:absolute;right:0;top:calc(100% + 8px);width:min(340px,86vw);background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:14px;box-shadow:0 18px 40px -18px rgba(0,0,0,.35);padding:16px;z-index:20;text-align:left}
+.prefs-pop h2{font-size:16px;margin:0 0 4px;letter-spacing:0}
+.prefs-pop .note{font-size:13px;color:var(--mute);margin:0 0 12px}
+.prefs-pop label{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:9px 0;border-top:1px solid var(--line);font-size:14px;font-weight:500;cursor:pointer}
+.prefs-pop input{width:20px;height:20px;accent-color:var(--acc);flex:none}
+.prefs-pop .reset{margin-top:10px;background:none;border:0;color:var(--acc);font:600 13px var(--sans);text-decoration:underline;cursor:pointer;padding:6px 0}
+html.pref-contrast{--mute:var(--ink);--line:light-dark(#6e6e7a,#8c8c98)}
+html.pref-contrast a{text-decoration:underline}
+html.pref-spacing :is(p,li,label,summary,td,th,dd,figcaption){line-height:1.6!important;letter-spacing:.06em!important;word-spacing:.16em!important}
+html.pref-spacing p{margin-bottom:1.4em}
+html.pref-still *,html.pref-still *::before,html.pref-still *::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+html.pref-font body,html.pref-font :is(h1,h2,h3,button,input,select,textarea){font-family:"Atkinson Hyperlegible",var(--sans)!important}
+/* Human audit and partners */
+.steps3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:32px;counter-reset:st;text-align:left}
+.steps3 li{list-style:none;border:1px solid var(--line);border-radius:16px;padding:22px;background:var(--card);counter-increment:st}
+.steps3 li::before{content:counter(st);display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--acc);color:#fff;font-weight:700;margin-bottom:10px}
+.steps3 h3{margin:0 0 6px;font-size:17px}.steps3 p{margin:0;color:var(--mute);font-size:15px}
+.who{display:inline-block;font:600 12px var(--mono);color:var(--acc);margin-bottom:6px}
+.partner{text-align:left;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:28px}
+.partner div{border:1px solid var(--line);border-radius:16px;padding:22px;background:var(--card)}
+.partner h3{margin:0 0 6px;font-size:17px}.partner p{margin:0;color:var(--mute);font-size:15px}
+@media (max-width:820px){.steps3,.partner{grid-template-columns:1fr}}
+@media (max-width:640px){.prefs-pop{position:fixed;left:12px;right:12px;top:150px;width:auto;max-height:calc(100vh - 170px);overflow:auto}}
 </style>
 </head>
 <body>
@@ -195,8 +223,21 @@ footer .wrap{display:flex;gap:20px;flex-wrap:wrap;justify-content:space-between;
 <header>
   <nav aria-label="Principale">
     <a class="brand" href="#top"><svg width="24" height="24" viewBox="0 0 26 26" aria-hidden="true"><circle cx="13" cy="13" r="12" fill="#5b47f5"/><circle cx="13" cy="7" r="2.4" fill="#fff"/><path d="M7 11h12M13 11v5l-3.5 5M13 16l3.5 5" stroke="#fff" stroke-width="2.2" fill="none" stroke-linecap="round"/></svg>A11y Agent</a>
-    <div class="links"><a href="#product">Produit</a><a href="#features">Fonctionnalités</a><a href="#pricing">Tarifs</a><a href="#faq">FAQ</a></div>
-    <div class="right"><a href="#quote">Contact</a><a class="btn dark" href="#trial">Essai gratuit</a></div>
+    <div class="links"><a href="#product">Produit</a><a href="#features">Fonctionnalités</a><a href="#pricing">Tarifs</a><a href="#audit">Audit humain</a><a href="#partners">Partenaires</a><a href="#faq">FAQ</a></div>
+    <div class="right">
+      <div class="prefs">
+        <button type="button" class="prefs-btn" id="prefs-btn" aria-expanded="false" aria-controls="prefs-pop"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg>Lecture</button>
+        <div class="prefs-pop" id="prefs-pop" role="group" aria-labelledby="prefs-h" hidden>
+          <h2 id="prefs-h">Préférences de lecture</h2>
+          <p class="note">Ces réglages changent l'affichage pour vous seul, sur ce site. Ils ne rendent pas un site accessible : pour cela, il faut corriger son code.</p>
+          <label>Contraste renforcé <input type="checkbox" data-pref="contrast"></label>
+          <label>Texte plus espacé <input type="checkbox" data-pref="spacing"></label>
+          <label>Arrêter les animations <input type="checkbox" data-pref="still"></label>
+          <label>Police très lisible (Atkinson Hyperlegible) <input type="checkbox" data-pref="font"></label>
+          <button type="button" class="reset" id="prefs-reset">Tout réinitialiser</button>
+        </div>
+      </div>
+      <a href="#quote">Contact</a><a class="btn dark" href="#trial">Essai gratuit</a></div>
   </nav>
 </header>
 
@@ -326,6 +367,36 @@ footer .wrap{display:flex;gap:20px;flex-wrap:wrap;justify-content:space-between;
   </div>
 </section>
 
+<section class="band center" id="audit" style="background:var(--soft)">
+  <div class="wrap">
+    <p class="eyebrow">En option · Audit humain</p>
+    <h2>L'agent prépare l'audit. Un auditeur certifié le termine.</h2>
+    <p class="sub" style="margin-inline:auto">Une partie des critères ne se teste pas automatiquement : pertinence d'un texte, compréhension d'une consigne, usage réel au lecteur d'écran. Nous les confions à des auditeurs RGAA tunisiens partenaires.</p>
+    <ol class="steps3">
+      <li><span class="who">A11y Agent</span><h3>Brouillon de déclaration</h3><p>Barrières mesurées, correctifs vérifiés, et chaque critère manuel marqué « Non évalué ».</p></li>
+      <li><span class="who">Auditeur certifié</span><h3>Critères manuels</h3><p>L'auditeur teste ce que l'agent ne peut pas juger, sur l'échantillon de pages convenu.</p></li>
+      <li><span class="who">Vous</span><h3>Déclaration signée</h3><p>Le taux de conformité est établi et signé par l'auditeur, jamais par l'agent.</p></li>
+    </ol>
+    <p class="small" style="margin-top:18px">Sur devis, selon le nombre de pages. L'agent fait le travail répétitif, l'audit est plus court.</p>
+    <a class="btn dark" href="#quote" style="margin-top:12px" data-plan="Audit humain">Demander un audit</a>
+  </div>
+</section>
+
+<section class="band center" id="partners">
+  <div class="wrap">
+    <p class="eyebrow">Programme partenaires</p>
+    <h2>Pour les ESN et les agences qui livrent l'Europe</h2>
+    <p class="sub" style="margin-inline:auto">Vos clients européens demandent l'accessibilité dans leurs contrats. Livrez-la sur chaque projet, sous votre nom.</p>
+    <div class="partner">
+      <div><h3>Une clé par client</h3><p>Des licences par organisation cliente, gérées depuis un seul compte partenaire.</p></div>
+      <div><h3>Rapports à votre nom</h3><p>Le rapport de PR et le brouillon de déclaration portent votre marque.</p></div>
+      <div><h3>Formation des équipes</h3><p>Une session pour vos développeurs : lire le rapport, relire un correctif, préparer l'audit.</p></div>
+      <div><h3>Tarif revendeur</h3><p>Remise sur volume et pilote de 4 semaines sur un projet réel, sur devis.</p></div>
+    </div>
+    <a class="btn dark" href="#quote" style="margin-top:28px" data-plan="Programme partenaires">Devenir partenaire</a>
+  </div>
+</section>
+
 <section class="band" id="trial" style="background:var(--soft)">
   <div class="wrap two">
     <div>
@@ -359,12 +430,12 @@ jobs:
 <section class="band" id="quote">
   <div class="wrap two">
     <div><p class="eyebrow">ESN, banques, organismes publics</p><h2>Pilote de 4 semaines, sur devis</h2>
-      <p class="sub">Un projet réel, un objectif mesuré convenu à l'avance, une facture et un bon de commande.</p></div>
+      <p class="sub">Un projet réel, un objectif mesuré convenu à l'avance, une facture et un bon de commande. Aussi pour l'audit humain et le programme partenaires.</p></div>
     <form id="quote-form" novalidate>
       <h3>Demander un devis</h3>
       <div><label for="q-name">Nom et société</label><input id="q-name" name="name" autocomplete="name" required></div>
       <div><label for="q-email">E-mail</label><input id="q-email" name="email" type="email" autocomplete="email" required></div>
-      <div><label for="q-plan">Offre</label><select id="q-plan" name="plan"><option>Team</option><option>Enterprise</option><option>Pilote 4 semaines</option></select></div>
+      <div><label for="q-plan">Offre</label><select id="q-plan" name="plan"><option>Team</option><option>Enterprise</option><option>Pilote 4 semaines</option><option>Audit humain</option><option>Programme partenaires</option></select></div>
       <div><label for="q-msg">Votre projet</label><textarea id="q-msg" name="message" rows="3"></textarea></div>
       <button class="btn dark" type="submit">Envoyer la demande ▸</button>
       <div id="quote-out" role="status" aria-live="polite"></div>
@@ -381,6 +452,7 @@ jobs:
       <details><summary>L'IA modifie-t-elle mon code toute seule ?</summary><p>Elle propose. Des garde-fous refusent toute modification de logique, d'appel réseau ou de gestionnaire d'événement, un vérificateur séparé reconstruit et reteste l'application, et tout arrive en PR brouillon : un humain fusionne.</p></details>
       <details><summary>Quelles technologies sont prises en charge ?</summary><p>Les correctifs couvrent React (JSX) et CSS. Toute application web est testée et reçoit le rapport par persona. GitLab CI et d'autres frameworks arrivent ensuite.</p></details>
       <details><summary>Pourquoi maintenant ?</summary><p>Depuis juin 2025, l'European Accessibility Act s'applique à de nombreux services numériques vendus dans l'Union européenne. Les clients européens l'inscrivent dans leurs contrats, y compris avec leurs prestataires au Maghreb.</p></details>
+      <details><summary>Le menu « Lecture » rend-il ce site accessible ?</summary><p>Non. Il permet seulement à chacun d'ajuster l'affichage à son confort. Un tel menu ne remplace jamais un code corrigé : c'est précisément ce que fait A11y Agent, dans votre dépôt.</p></details>
     </div>
   </div>
 </section>
@@ -488,6 +560,26 @@ document.querySelectorAll('.plan').forEach(c => c.addEventListener('pointermove'
       document.querySelectorAll(".ba-b").forEach(x => x.setAttribute("aria-pressed", String(x === b)));
       img.src = "img/" + b.dataset.ba + "-inscription.webp"; img.alt = alt[b.dataset.ba];
     }));
+  })();
+
+  (() => {
+    const btn = document.getElementById("prefs-btn"), pop = document.getElementById("prefs-pop");
+    const KEY = "a11y-reading-prefs";
+    const saved = (() => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch { return {}; } })();
+    const boxes = pop.querySelectorAll("input[data-pref]");
+    const apply = () => {
+      const st = {};
+      boxes.forEach(b => { st[b.dataset.pref] = b.checked; document.documentElement.classList.toggle("pref-" + b.dataset.pref, b.checked); });
+      try { localStorage.setItem(KEY, JSON.stringify(st)); } catch {}
+    };
+    boxes.forEach(b => { b.checked = !!saved[b.dataset.pref]; b.addEventListener("change", apply); });
+    apply();
+    const close = (back) => { pop.hidden = true; btn.setAttribute("aria-expanded", "false"); if (back) btn.focus(); };
+    btn.addEventListener("click", () => { const open = pop.hidden; pop.hidden = !open; btn.setAttribute("aria-expanded", String(open)); if (open) boxes[0].focus(); });
+    pop.addEventListener("keydown", e => { if (e.key === "Escape") close(true); });
+    document.addEventListener("click", e => { if (!pop.hidden && !e.target.closest(".prefs")) close(false); });
+    document.getElementById("prefs-reset").addEventListener("click", () => { boxes.forEach(b => b.checked = false); apply(); });
+    document.querySelectorAll("a[data-plan]").forEach(a => a.addEventListener("click", () => { const sel = document.getElementById("q-plan"); if (sel) sel.value = a.dataset.plan; }));
   })();
 </script>
 </body>
