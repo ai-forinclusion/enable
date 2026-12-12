@@ -1,0 +1,11 @@
+--- a/demo-app/src/pages/Facture.tsx
++++ b/demo-app/src/pages/Facture.tsx
+@@ -38,7 +38,7 @@
+         <button type="submit" className="btn">ادفع</button>
+       </form>
+ 
+-      <p className="resultat">{message}</p>
++      <p role="status" className="resultat">{message}</p>
+ 
+       {ouvert && (
+         <Modal title="شروط الدفع" onClose={() => setOuvert(false)}>
