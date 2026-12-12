@@ -23,14 +23,6 @@ jobs:
     timeout-minutes: 15
     # Secrets are given per step, never to steps that run the PR's own code (npm install scripts, vite config).
     env:
-<<<<<<< HEAD
-      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-      ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
-      GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-      # License: secret A11Y_LICENSE, else the file .a11y/license, else the free plan (report only)
-      A11Y_LICENSE: ${{ secrets.A11Y_LICENSE }}
-=======
->>>>>>> origin/main
       A11Y_MODEL: ${{ vars.A11Y_MODEL }}
       A11Y_DATA_SRC: "1"
       CHROME_PATH: /usr/bin/google-chrome
@@ -87,6 +79,8 @@ jobs:
         env:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          # License: secret A11Y_LICENSE, else the file .a11y/license, else the free plan (report only)
+          A11Y_LICENSE: ${{ secrets.A11Y_LICENSE }}
         run: |
           FIX_BRANCH="a11y-fix/pr-${PR}"
           echo "fix_branch=$FIX_BRANCH" >> "$GITHUB_OUTPUT"
