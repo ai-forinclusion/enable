@@ -65,7 +65,9 @@ JS_DIALOG_CLICKABLES = """() => { const fixed = Array.from(document.querySelecto
 
 JS_TARGET_AFTER_TEXT = """(re) => { const rx = new RegExp(re, 'i');
   const els = Array.from(document.querySelectorAll('body *')).filter(e => e.offsetParent !== null);
-  const hit = els.find(e => Array.from(e.childNodes).some(n => n.nodeType === 3 && rx.test(n.textContent)));
+  const exact = new RegExp('^\\\\s*(?:' + re + ')\\\\s*[:*]?\\\\s*$', 'i');   // a label of its own first ("E-mail"), then any text containing it
+  const own = (r) => els.find(e => Array.from(e.childNodes).some(n => n.nodeType === 3 && r.test(n.textContent)));
+  const hit = own(exact) || own(rx);
   if (!hit) return null;
   if (!hit.dataset.a11yId) hit.dataset.a11yId = Math.random().toString(36).slice(2, 9);
   if (hit.matches('input,select,textarea,button,a[href]') || getComputedStyle(hit).cursor === 'pointer' ||
