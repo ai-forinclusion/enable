@@ -128,3 +128,8 @@ def test_goal_only_task_uses_ai_or_is_skipped(monkeypatch):
 def test_attention_persona_counts_distractions(walks):
     kinds = {d["rule"] for d in walks[("inscription", "attention")]["distractions"]}
     assert {"motion-ignores-reduce", "text-justified", "line-height-tight"} <= kinds
+
+
+def test_unknown_persona_is_skipped_not_a_crash():
+    from a11y_agent.walker import known_personas
+    assert known_personas(["blind", "not-a-persona", "keyboard"]) == ["blind", "keyboard"]
