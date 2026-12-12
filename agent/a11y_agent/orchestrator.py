@@ -184,20 +184,24 @@ class Run:
         return S.DONE
 
     # -- loop -----------------------------------------------------------------------
+    def handlers(self) -> dict[S, Any]:
+        return {S.BUILD: self.build, S.PERCEIVE: self.perceive, S.WALK: self.walk, S.AUDIT: self.audit,
+                S.LOCATE: self.locate, S.FIX: self.fix, S.VERIFY: self.verify, S.RETRY: self.retry, S.REPORT: self.report}
+
+    def step(self, state: S) -> S:
+        """Run one state; shared by the plain loop and the LangGraph engine (graph.py)."""
+        t0 = time.time()
+        log("enter", state=state.value)
+        nxt = self.handlers()[state]()
+        self.ctx["timings"][state.value] = round(self.ctx["timings"].get(state.value, 0) + time.time() - t0, 2)
+        log("exit", state=state.value, next=nxt.value, seconds=self.ctx["timings"][state.value])
+        return S.DONE if state == self.stop_after and nxt != S.FAILED else nxt
+
     def run(self) -> S:
-        handlers = {S.BUILD: self.build, S.PERCEIVE: self.perceive, S.WALK: self.walk, S.AUDIT: self.audit,
-                    S.LOCATE: self.locate, S.FIX: self.fix, S.VERIFY: self.verify, S.RETRY: self.retry, S.REPORT: self.report}
         state = S.BUILD
         try:
             while state not in (S.DONE, S.FAILED):
-                t0 = time.time()
-                log("enter", state=state.value)
-                nxt = handlers[state]()
-                self.ctx["timings"][state.value] = round(self.ctx["timings"].get(state.value, 0) + time.time() - t0, 2)
-                log("exit", state=state.value, next=nxt.value, seconds=self.ctx["timings"][state.value])
-                if state == self.stop_after and nxt != S.FAILED:
-                    return S.DONE
-                state = nxt
+                state = self.step(state)
             return state
         finally:
             if self.preview:
@@ -219,16 +223,28 @@ def main() -> None:
     ap = argparse.ArgumentParser(description="A11y Agent orchestrator")
     ap.add_argument("--until", default="REPORT", choices=[s.value for s in S])
     ap.add_argument("--skip-build", action="store_true")
+    ap.add_argument("--engine", default=os.environ.get("A11Y_ENGINE", "langgraph"), choices=["loop", "langgraph"],
+                    help="langgraph (default): the states as a LangGraph StateGraph; loop: plain while loop. Env: A11Y_ENGINE")
     ap.add_argument("--repo", help="folder of the project to check and fix (a git repo with a11y.config.json); default: this repo")
     a = ap.parse_args()
     if a.repo and Path(a.repo).resolve() != ROOT:
-        raise SystemExit(rerun_in(Path(a.repo).resolve(), ["--until", a.until] + (["--skip-build"] if a.skip_build else [])))
+        raise SystemExit(rerun_in(Path(a.repo).resolve(), ["--until", a.until, "--engine", a.engine] + (["--skip-build"] if a.skip_build else [])))
     REPORTS.mkdir(exist_ok=True)
     for f in ("agent-log.jsonl", "run_state.json"):
         (REPORTS / f).unlink(missing_ok=True)
     config = json.loads((ROOT / "a11y.config.json").read_text(encoding="utf-8"))
     run = Run(config, S(a.until), a.skip_build)
-    end = run.run()
+    try:
+        from .graph import run_graph
+    except ImportError:
+        run_graph = None
+        if a.engine == "langgraph":
+            print("engine: langgraph not installed (pip install -e agent[graph]), using the plain loop")
+    if a.engine == "langgraph" and run_graph:
+        print("engine: LangGraph StateGraph")
+        end = run_graph(run)
+    else:
+        end = run.run()
     print(f"\n{end.value} · timings {run.ctx['timings']}")
     if end == S.FAILED:
         print(run.ctx.get("error"))
