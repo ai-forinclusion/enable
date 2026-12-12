@@ -1,0 +1,5 @@
+{
+ "provider": "gemini",
+ "model": "gemini-3.6-flash",
+ "text": "{\"simpler\": \"Les règles de l'université s'appliquent. Les services de l'établissement vérifient vos informations. Vos informations sont-elles fausses ou incomplètes ? Alors votre inscription sera annulée. L'université peut aussi vous poursuivre en justice. L'université utilise vos données uniquement pour gérer votre dossier.\", \"keeps_all_information\": true, \"keeps_all_actions\": true, \"note\": \"\"}"
+}

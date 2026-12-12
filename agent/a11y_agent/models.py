@@ -9,7 +9,7 @@ from pydantic import BaseModel, ConfigDict, Field
 class Finding(BaseModel):
     id: str
     rule: str
-    source: Literal["axe", "lang", "keyboard", "walker", "auditor"]
+    source: Literal["axe", "lang", "keyboard", "walker", "auditor", "reading"]
     impact: str | None = None
     wcag: list[str] = []
     help: str = ""
@@ -43,7 +43,7 @@ class FixerOutput(BaseModel):
 
 class FileFix(BaseModel):
     file: str
-    backend: Literal["llm", "rules"]
+    backend: Literal["llm", "rules", "rules+llm"]
     findings: list[str]
     fixed: list[str] = []
     also: dict[str, list[str]] = {}   # finding id -> other findings fixed by the same edit
@@ -52,3 +52,4 @@ class FileFix(BaseModel):
     skipped: list[dict[str, str]] = []
     guardrails: dict[str, Any] = {}
     error: str | None = None
+    by_llm: list[str] = []            # finding ids whose edits the LLM wrote (they need the critic)

@@ -1,0 +1,35 @@
+name: Scan real pages (read-only)
+
+# Manual: Actions → "Scan real pages" → Run workflow. axe-core + language + Tab walk; nothing is submitted.
+on:
+  workflow_dispatch:
+    inputs:
+      urls:
+        description: "Space-separated public URLs"
+        required: true
+        default: "https://www.inscription.tn/"
+
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      CHROME_PATH: /usr/bin/google-chrome
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.11" }
+      - run: |
+          npm ci --no-audit --no-fund
+          pip install -q -e agent
+      - name: Scan
+        env:
+          URLS: ${{ inputs.urls }}
+        run: python -m a11y_agent.scan_url $URLS | tee -a "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: real-scan
+          path: reports/

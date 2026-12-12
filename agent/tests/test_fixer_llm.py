@@ -1,15 +1,13 @@
 """The LLM fixer path, end to end against a mock API: strict JSON, retry once, guardrails, diff."""
 import asyncio
 import json
-import re
 
 import pytest
+from mock_anthropic import serve
 
-from a11y_agent import ROOT, REPORTS
 from a11y_agent.fixer import fix_file
 from a11y_agent.memory import RepoMemory, RunState
 from a11y_agent.models import Finding
-from mock_anthropic import serve
 
 FILE = "demo-app/src/pages/Inscription.tsx"
 
@@ -38,7 +36,7 @@ def test_llm_edit_kept_after_one_invalid_answer(env, tmp_path):
                        "why": "Le logo identifie l'université."}], "skipped": []}
     calls = env(lambda body, n: "not json at all" if n == 1 else json.dumps(good))
     r = run([finding("image-alt", 21, '<img src="/img/logo.svg" class="logo">')], tmp_path)
-    assert r.backend == "llm" and len(calls) == 2, "invalid JSON is retried exactly once"
+    assert r.backend == "rules+llm" and len(calls) == 2, "invalid JSON is retried exactly once"
     assert "invalid" in calls[1]["messages"][-1]["content"]
     assert r.guardrails["final"]["ok"] and 'alt="Logo de l' in r.diff
     assert any("SVG source" in (p.get("text") or "") for p in calls[0]["messages"][0]["content"]), "the model sees the image"

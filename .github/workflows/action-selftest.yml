@@ -1,0 +1,47 @@
+name: Action self-test
+
+# Runs the reusable Action (action.yml) the way a customer would: on a separate project
+# (a standalone copy of demo-app with its own git history and a11y.config.json),
+# with only `uses:` and inputs. Fails if the agent does not run end to end.
+on:
+  workflow_dispatch:
+  push:
+    branches: [main, v2]
+    paths: [action.yml, scripts/make-client-fixture.sh, .github/workflows/action-selftest.yml]
+
+permissions:
+  contents: read
+
+jobs:
+  selftest:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: agent-src
+          persist-credentials: false
+
+      - name: Make the customer project (separate git repo)
+        run: |
+          agent-src/scripts/make-client-fixture.sh client
+          cp agent-src/.a11y/license client/.a11y/license   # demo Team key for ai-forinclusion/*
+
+      - name: Run the Action
+        id: a11y
+        uses: ./agent-src
+        with:
+          path: client
+          gemini-api-key: ${{ secrets.GEMINI_API_KEY }}
+
+      - name: Check the result
+        env:
+          REPORTS: ${{ steps.a11y.outputs.reports-dir }}
+          SECS: ${{ steps.a11y.outputs.agent-seconds }}
+        run: |
+          echo "agent ran in ${SECS}s"
+          test -s "$REPORTS/pr-body.md"
+          test -s "$REPORTS/a11y-fix.patch"
+          (cd client && git apply --check "$REPORTS/a11y-fix.patch")
+          grep -c "KEPT\|kept" "$REPORTS/verification.json" || true
+          ! grep -iE "conforme|compliant|100 ?%|certifi" "$REPORTS/pr-body.md"

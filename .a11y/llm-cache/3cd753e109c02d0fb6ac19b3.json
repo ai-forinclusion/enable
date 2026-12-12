@@ -1,0 +1,5 @@
+{
+ "provider": "gemini",
+ "model": "gemini-3.6-flash",
+ "text": "{\n  \"edits\": [\n    {\n      \"finding_id\": \"image-alt-f962f8d6\",\n      \"line\": 21,\n      \"old\": \"<img src=\\\"/img/logo.svg\\\" className=\\\"logo\\\" />\",\n      \"new\": \"<img src=\\\"/img/logo.svg\\\" className=\\\"logo\\\" alt=\\\"Université El Amal\\\" />\",\n      \"why\": \"Ajout d'un texte alternatif en français pour décrire le logo de l'université.\"\n    }\n  ],\n  \"skipped\": []\n}"
+}

@@ -1,0 +1,5 @@
+{
+ "provider": "gemini",
+ "model": "gemini-flash-lite-latest",
+ "text": "{\n  \"edits\": [\n    {\n      \"finding_id\": \"clickable-not-focusable-cc2bd71c\",\n      \"line\": 26,\n      \"old\": \"<div className=\\\"close\\\" onClick={onClose}>×</div>\",\n      \"new\": \"<button type=\\\"button\\\" className=\\\"close\\\" onClick={onClose} aria-label=\\\"Fermer\\\">×</button>\",\n      \"why\": \"Remplacer la div cliquable par un bouton natif accessible au clavier avec un label en français.\"\n    }\n  ],\n  \"skipped\": []\n}"
+}

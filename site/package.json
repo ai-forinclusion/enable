@@ -1,0 +1,9 @@
+{
+  "name": "a11y-agent-site",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@netlify/blobs": "^8.1.0",
+    "tweetnacl": "^1.0.3"
+  }
+}

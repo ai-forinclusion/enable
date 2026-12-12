@@ -1,5 +1,5 @@
-from a11y_agent.locator import _fallback, _from_data_src
 from a11y_agent import ROOT
+from a11y_agent.locator import _fallback, _from_data_src
 from a11y_agent.memory import RunState, contrast, nearest_compliant
 
 SRC = ROOT / "demo-app" / "src"
@@ -29,7 +29,9 @@ def test_locator_data_src_and_fallback():
 
 
 def test_fix_all_one_fixer_per_file(tmp_path, monkeypatch):
-    import asyncio, json
+    import asyncio
+    import json
+
     from a11y_agent import REPORTS, fixer
     from a11y_agent.locator import locate
     from a11y_agent.memory import RunState
@@ -43,6 +45,17 @@ def test_fix_all_one_fixer_per_file(tmp_path, monkeypatch):
         started.append(file)
         return await real(file, fs, *a, **k)
     monkeypatch.setattr(fixer, "fix_file", spy)
-    out = asyncio.run(fixer.fix_all(locate(scan, config), use_llm=False))
-    assert sorted(started) == sorted({o.file for o in out}) and len(started) == len(set(started)) == 4
+    fs = locate(scan, config)
+    out = asyncio.run(fixer.fix_all(fs, use_llm=False))
+    files = {f.file for f in fs if f.file}
+    assert sorted(started) == sorted({o.file for o in out}) and len(started) == len(set(started)) == len(files) >= 4
     assert all(o.guardrails["final"]["ok"] for o in out if o.diff)
+
+
+def test_fallback_finds_jsx_attribute_from_lowercased_dom(tmp_path, monkeypatch):
+    from a11y_agent import locator
+    monkeypatch.setattr(locator, "ROOT", tmp_path)
+    (tmp_path / "app").mkdir()
+    (tmp_path / "app" / "page.tsx").write_text('<form>\n  <input value={cin} inputMode="numeric" maxLength={8} />\n</form>\n', encoding="utf-8")
+    loc, how = locator._fallback('<input inputmode="numeric" maxlength="8" value="" data-a11y-id="x">', tmp_path / "app")
+    assert loc == ("app/page.tsx", 2) and how == "found by attribute inputmode"

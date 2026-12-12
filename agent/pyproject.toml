@@ -3,7 +3,7 @@ name = "a11y-agent"
 version = "0.2.0"
 description = "Tests every pull request the way disabled users would, fixes safe barriers, verifies each fix independently."
 requires-python = ">=3.11"
-dependencies = ["playwright>=1.50", "pydantic>=2.7"]
+dependencies = ["playwright>=1.50", "pydantic>=2.7", "pynacl>=1.5"]
 
 [project.optional-dependencies]
 llm = ["anthropic>=0.40"]
@@ -18,3 +18,17 @@ packages = ["a11y_agent"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+
+[tool.ruff]
+target-version = "py311"
+line-length = 130
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "B", "I"]
+ignore = ["E501", "E701", "E702", "E731", "E741", "B905"]
+
+[tool.mypy]
+python_version = "3.11"
+ignore_missing_imports = true
+check_untyped_defs = true
+warn_unused_ignores = true

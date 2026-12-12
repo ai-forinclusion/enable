@@ -5,6 +5,7 @@ import json
 import re
 
 import pytest
+from mock_anthropic import serve
 
 from a11y_agent import REPORTS, ROOT
 from a11y_agent.auditor import audit_pages
@@ -13,7 +14,6 @@ from a11y_agent.reporter import voice_preview
 from a11y_agent.statement import statement
 from a11y_agent.verifier import _port_open
 from a11y_agent.walker import walk_all
-from mock_anthropic import serve
 
 CONFIG = json.loads((ROOT / "a11y.config.json").read_text(encoding="utf-8"))
 BASE = CONFIG["base_url"]   # the preview `make test` already serves (Vite locks one preview per app dir)
@@ -36,8 +36,8 @@ def rules(w):
     return {f["rule"] for f in w["findings"]}
 
 
-def test_all_six_walks_blocked_on_planted_app(walks):
-    assert len(walks) == 6
+def test_all_eight_walks_blocked_on_planted_app(walks):
+    assert len(walks) == 8   # 2 pages × 4 personas
     assert not any(w["success"] for w in walks.values())
 
 
@@ -99,3 +99,37 @@ def test_voice_preview_uses_page_language(walks):
     data = json.loads(re.search(r"const D=(\{.*?\});\n", html, re.S).group(1))
     assert data["facture"]["lang"] == "ar" or data["facture"]["lang"].startswith("ar")
     assert data["inscription"]["before"]
+
+
+def test_report_says_when_auditor_did_not_run(tmp_path):
+    from a11y_agent.reporter import pr_body
+    ver = {"units": [], "duration_s": 0, "evaluations": 0}
+    failed = pr_body({"pages": [], "audit": {"status": "failed", "reason": "replay: no recorded answer"}}, ver, [], log_path=tmp_path / "x")
+    assert "Auditeur vision" in failed and "replay: no recorded answer" in failed
+    ok = pr_body({"pages": [], "audit": {"status": "ok", "findings": []}}, ver, [], log_path=tmp_path / "x")
+    assert "Auditeur vision" not in ok
+
+
+def test_goal_only_task_uses_ai_or_is_skipped(monkeypatch):
+    import pytest
+
+    from a11y_agent import llm
+    from a11y_agent.walker import page_driver
+    goal_only = {"goal": "Payer la facture", "success_text": "Payé"}
+    monkeypatch.setattr(llm, "enabled", lambda: True)
+    assert page_driver(goal_only, "scripted") == "llm"
+    assert page_driver({**goal_only, "steps": [{"do": "press"}]}, "scripted") == "scripted"
+    monkeypatch.setattr(llm, "enabled", lambda: False)
+    assert page_driver(goal_only, "scripted") is None
+    with pytest.raises(ValueError):
+        page_driver({"goal": "x"}, "scripted")
+
+
+def test_attention_persona_counts_distractions(walks):
+    kinds = {d["rule"] for d in walks[("inscription", "attention")]["distractions"]}
+    assert {"motion-ignores-reduce", "text-justified", "line-height-tight"} <= kinds
+
+
+def test_unknown_persona_is_skipped_not_a_crash():
+    from a11y_agent.walker import known_personas
+    assert known_personas(["blind", "not-a-persona", "keyboard"]) == ["blind", "keyboard"]

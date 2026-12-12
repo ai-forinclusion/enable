@@ -35,10 +35,11 @@ BUILD → PERCEIVE → WALK → AUDIT → LOCATE → FIX → VERIFY → (RETRY |
   pydantic, retry once) or `rules` backend when no key. Contrast = nearest brand-palette color, pure math.
 - `guardrails.py` Babel AST before/after (node `js/jsx_shape.mjs`). Allows attribute changes, div/span →
   button/a, CSS values. Rejects aria-hidden on focusable, role none/presentation on interactive, tabIndex > 0,
-  added/removed elements, visible text, handlers, imports, JS logic.
+  added/removed elements, visible text, handlers (one exception: onKeyDown → Escape calls the existing
+  close function), imports, JS logic. AI-written fixes are kept only if the AI critic approved them.
 - `verifier.py` git worktree → git apply --check → npm build → :4174 → rescan → layout (±4px) → LLM critic.
 - `memory.py` run_state (max 2 attempts, same error twice → needs human) + repo memory.
-- `harness.py` JSONL log, per-agent budgets (time, tokens, attempts), path allowlist (`demo-app/src` only).
+- `harness.py` JSONL log, per-agent budgets (time, tokens, attempts), path allowlist (`src_dir` in `a11y.config.json`, `demo-app/src` here).
 - M4: `walker.py` (LLM, keyboard-only, 25 steps max; personas blind / keyboard-only / low-vision 200% zoom
   320px), `auditor.py` (vision LLM only for alt quality, visible focus, RTL focus order). M3: `reporter.py`.
 
@@ -61,9 +62,14 @@ Browser: Playwright Chromium, or set `CHROME_PATH` (falls back to system Chrome/
 - [x] M2 locator + parallel per-file fixers + guardrails + memory, `make fix`
 - [x] M3 verifier (build, rescan, layout, critic, retry loop) + reporter PR body
 - [x] M4 walker (3 personas) + auditor + voice preview + statement draft (RGAA + ACR)
-- [ ] M5 GitHub Action opens a real draft PR (< 90 s), README architecture, `make demo`
+- [x] M5 GitHub Action opens a real draft PR (< 90 s), README architecture, `make demo`
 
 ## Conventions
 - Branch `v2` is the rebuild; `main` keeps the working v1 demo until v2 is better.
 - Commit small, real, timestamped commits. No force-push, no history rewrite.
 - Repo: github.com/ai-forinclusion/enable (private).
+
+## Claude cost controls (user has a $10 API budget)
+- `llm.ask_json(..., tier=)`: "cheap" = Haiku 5.5 (walker steps, simplifier, Amira), "smart" = Sonnet 5.5 (fixer, critic, auditor).
+- System prompt cached (`cache_control`), thinking off, hard cap per run `A11Y_MAX_USD` (default 0.40 $): past it, rules only.
+- Every live answer is recorded in `.a11y/llm-cache`; rehearse with `A11Y_LLM_CACHE=replay make demo` ($0).

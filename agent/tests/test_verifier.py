@@ -10,7 +10,7 @@ from a11y_agent.fixer import apply_edits, unified
 from a11y_agent.locator import locate
 from a11y_agent.memory import RunState
 from a11y_agent.models import Edit
-from a11y_agent.verifier import Unit, Verifier
+from a11y_agent.verifier import Unit, Verifier, critic_keeps, layout_problems
 
 CONFIG = json.loads((ROOT / "a11y.config.json").read_text(encoding="utf-8"))
 
@@ -20,7 +20,7 @@ def unit(file, fid, old, new, line):
     e = Edit(finding_id=fid, line=line, old=old, new=new, why="test")
     after, errs = apply_edits(text, [e])
     assert not errs, errs
-    return Unit(file, [fid], [e], unified(file, text, after), "test")
+    return Unit(file, [fid], [e], unified(file, text, after), "rules")
 
 
 @pytest.fixture(scope="module")
@@ -63,3 +63,20 @@ def test_no_effect_fix_dropped(outcome):
     units = outcome[0]
     u = next(x for k, x in units.items() if k.startswith("image-alt"))
     assert u["status"] == "dropped" and "still present" in u["error"]
+
+
+def test_ai_written_fix_needs_the_critic():
+    assert critic_keeps("ok", "llm") and critic_keeps("ok", "rules")
+    assert critic_keeps("not_run", "rules") and critic_keeps("unavailable", "rules")
+    assert not critic_keeps("not_run", "llm") and not critic_keeps("unavailable", "llm")
+    assert not critic_keeps("rejected", "rules")
+
+
+def test_layout_matches_elements_by_source_not_position():
+    b = {"p": [{"src": "a:1", "tag": "div", "box": [0, 0, 100, 20]}, {"src": "a:2", "tag": "p", "box": [0, 20, 100, 20]}]}
+    extra = {"p": [{"src": "a:0", "tag": "span", "box": [0, 0, 1, 1]}] + b["p"]}
+    assert layout_problems(b, extra) == ["p: <span> a:0 appeared"]          # one new element, not a whole-page failure
+    renamed = {"p": [{"src": "a:1", "tag": "button", "box": [0, 0, 108, 24]}, b["p"][1]]}
+    assert layout_problems(b, renamed) == []                                # button padding on the renamed element
+    moved = {"p": [b["p"][0], {"src": "a:2", "tag": "p", "box": [0, 30, 100, 20]}]}
+    assert len(layout_problems(b, moved)) == 1

@@ -1,5 +1,7 @@
 # ♿ A11y Agent (v2)
 
+[![CI](https://github.com/ai-forinclusion/enable/actions/workflows/ci.yml/badge.svg)](https://github.com/ai-forinclusion/enable/actions/workflows/ci.yml) [![A11y Agent](https://github.com/ai-forinclusion/enable/actions/workflows/a11y.yml/badge.svg)](https://github.com/ai-forinclusion/enable/actions/workflows/a11y.yml) ![ruff](https://img.shields.io/badge/lint-ruff-informational) ![mypy](https://img.shields.io/badge/types-mypy-informational)
+
 GitHub Action that, on every pull request, tests a web app the way disabled users would, fixes safe
 accessibility barriers with AI, verifies every fix independently, and opens a draft PR with evidence.
 Built for **Arabic and French**, right-to-left pages included.
@@ -15,8 +17,33 @@ make scan       # build with data-src → vite preview :4173 → reports/scan.js
 make fix        # BUILD → PERCEIVE → LOCATE → FIX: diffs in reports/fixes/, working tree untouched
 make verify     # … → VERIFY → RETRY → REPORT: reports/pr-body.md + reports/a11y-fix.patch
 make demo       # the pitch run: full loop + persona table + timing
-make test       # babel plugin tests + 45 Python tests
+make lint       # ruff + mypy (also in CI on every PR)
+make test       # babel plugin tests + 54 Python tests
 ```
+
+## Use it in your project (one step)
+
+```yaml
+# .github/workflows/a11y.yml in YOUR repo
+on: pull_request
+permissions: { contents: write, pull-requests: write }
+jobs:
+  a11y:
+    if: ${{ !startsWith(github.head_ref, 'a11y-fix/') }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: "${{ github.head_ref }}", fetch-depth: 0, persist-credentials: false }
+      - uses: ai-forinclusion/enable@v1        # or @main until the v1 tag exists
+        with:
+          license: ${{ secrets.A11Y_LICENSE }}          # optional: without it, free plan (report only)
+          gemini-api-key: ${{ secrets.GEMINI_API_KEY }}  # optional
+```
+
+Your project needs `a11y.config.json` and the line-tagging plugin in `vite.config.ts`
+([docs/OTHER-PROJECT.md](docs/OTHER-PROJECT.md)). The agent's code comes from the action's ref, never from the PR.
+Outputs: `draft-pr-url`, `agent-seconds`, `reports-dir`. The run's report is also written to the job summary.
+`.github/workflows/action-selftest.yml` runs the action on a separate copy of the demo app on every change to it.
 
 ## Architecture
 
@@ -35,7 +62,7 @@ make test       # babel plugin tests + 45 Python tests
            │          │       └ auditor.py: vision LLM only for alt quality, visible focus, RTL focus order
            │          └ walker.py: blind (ARIA only) / keyboard-only / low vision (200 %, 320 px), keys only
            └ perceiver.py: Playwright + axe-core + ARIA snapshot + lang/dir + Tab walk
- harness.py: per-agent budgets (time, tokens, attempts), path allowlist (demo-app/src), JSONL log
+ harness.py: per-agent budgets (time, tokens, attempts), path allowlist (src_dir from a11y.config.json), JSONL log
  memory.py:  run_state.json (attempts, exact errors) · repo_memory.json (brand palette, conventions, refused fixes)
  reporter.py / statement.py: PR body, voice preview, draft statement (RGAA + WCAG table, conformance "non déterminé")
 ```
@@ -49,8 +76,30 @@ Design choices:
 - **Works without a key.** Rules cover labels, div→button, lang/dir, contrast (nearest brand color) and status messages;
   alt text and icon names go to "needs human" until `ANTHROPIC_API_KEY` is set.
 
+### Replay mode (safe live demo)
+Every AI answer is saved in `.a11y/llm-cache/` (keyed by the exact prompt). `A11Y_LLM_CACHE=replay make demo`
+replays a recorded run with no key and no network to the model; a prompt that changed is a miss and is reported as such.
+The report always says how many answers were live and how many were replayed. `A11Y_LLM_CACHE=off` disables it.
+
+### Plans and license keys
+| Plan | What runs |
+|---|---|
+| **Free** (no key) | 3 persona walks, axe-core, barriers located in the code, report on the PR. 2 pages. No code proposed. |
+| **Team** | + verified fix PRs, vision auditor, draft statement (RGAA + WCAG table). 20 pages. |
+| **Enterprise** | + unlimited pages, on-premise. |
+
+Keys are checked **offline**: `A11Y1.<payload>.<Ed25519 signature>`, payload = org, plan, repo patterns, expiry. The agent only
+contains our public key, so a key can't be forged or edited, and nothing is sent to us (the client's code never leaves its CI).
+The key goes in the `A11Y_LICENSE` secret or the file `.a11y/license`. A bad, expired or other-repo key falls back to Free, and the report says why.
+```bash
+python -m a11y_agent.license keygen                     # our key pair: put PUBLIC in license.py, keep PRIVATE offline
+A11Y_LICENSE_PRIVATE_KEY=… python -m a11y_agent.license issue --org acme --plan team --repos 'acme/*' --days 365
+python -m a11y_agent.license verify                     # what this repo is entitled to
+```
+This repo ships a demo Team license for `ai-forinclusion/*` (expires 2027-12-12).
+
 ### GitHub setup
-1. Repository secret `ANTHROPIC_API_KEY` (optional variable `A11Y_MODEL`).
+1. Repository secret `ANTHROPIC_API_KEY` **or** `GEMINI_API_KEY` (Anthropic is used if both are set; optional variable `A11Y_MODEL`, Gemini default `gemini-3.6-flash`; free tier allows about 20 calls a day per model, one run uses about 15).
 2. Settings → Actions → General → Workflow permissions: **Read and write**, and tick
    **Allow GitHub Actions to create and approve pull requests** (organization and repository).
    Without it, the run still pushes `a11y-fix/pr-N` and comments a compare link.
@@ -67,7 +116,7 @@ Design choices:
 | `agent/a11y_agent/fixer.py` | One fixer per file, all files in parallel. `llm` backend (strict JSON, pydantic, retry once) or `rules` backend without a key. Contrast is always math on the brand palette |
 | `agent/a11y_agent/guardrails.py` | Babel AST before/after (node). Allows attributes, div/span→button/a, CSS values. Rejects aria-hidden on focusable, role none/presentation on interactive, tabIndex>0, added/removed elements, text, handlers, imports, JS logic |
 | `agent/a11y_agent/memory.py` | `reports/run_state.json` (attempts, exact errors, max 2, same error twice → stop) and `.a11y/repo_memory.json` (palette, conventions, refused fixes) |
-| `agent/a11y_agent/harness.py` | JSONL log, per-agent budgets (time, tokens, attempts), path allowlist (`demo-app/src` only) |
+| `agent/a11y_agent/harness.py` | JSONL log, per-agent budgets (time, tokens, attempts), path allowlist (`src_dir` in `a11y.config.json`, `demo-app/src` here) |
 | `a11y.config.json` | App dir, base URL, pages to test |
 
 ## Planted barriers (demo app)
@@ -82,3 +131,5 @@ Design choices:
 | Facture | Arabic content, `<html lang="fr">`, no `dir="rtl"` (RTL from CSS only) | `lang-mismatch`, `dir-missing` |
 | Facture | Bill image without `alt`, amount input without label | axe `image-alt`, `label` |
 | Facture | Terms modal traps Tab, ignores Escape, close is a `<div>` | walker (M4); planted-trap test guards it |
+| Inscription | News ticker loops forever, even with "reduce motion" on | `motion-ignores-reduce` (2.2.2): left to a human |
+| Inscription | Fine print justified, line height 1.1 | `text-justified`, `line-height-tight` (1.4.8): fixed in CSS |

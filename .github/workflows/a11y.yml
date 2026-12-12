@@ -21,10 +21,9 @@ jobs:
     if: ${{ !startsWith(github.head_ref, 'a11y-fix/') }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    # Secrets are given per step, never to steps that run the PR's own code (npm install scripts, vite config).
     env:
-      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-      ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
-      A11Y_MODEL: ${{ vars.A11Y_MODEL || 'claude-sonnet-5-5' }}
+      A11Y_MODEL: ${{ vars.A11Y_MODEL }}
       A11Y_DATA_SRC: "1"
       CHROME_PATH: /usr/bin/google-chrome
       PR: ${{ github.event.pull_request.number || 'manual' }}
@@ -34,6 +33,13 @@ jobs:
         with:
           ref: ${{ github.head_ref || github.ref }}
           fetch-depth: 0
+          persist-credentials: false   # no token left in .git/config for PR code to read
+
+      - name: Use the agent from the base branch, not from the PR
+        if: github.event_name == 'pull_request'
+        env:
+          BASE_REF: ${{ github.base_ref }}
+        run: git restore --worktree --source "origin/${BASE_REF}" -- agent babel-plugin-data-src package.json package-lock.json
 
       - uses: actions/setup-node@v4
         with:
@@ -49,22 +55,32 @@ jobs:
           cache: pip
           cache-dependency-path: agent/pyproject.toml
 
-      - name: Install (Node tooling, demo app, Python agent)
+      - name: Read app paths from a11y.config.json
+        run: |
+          echo "APP_DIR=$(jq -r .app_dir a11y.config.json)" >> "$GITHUB_ENV"
+          echo "SRC_DIR=$(jq -r .src_dir a11y.config.json)" >> "$GITHUB_ENV"
+
+      - name: Install (Node tooling, app, Python agent)
         run: |
           npm ci --no-audit --no-fund
-          (cd demo-app && npm ci --no-audit --no-fund)
+          (cd "$APP_DIR" && npm ci --no-audit --no-fund)
           pip install -q -e "agent[llm]"
 
       - name: Build the app with data-src="file:line"
-        run: cd demo-app && npm run build
+        run: cd "$APP_DIR" && npm run build
 
       - name: Serve on :4173
         run: |
-          (cd demo-app && nohup node_modules/.bin/vite preview --port 4173 --strictPort > /tmp/preview.log 2>&1 &)
+          (cd "$APP_DIR" && nohup node_modules/.bin/vite preview --port 4173 --strictPort > /tmp/preview.log 2>&1 &)
           npx wait-on -t 30000 http-get://localhost:4173
 
       - name: "Run A11y Agent (perceive, walk, audit, locate, fix, verify, report)"
         id: run
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          # License: secret A11Y_LICENSE, else the file .a11y/license, else the free plan (report only)
+          A11Y_LICENSE: ${{ secrets.A11Y_LICENSE }}
         run: |
           FIX_BRANCH="a11y-fix/pr-${PR}"
           echo "fix_branch=$FIX_BRANCH" >> "$GITHUB_OUTPUT"
@@ -84,14 +100,17 @@ jobs:
       - name: Open a draft PR with the verified fixes
         id: fixpr
         if: steps.run.outputs.has_patch == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
+          gh auth setup-git
           BR="${{ steps.run.outputs.fix_branch }}"
           git config user.name "a11y-agent[bot]"
           git config user.email "a11y-agent@users.noreply.github.com"
           git checkout -B "$BR"
           git apply reports/a11y-fix.patch
           mkdir -p .a11y && rm -rf .a11y/evidence && cp -r reports .a11y/evidence
-          git add -A demo-app/src
+          git add -A "$SRC_DIR"
           git add -f .a11y/evidence
           git commit -m "A11y Agent : correctifs d'accessibilité vérifiés pour #${PR}"
           git push -f origin "$BR"
@@ -111,6 +130,8 @@ jobs:
 
       - name: Comment on the pull request
         if: always() && github.event_name == 'pull_request' && steps.run.outcome == 'success'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           {
             if [ -n "${{ steps.fixpr.outputs.url }}" ]; then
@@ -118,6 +139,8 @@ jobs:
             else
               echo "### ♿ A11y Agent : aucun correctif vérifié à proposer"
             fi
+            echo
+            grep -m1 -oE "(Plan gratuit|Licence [a-z]+)[^<]*" reports/pr-body.md | sed 's/^/> /' || true
             echo
             echo "Durée de l'agent : ${{ steps.run.outputs.agent_seconds }} s · [rapports complets](https://github.com/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID})"
             echo
