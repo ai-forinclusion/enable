@@ -200,6 +200,7 @@ footer .wrap{display:flex;gap:20px;flex-wrap:wrap;justify-content:space-between;
 .prefs-pop .reset{margin-top:10px;background:none;border:0;color:var(--acc);font:600 13px var(--sans);text-decoration:underline;cursor:pointer;padding:6px 0}
 html.pref-contrast{--mute:var(--ink);--line:light-dark(#6e6e7a,#8c8c98)}
 html.pref-contrast a{text-decoration:underline}
+html.pref-simple [data-simple]{font-size:1.05em}
 html.pref-spacing :is(p,li,label,summary,td,th,dd,figcaption){line-height:1.6!important;letter-spacing:.06em!important;word-spacing:.16em!important}
 html.pref-spacing p{margin-bottom:1.4em}
 html.pref-still *,html.pref-still *::before,html.pref-still *::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
@@ -229,11 +230,12 @@ html.pref-font body,html.pref-font :is(h1,h2,h3,button,input,select,textarea){fo
         <button type="button" class="prefs-btn" id="prefs-btn" aria-expanded="false" aria-controls="prefs-pop"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg>Lecture</button>
         <div class="prefs-pop" id="prefs-pop" role="group" aria-labelledby="prefs-h" hidden>
           <h2 id="prefs-h">Préférences de lecture</h2>
-          <p class="note">Ces réglages changent l'affichage pour vous seul, sur ce site. Ils ne rendent pas un site accessible : pour cela, il faut corriger son code.</p>
+          <p class="note">Ces réglages changent l'affichage pour vous seul, sur ce site. Ils ne rendent pas un site accessible : pour cela, il faut corriger son code. Le texte simplifié a été écrit par notre équipe.</p>
           <label>Contraste renforcé <input type="checkbox" data-pref="contrast"></label>
           <label>Texte plus espacé <input type="checkbox" data-pref="spacing"></label>
           <label>Arrêter les animations <input type="checkbox" data-pref="still"></label>
           <label>Police très lisible (Atkinson Hyperlegible) <input type="checkbox" data-pref="font"></label>
+          <label>Texte simplifié (phrases courtes, mots simples) <input type="checkbox" data-pref="simple"></label>
           <button type="button" class="reset" id="prefs-reset">Tout réinitialiser</button>
         </div>
       </div>
@@ -246,7 +248,7 @@ html.pref-font body,html.pref-font :is(h1,h2,h3,button,input,select,textarea){fo
   <div class="wrap">
     <a class="pillnew" href="#features"><b>Nouveau</b> Persona attention et dyslexie ▸</a>
     <h1>Chaque pull request, testée par ceux que <span class="hl">vos tests oublient</span>.</h1>
-    <p class="sub" style="margin-top:18px">Un agent fait la vraie tâche comme une personne aveugle, au clavier seul, malvoyante ou dyslexique. Il corrige les barrières sûres et ouvre une PR brouillon avec la preuve. Arabe et français, RTL compris.</p>
+    <p class="sub" style="margin-top:18px" data-simple="Notre agent teste votre site comme une personne handicapée. Il répare ce qui est sûr. Il vous montre la preuve. Il parle arabe et français.">Un agent fait la vraie tâche comme une personne aveugle, au clavier seul, malvoyante ou dyslexique. Il corrige les barrières sûres et ouvre une PR brouillon avec la preuve. Arabe et français, RTL compris.</p>
     <div class="cmd"><span class="dots" aria-hidden="true"><i style="background:#5b47f5;margin-left:0"></i><i style="background:#131316"></i><i style="background:#0a7a3d"></i></span>
       <code id="cmd-text">uses: ai-forinclusion/enable@v1</code>
       <button class="btn dark" type="button" id="copy-cmd">Copier</button></div>
@@ -325,7 +327,7 @@ html.pref-font body,html.pref-font :is(h1,h2,h3,button,input,select,textarea){fo
   <div class="wrap">
     <p class="eyebrow">Tests d'accessibilité</p>
     <h2>Des tests qui suivent vos utilisateurs</h2>
-    <p class="sub">Les scanners listent des règles. A11y Agent vérifie qu'une personne peut finir la tâche, puis prouve chaque correction.</p>
+    <p class="sub" data-simple="Les autres outils donnent une liste d&#x27;erreurs. Notre agent vérifie qu&#x27;une personne peut aller jusqu&#x27;au bout. Puis il prouve chaque réparation.">Les scanners listent des règles. A11y Agent vérifie qu'une personne peut finir la tâche, puis prouve chaque correction.</p>
     <div class="bento">
       <div class="cell kb"><div class="art" aria-hidden="true"><div class="kbwrap"><div class="boxes"><i></i><i></i><i class="on"></i><i></i><i></i></div><span class="tabkey">Tab ⇥</span></div></div>
         <h3>Parcours au clavier</h3><p>Chaque arrêt Tab est relevé : focus visible, ordre, éléments cliquables inatteignables.</p></div>
@@ -371,7 +373,7 @@ html.pref-font body,html.pref-font :is(h1,h2,h3,button,input,select,textarea){fo
   <div class="wrap">
     <p class="eyebrow">En option · Audit humain</p>
     <h2>L'agent prépare l'audit. Un auditeur certifié le termine.</h2>
-    <p class="sub" style="margin-inline:auto">Une partie des critères ne se teste pas automatiquement : pertinence d'un texte, compréhension d'une consigne, usage réel au lecteur d'écran. Nous les confions à des auditeurs RGAA tunisiens partenaires.</p>
+    <p class="sub" style="margin-inline:auto" data-simple="Un robot ne peut pas tout vérifier. Par exemple : un texte est-il clair ? Alors un expert humain vérifie le reste. Ces experts travaillent en Tunisie avec nous.">Une partie des critères ne se teste pas automatiquement : pertinence d'un texte, compréhension d'une consigne, usage réel au lecteur d'écran. Nous les confions à des auditeurs RGAA tunisiens partenaires.</p>
     <ol class="steps3">
       <li><span class="who">A11y Agent</span><h3>Brouillon de déclaration</h3><p>Barrières mesurées, correctifs vérifiés, et chaque critère manuel marqué « Non évalué ».</p></li>
       <li><span class="who">Auditeur certifié</span><h3>Critères manuels</h3><p>L'auditeur teste ce que l'agent ne peut pas juger, sur l'échantillon de pages convenu.</p></li>
@@ -386,7 +388,7 @@ html.pref-font body,html.pref-font :is(h1,h2,h3,button,input,select,textarea){fo
   <div class="wrap">
     <p class="eyebrow">Programme partenaires</p>
     <h2>Pour les ESN et les agences qui livrent l'Europe</h2>
-    <p class="sub" style="margin-inline:auto">Vos clients européens demandent l'accessibilité dans leurs contrats. Livrez-la sur chaque projet, sous votre nom.</p>
+    <p class="sub" style="margin-inline:auto" data-simple="Vos clients en Europe demandent des sites accessibles. Avec nous, vous pouvez le faire sur chaque projet.">Vos clients européens demandent l'accessibilité dans leurs contrats. Livrez-la sur chaque projet, sous votre nom.</p>
     <div class="partner">
       <div><h3>Une clé par client</h3><p>Des licences par organisation cliente, gérées depuis un seul compte partenaire.</p></div>
       <div><h3>Rapports à votre nom</h3><p>Le rapport de PR et le brouillon de déclaration portent votre marque.</p></div>
@@ -430,7 +432,7 @@ jobs:
 <section class="band" id="quote">
   <div class="wrap two">
     <div><p class="eyebrow">ESN, banques, organismes publics</p><h2>Pilote de 4 semaines, sur devis</h2>
-      <p class="sub">Un projet réel, un objectif mesuré convenu à l'avance, une facture et un bon de commande. Aussi pour l'audit humain et le programme partenaires.</p></div>
+      <p class="sub" data-simple="On teste un vrai projet pendant 4 semaines. On fixe le but ensemble avant de commencer. Vous recevez une facture.">Un projet réel, un objectif mesuré convenu à l'avance, une facture et un bon de commande. Aussi pour l'audit humain et le programme partenaires.</p></div>
     <form id="quote-form" novalidate>
       <h3>Demander un devis</h3>
       <div><label for="q-name">Nom et société</label><input id="q-name" name="name" autocomplete="name" required></div>
@@ -447,9 +449,9 @@ jobs:
   <div class="wrap">
     <h2 class="center">Questions fréquentes</h2>
     <div class="faq">
-      <details><summary>Mon site sera-t-il en règle avec les WCAG ?</summary><p>Nous ne promettons jamais la conformité. Les tests automatiques couvrent une partie des critères WCAG. A11y Agent supprime les barrières qu'il sait prouver et rend l'audit humain plus court et moins cher.</p></details>
-      <details><summary>Mon code est-il envoyé chez vous ?</summary><p>Non. L'agent tourne dans votre CI et la licence est vérifiée hors ligne par signature. Seuls les extraits nécessaires aux textes alternatifs partent vers le fournisseur d'IA que vous choisissez, avec votre clé. En Enterprise, tout reste chez vous.</p></details>
-      <details><summary>L'IA modifie-t-elle mon code toute seule ?</summary><p>Elle propose. Des garde-fous refusent toute modification de logique, d'appel réseau ou de gestionnaire d'événement, un vérificateur séparé reconstruit et reteste l'application, et tout arrive en PR brouillon : un humain fusionne.</p></details>
+      <details><summary>Mon site sera-t-il en règle avec les WCAG ?</summary><p data-simple="Nous ne promettons pas que votre site sera en règle. Notre agent répare une partie des problèmes. Ensuite, un audit humain est plus rapide et coûte moins cher.">Nous ne promettons jamais la conformité. Les tests automatiques couvrent une partie des critères WCAG. A11y Agent supprime les barrières qu'il sait prouver et rend l'audit humain plus court et moins cher.</p></details>
+      <details><summary>Mon code est-il envoyé chez vous ?</summary><p data-simple="Non. L&#x27;agent travaille chez vous. Seuls quelques petits morceaux partent vers l&#x27;IA que vous choisissez. Avec l&#x27;offre Enterprise, rien ne sort de chez vous.">Non. L'agent tourne dans votre CI et la licence est vérifiée hors ligne par signature. Seuls les extraits nécessaires aux textes alternatifs partent vers le fournisseur d'IA que vous choisissez, avec votre clé. En Enterprise, tout reste chez vous.</p></details>
+      <details><summary>L'IA modifie-t-elle mon code toute seule ?</summary><p data-simple="Non. L&#x27;IA propose seulement. Des règles l&#x27;empêchent de toucher au fonctionnement. Un deuxième agent vérifie tout. À la fin, c&#x27;est une personne qui décide.">Elle propose. Des garde-fous refusent toute modification de logique, d'appel réseau ou de gestionnaire d'événement, un vérificateur séparé reconstruit et reteste l'application, et tout arrive en PR brouillon : un humain fusionne.</p></details>
       <details><summary>Quelles technologies sont prises en charge ?</summary><p>Les correctifs couvrent React (JSX) et CSS. Toute application web est testée et reçoit le rapport par persona. GitLab CI et d'autres frameworks arrivent ensuite.</p></details>
       <details><summary>Pourquoi maintenant ?</summary><p>Depuis juin 2025, l'European Accessibility Act s'applique à de nombreux services numériques vendus dans l'Union européenne. Les clients européens l'inscrivent dans leurs contrats, y compris avec leurs prestataires au Maghreb.</p></details>
       <details><summary>Le menu « Lecture » rend-il ce site accessible ?</summary><p>Non. Il permet seulement à chacun d'ajuster l'affichage à son confort. Un tel menu ne remplace jamais un code corrigé : c'est précisément ce que fait A11y Agent, dans votre dépôt.</p></details>
@@ -570,6 +572,10 @@ document.querySelectorAll('.plan').forEach(c => c.addEventListener('pointermove'
     const apply = () => {
       const st = {};
       boxes.forEach(b => { st[b.dataset.pref] = b.checked; document.documentElement.classList.toggle("pref-" + b.dataset.pref, b.checked); });
+      document.querySelectorAll("[data-simple]").forEach(el => {
+        if (!("orig" in el.dataset)) el.dataset.orig = el.innerHTML;
+        if (st.simple) el.textContent = el.dataset.simple; else el.innerHTML = el.dataset.orig;
+      });
       try { localStorage.setItem(KEY, JSON.stringify(st)); } catch {}
     };
     boxes.forEach(b => { b.checked = !!saved[b.dataset.pref]; b.addEventListener("change", apply); });
