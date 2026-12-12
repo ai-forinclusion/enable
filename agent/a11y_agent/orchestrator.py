@@ -18,7 +18,7 @@ from enum import Enum
 from pathlib import Path
 from typing import Any
 
-from . import REPORTS, ROOT, app_env, llm, tool
+from . import REPORTS, ROOT, app_env, license, llm, tool
 from .auditor import audit_pages
 from .fixer import fix_all
 from .harness import Log
@@ -46,6 +46,13 @@ class Run:
         self.skip_build = skip_build
         self.ctx: dict[str, Any] = {"timings": {}}
         self.preview: Server | None = None
+        self.ent = license.current()
+        log("license", plan=self.ent.plan, org=self.ent.org, repo=self.ent.repo, reason=self.ent.reason)
+        print(f"license: {self.ent.note_fr()}")
+        cap = self.ent.features.get("max_pages")
+        if cap and len(config["pages"]) > cap:
+            self.c = {**config, "pages": config["pages"][:cap]}
+            print(f"  plan {self.ent.plan}: {cap} page(s) testée(s) sur {len(config['pages'])}")
 
     # -- states ---------------------------------------------------------------------
     def build(self) -> S:
@@ -78,6 +85,11 @@ class Run:
         return S.AUDIT
 
     def audit(self) -> S:
+        if not self.ent.allows("auditor"):
+            res = {"status": "not_run", "reason": "plan gratuit", "findings": []}
+            self.ctx["scan"]["audit"] = res
+            print("auditor: not_run (plan gratuit)")
+            return S.LOCATE
         res = asyncio.run(audit_pages(self.ctx["scan"], self.c))
         self.ctx["scan"]["audit"] = res
         print(f"auditor: {res['status']}" + (f" · {len(res['findings'])} finding(s)" if res["status"] == "ok" else f" ({res.get('reason')})"))
@@ -88,6 +100,10 @@ class Run:
         fs = locate(self.ctx["scan"], self.c)
         self.ctx["findings"] = fs
         (REPORTS / "findings.json").write_text(json.dumps([f.model_dump() for f in fs], ensure_ascii=False, indent=2), encoding="utf-8")
+        if not self.ent.allows("fix"):   # free plan: report the barriers, propose no code
+            self.ctx["verification"] = {"units": [], "patch": "", "skipped": {}, "mode": "report_only"}
+            (REPORTS / "a11y-fix.patch").write_text("", encoding="utf-8")
+            return S.REPORT
         return S.FIX
 
     def fix(self) -> S:
@@ -157,9 +173,12 @@ class Run:
         model = llm.label()
         after = self.ctx["verification"].get("after_scan") or self.ctx["scan"]
         (REPORTS / "voice-preview.html").write_text(voice_preview(self.ctx["scan"], after), encoding="utf-8")
-        (REPORTS / "statement.md").write_text(statement(self.ctx["scan"], after, self.ctx["findings"], self.ctx["verification"], model), encoding="utf-8")
+        (REPORTS / "statement.md").unlink(missing_ok=True)   # never leave a stale one from an earlier run
+        if self.ent.allows("statement"):
+            (REPORTS / "statement.md").write_text(statement(self.ctx["scan"], after, self.ctx["findings"], self.ctx["verification"], model), encoding="utf-8")
         body = pr_body(self.ctx["scan"], self.ctx["verification"], self.ctx["findings"], model=model,
-                       pass2=self.ctx.get("pass2", []))
+                       pass2=self.ctx.get("pass2", []), license_note=self.ent.note_fr(),
+                       statement=self.ent.allows("statement"))
         (REPORTS / "pr-body.md").write_text(body, encoding="utf-8")
         return S.DONE
 

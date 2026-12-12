@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A11y Agent</title>
+<meta name="claude:search" content="Site de vente d'A11y Agent, un agent qui teste chaque pull request comme une personne aveugle ou au clavier, corrige les barrières sûres et ouvre une PR brouillon vérifiée. On y lit le fonctionnement par onglets, des mesures, une grille de fonctionnalités sur fond sombre, les offres Gratuit, Team et Enterprise, et on obtient une clé d'essai. Page produit SaaS de style outil développeur, gros titre centré.">
+<meta name="description" content="A11y Agent teste chaque pull request comme une personne aveugle ou au clavier, corrige les barrières sûres et prouve le résultat. Arabe et français, RTL compris.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700;800&family=Geist+Mono:wght@400;500&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap">
+<style>
+:root{--sans:Geist,"IBM Plex Sans Arabic",system-ui,"Segoe UI",Arial,sans-serif;--mono:"Geist Mono",ui-monospace,Consolas,monospace;color-scheme:light dark;--bg:light-dark(#ffffff,#0f0f12);--ink:light-dark(#131316,#f4f4f6);--mute:light-dark(#5e5f6e,#a1a1ad);--line:light-dark(#e6e6eb,#26262c);--dot:light-dark(#d9d9e0,#2b2b33);--soft:light-dark(#f7f7f8,#16161a);--card:light-dark(#ffffff,#18181c);--acc:light-dark(#5b47f5,#9b8cff);--ok:light-dark(#0a7a3d,#5fd38f);--bad:light-dark(#b3261e,#ff8a80)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:96px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 var(--sans);overflow-x:clip;-webkit-font-smoothing:antialiased}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--acc);outline-offset:3px;border-radius:6px}
+h1,h2,h3{margin:0 0 .35em;letter-spacing:-.035em;line-height:1.05;font-weight:800}
+h1{font-size:clamp(40px,7vw,84px)}h2{font-size:clamp(30px,4.2vw,48px)}h3{font-size:17px;letter-spacing:-.01em;font-weight:700}
+p{margin:0 0 1em}
+code,.mono{font-family:var(--mono)}
+.wrap{max-width:1240px;margin-inline:auto;padding-inline:max(4vw,16px)}
+.band{padding-block:clamp(48px,7vw,104px)}
+.center{text-align:center}.center p{margin-inline:auto}
+.eyebrow{color:var(--acc);font-weight:600;margin-bottom:12px}
+.sub{font-size:clamp(17px,1.6vw,21px);color:var(--mute);max-width:46ch}
+.small{font-size:14px;color:var(--mute)}
+.skip{position:absolute;left:-999px;top:8px;background:var(--acc);color:#fff;padding:10px 14px;z-index:9}.skip:focus{left:8px}
+.announce{background:#131316;color:#fff;text-align:center;font-weight:600;font-size:15px;padding:11px 16px}
+.announce a{color:#fff;text-decoration:none;margin-left:14px;padding-left:14px;border-left:1px solid #3a3a42}
+header{position:sticky;top:10px;z-index:6;padding-inline:max(4vw,16px);margin-top:10px}
+nav{max-width:1240px;margin:auto;display:flex;align-items:center;gap:6px 22px;flex-wrap:wrap;padding:10px 18px;border:1px solid var(--line);border-radius:14px;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px);box-shadow:0 1px 2px rgba(0,0,0,.04)}
+nav a{text-decoration:none;font-weight:600;font-size:15px;padding:8px 0}
+nav .brand{display:flex;align-items:center;gap:8px;font-size:19px;font-weight:800;letter-spacing:-.03em;padding-right:18px;border-right:1px solid var(--line)}
+nav .links{display:flex;gap:22px;flex-wrap:wrap;margin-right:auto}
+nav .links a:hover{color:var(--acc)}
+nav .right{display:flex;gap:14px;align-items:center}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:10px 18px;border-radius:10px;font:600 15px var(--sans);text-decoration:none;cursor:pointer;border:1px solid transparent}
+.btn.dark{background:var(--ink);color:var(--bg)}.btn.line{border-color:var(--line);background:var(--card);color:var(--ink)}
+.btn.acc{background:var(--acc);color:#fff}
+.hero{padding-top:clamp(56px,9vw,120px);padding-bottom:40px}
+.hero h1{max-width:13ch;margin-inline:auto}
+.cmd{display:inline-flex;align-items:center;gap:10px;margin-top:26px;padding:6px 6px 6px 14px;border:1px solid var(--line);border-radius:14px;background:var(--card);box-shadow:0 6px 20px -10px rgba(19,19,22,.25);max-width:100%}
+.cmd code{font-size:15px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cmd .dots{display:flex}.cmd .dots i{width:22px;height:22px;border-radius:50%;border:2px solid var(--card);margin-left:-6px;display:block}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin-top:56px;border-top:1px dashed var(--dot);border-bottom:1px dashed var(--dot)}
+.stat{padding:26px 16px;text-align:center;border-left:1px dashed var(--dot)}.stat:first-child{border-left:0}
+.stat b{display:block;font-size:clamp(26px,3vw,34px);font-weight:700;letter-spacing:-.03em}
+.stat span{color:var(--mute);font-size:15px}
+.tabs{border:1px solid var(--line);border-radius:22px;background:var(--soft);padding:8px}
+.tablist{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.tab{min-height:48px;border:0;border-radius:14px;background:transparent;font:600 16px var(--sans);color:var(--ink);cursor:pointer;display:flex;align-items:center;justify-content:center;gap:10px}
+.tab::before{content:"";width:9px;height:9px;border-radius:50%;border:1.5px solid var(--mute)}
+.tab[aria-selected=true]{background:var(--card);box-shadow:0 2px 8px rgba(19,19,22,.08)}
+.tab[aria-selected=true]::before{background:var(--acc);border-color:var(--acc)}
+.panel{margin-top:8px;border-radius:16px;background:var(--card);border:1px solid var(--line);padding:clamp(18px,3vw,36px);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:clamp(18px,3vw,40px);align-items:center}
+.panel[hidden]{display:none}
+.panel p{color:var(--mute)}
+.shot{border:1px solid var(--line);border-radius:14px;background:var(--bg);box-shadow:0 20px 50px -24px rgba(19,19,22,.35);padding:18px;font-size:14px}
+.shot .head{display:flex;gap:8px;align-items:center;margin-bottom:12px;flex-wrap:wrap}
+.pill{font-size:12px;font-weight:600;padding:3px 9px;border-radius:99px;border:1px solid var(--line);color:var(--mute)}
+.say{display:grid;gap:6px;margin:0;padding:0;list-style:none;font-family:var(--mono);font-size:13px}
+.say li{padding:7px 10px;border-radius:8px;background:var(--soft)}
+.say .no{color:var(--bad)}.say .yes{color:var(--ok)}
+.keys{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 12px}
+.keys span{min-width:48px;height:44px;border-radius:9px;display:grid;place-items:center;border:1px solid var(--line);box-shadow:0 3px 0 var(--line);font:600 13px var(--sans);padding:0 10px}
+.keys .hit{border-color:var(--acc);color:var(--acc)}
+.diff{font:13px/1.55 var(--mono);background:var(--soft);border-radius:10px;padding:10px 12px;overflow-x:auto;white-space:pre;margin:0;max-width:100%}
+.diff .m{color:var(--bad)}.diff .p{color:var(--ok)}
+.checks{display:grid;gap:8px;margin:0;padding:0;list-style:none}
+.checks li{display:flex;justify-content:space-between;gap:12px;padding:9px 12px;border-radius:9px;background:var(--soft)}
+.checks b{color:var(--ok)}
+.night{background:#0f0f12;color:#f4f4f6;color-scheme:dark;--line:#27272e;--card:#18181c;--mute:#a1a1ad;--acc:#9b8cff;--soft:#1e1e23;--ok:#5fd38f;--bad:#ff8a80}
+.night .sub{color:#c9c9d2}
+.bento{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:48px;text-align:left}
+.cell{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:26px;display:flex;flex-direction:column;justify-content:flex-end;min-height:300px;overflow:hidden}
+.cell.wide{grid-column:span 2}
+.cell p{color:var(--mute);margin:0;font-size:15.5px}
+.art{flex:1;display:grid;place-items:center;margin-bottom:18px;min-height:130px}
+.ring{width:96px;height:96px;border-radius:50%;background:radial-gradient(circle at 50% 35%,#2a2a31,#151518);border:1px solid #33333b;display:grid;place-items:center;box-shadow:0 0 0 14px rgba(255,255,255,.02),0 10px 30px rgba(0,0,0,.5)}
+.boxes{display:flex;gap:9px}.boxes i{width:38px;height:46px;border-radius:8px;background:#121215;border:1px solid #2c2c33;box-shadow:inset 0 1px 0 #2f2f36}
+.boxes i.on{border-color:var(--acc);box-shadow:0 0 0 3px rgba(155,140,255,.18)}
+.wave{display:flex;gap:4px;align-items:center;height:60px}.wave i{width:6px;border-radius:3px;background:#3a3a44}
+.wave i.l{background:var(--acc)}
+.sw{display:flex;gap:10px}.sw span{width:64px;height:64px;border-radius:12px;display:grid;place-items:end center;padding-bottom:6px;font:600 12px var(--sans)}
+.rtl{font:600 26px/1.3 var(--sans);direction:rtl;color:#e9e9ee;text-align:center}.rtl small{display:block;font-size:13px;color:var(--mute);direction:ltr}
+.flow{display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:center;font:13px var(--mono);color:#c9c9d2}
+.flow span{padding:8px 12px;border:1px solid #2c2c33;border-radius:9px;background:#121215}.flow em{font-style:normal;color:var(--acc)}
+.plans{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:40px;text-align:left}
+.plan{border:1px solid var(--line);border-radius:18px;padding:26px;display:flex;flex-direction:column;background:var(--card)}
+.plan.best{border-color:var(--acc);box-shadow:0 0 0 3px color-mix(in srgb,var(--acc) 18%,transparent)}
+.price{font-size:42px;font-weight:800;letter-spacing:-.04em;margin:8px 0 0}.price small{font-size:15px;font-weight:500;color:var(--mute);letter-spacing:0}
+.plan ul{padding:0;margin:18px 0 22px;list-style:none;flex:1;display:grid;gap:9px;align-content:start}
+.plan li{padding-left:24px;position:relative}.plan li::before{content:"";position:absolute;left:2px;top:.5em;width:11px;height:6px;border-left:2px solid var(--acc);border-bottom:2px solid var(--acc);transform:rotate(-45deg)}
+.plan .btn{width:100%}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,4vw,64px);align-items:start}
+form{display:grid;gap:14px;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:26px;box-shadow:0 20px 50px -30px rgba(19,19,22,.35)}
+form h3{font-size:20px;text-align:center;margin-bottom:0}
+label{font-weight:600;font-size:14px;display:block;margin-bottom:6px}
+input,select,textarea{width:100%;font:16px var(--sans);padding:11px 12px;border:1px solid color-mix(in srgb,var(--mute) 55%,transparent);border-radius:9px;background:var(--bg);color:var(--ink);min-height:44px}
+.hint{font-size:13px;color:var(--mute);margin:6px 0 0}
+.out{border-radius:10px;padding:14px;background:var(--soft);border:1px solid var(--line)}
+.out code{display:block;font-size:12.5px;overflow-wrap:anywhere;margin:8px 0}
+.err{color:var(--bad);font-weight:600;margin:0}
+details{border-bottom:1px solid var(--line);padding:16px 0}summary{cursor:pointer;font-weight:700;font-size:18px;letter-spacing:-.01em}
+details p{margin:10px 0 0;color:var(--mute);max-width:72ch}
+.faq{max-width:860px;margin:40px auto 0}
+footer{border-top:1px dashed var(--dot)}
+footer .wrap{display:flex;gap:20px;flex-wrap:wrap;justify-content:space-between;padding-block:28px}
+@media(max-width:900px){.panel,.two{grid-template-columns:minmax(0,1fr)}.bento,.plans{grid-template-columns:minmax(0,1fr)}.cell.wide{grid-column:auto}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.stat:nth-child(3){border-left:0}.stat:nth-child(-n+2){border-bottom:1px dashed var(--dot)}.tablist{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:640px){nav .links{display:none}nav .brand{border-right:0;margin-right:auto}.announce a{display:block;border:0;margin:4px 0 0;padding:0}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Aller au contenu</a>
+<aside class="announce" aria-label="Annonce">Une ligne dans votre CI, une clé vérifiée hors ligne <a href="#trial">Essai Team 14 jours ▸</a></aside>
+<header>
+  <nav aria-label="Principale">
+    <a class="brand" href="#top"><svg width="24" height="24" viewBox="0 0 26 26" aria-hidden="true"><circle cx="13" cy="13" r="12" fill="#5b47f5"/><circle cx="13" cy="7" r="2.4" fill="#fff"/><path d="M7 11h12M13 11v5l-3.5 5M13 16l3.5 5" stroke="#fff" stroke-width="2.2" fill="none" stroke-linecap="round"/></svg>A11y Agent</a>
+    <div class="links"><a href="#product">Produit</a><a href="#features">Fonctionnalités</a><a href="#pricing">Tarifs</a><a href="#faq">FAQ</a></div>
+    <div class="right"><a href="#quote">Contact</a><a class="btn dark" href="#trial">Essai gratuit</a></div>
+  </nav>
+</header>
+
+<main id="main">
+<section class="hero center" id="top">
+  <div class="wrap">
+    <h1>Testez chaque PR comme vos utilisateurs aveugles</h1>
+    <p class="sub" style="margin-top:18px">L'agent parcourt votre application au clavier, corrige les barrières sûres et ouvre une PR brouillon avec la preuve. Arabe et français, RTL compris.</p>
+    <div class="cmd"><span class="dots" aria-hidden="true"><i style="background:#5b47f5;margin-left:0"></i><i style="background:#131316"></i><i style="background:#0a7a3d"></i></span>
+      <code id="cmd-text">uses: ai-forinclusion/enable@v1</code>
+      <button class="btn dark" type="button" id="copy-cmd">Copier</button></div>
+    <div class="stats" role="list">
+      <div class="stat" role="listitem"><b>6 / 6</b><span>parcours bloqués avant, réussis après</span></div>
+      <div class="stat" role="listitem"><b>11</b><span>correctifs vérifiés et gardés</span></div>
+      <div class="stat" role="listitem"><b>59 s</b><span>cycle complet, build compris</span></div>
+      <div class="stat" role="listitem"><b>0</b><span>fusion sans un humain</span></div>
+    </div>
+    <p class="small" style="margin-top:12px">Mesuré sur notre application de démonstration (inscription en français, facture en arabe).</p>
+  </div>
+</section>
+
+<section class="band" id="product" style="padding-top:24px">
+  <div class="wrap">
+    <div class="tabs">
+      <div class="tablist" role="tablist" aria-label="Ce que fait l'agent">
+        <button class="tab" role="tab" id="t-blind" aria-controls="p-blind" aria-selected="true">Personne aveugle</button>
+        <button class="tab" role="tab" id="t-key" aria-controls="p-key" aria-selected="false" tabindex="-1">Clavier seul</button>
+        <button class="tab" role="tab" id="t-fix" aria-controls="p-fix" aria-selected="false" tabindex="-1">Correctif</button>
+        <button class="tab" role="tab" id="t-ver" aria-controls="p-ver" aria-selected="false" tabindex="-1">Vérificateur</button>
+      </div>
+      <div class="panel" role="tabpanel" id="p-blind" aria-labelledby="t-blind" tabindex="0">
+        <div><h2>Ce que le lecteur d'écran annonce</h2><p>L'agent ne lit que l'arbre d'accessibilité, comme un lecteur d'écran, et tente la vraie tâche : s'inscrire à l'université.</p></div>
+        <div class="shot"><div class="head"><span class="pill">Avant</span><b>/inscription</b></div>
+          <ul class="say"><li>« Nom et prénom », zone de texte</li><li class="no">zone de texte (sans nom)</li><li>« Faculté », liste</li><li class="no">fin de page : « Valider » introuvable</li></ul>
+          <div class="head" style="margin-top:14px"><span class="pill">Après</span></div>
+          <ul class="say"><li class="yes">« Numéro de CIN », zone de texte</li><li class="yes">« Valider l'inscription », bouton</li><li class="yes">statut : « Inscription enregistrée »</li></ul></div>
+      </div>
+      <div class="panel" role="tabpanel" id="p-key" aria-labelledby="t-key" tabindex="0" hidden>
+        <div><h2>Tab, Entrée, Échap. Rien d'autre.</h2><p>Les personas clavier et malvoyant (zoom 200 %, 320 px) n'ont pas de souris. Un bouton qui ne prend pas le focus, ou une fenêtre qui ne se ferme pas, bloque la tâche.</p></div>
+        <div class="shot"><div class="head"><span class="pill">Parcours</span><b>/facture, دفع فاتورة</b></div>
+          <div class="keys" aria-hidden="true"><span>Tab</span><span>Tab</span><span>Entrée</span><span class="hit">Échap</span><span>Tab</span></div>
+          <ul class="say"><li class="no">Piège clavier : Échap ne ferme pas la fenêtre, Tab tourne en boucle</li><li class="yes">Après : la fenêtre se ferme, « ادفع » reçoit le focus, paiement réussi</li></ul></div>
+      </div>
+      <div class="panel" role="tabpanel" id="p-fix" aria-labelledby="t-fix" tabindex="0" hidden>
+        <div><h2>Un correctif par fichier, au plus juste</h2><p>Règles sûres d'abord, IA pour les textes alternatifs. Des garde-fous sur l'arbre syntaxique refusent toute modification de logique, d'appel réseau ou de texte visible.</p></div>
+        <div class="shot"><div class="head"><span class="pill">Diff</span><b>Inscription.tsx</b></div>
+<pre class="diff" tabindex="0" aria-label="Extrait du correctif"><span class="m">- &lt;div className="lbl"&gt;Numéro de CIN&lt;/div&gt;</span>
+<span class="p">+ &lt;label className="lbl" htmlFor="numero-de-cin"&gt;Numéro de CIN&lt;/label&gt;</span>
+<span class="m">- &lt;div className="btn" onClick={envoyer}&gt;</span>
+<span class="p">+ &lt;button type="button" className="btn" onClick={envoyer}&gt;</span></pre></div>
+      </div>
+      <div class="panel" role="tabpanel" id="p-ver" aria-labelledby="t-ver" tabindex="0" hidden>
+        <div><h2>Le correcteur ne se note jamais lui-même</h2><p>Un agent séparé reconstruit l'application dans un espace isolé et ne garde un correctif que si tout passe.</p></div>
+        <div class="shot"><ul class="checks"><li>Build <b>OK</b></li><li>Violation disparue au re-scan <b>OK</b></li><li>Aucune nouvelle violation <b>OK</b></li><li>Mise en page à ±4 px <b>OK</b></li><li>Relecture par un second agent <b>OK</b></li></ul></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band night center" id="features">
+  <div class="wrap">
+    <p class="eyebrow">Tests d'accessibilité</p>
+    <h2>Des tests qui suivent vos utilisateurs</h2>
+    <p class="sub">Les scanners listent des règles. A11y Agent vérifie qu'une personne peut finir la tâche, puis prouve chaque correction.</p>
+    <div class="bento">
+      <div class="cell"><div class="art" aria-hidden="true"><div class="boxes"><i></i><i></i><i class="on"></i><i></i><i></i></div></div>
+        <h3>Parcours au clavier</h3><p>Chaque arrêt Tab est relevé : focus visible, ordre, éléments cliquables inatteignables.</p></div>
+      <div class="cell"><div class="art" aria-hidden="true"><div class="wave"><i style="height:18px"></i><i style="height:34px"></i><i class="l" style="height:52px"></i><i class="l" style="height:40px"></i><i style="height:24px"></i><i class="l" style="height:58px"></i><i style="height:30px"></i><i style="height:16px"></i><i class="l" style="height:44px"></i><i style="height:22px"></i></div></div>
+        <h3>Aperçu vocal</h3><p>Écoutez ce qu'entend une personne aveugle, avant et après, dans la langue de la page.</p></div>
+      <div class="cell"><div class="art" aria-hidden="true"><div class="rtl">ادفع الفاتورة<small>lang="ar" dir="rtl"</small></div></div>
+        <h3>Arabe et RTL</h3><p>Langue et sens de lecture vérifiés, pour que le lecteur d'écran change de voix.</p></div>
+      <div class="cell wide"><div class="art" aria-hidden="true"><div class="flow"><span>PR #2</span><em>→</em><span>3 personas</span><em>→</em><span>file:line</span><em>→</em><span>correctif</span><em>→</em><span>vérification</span><em>→</em><span>PR brouillon</span></div></div>
+        <h3>De la barrière à la ligne de code</h3><p>Un plugin de build ajoute fichier et ligne à chaque élément : la barrière vue par le persona devient un diff précis.</p></div>
+      <div class="cell"><div class="art" aria-hidden="true"><div class="sw"><span style="background:#ffffff"><svg width="40" height="14" viewBox="0 0 40 14"><text x="20" y="11" text-anchor="middle" font-family="var(--sans)" font-size="12" font-weight="600" fill="#b4bcc2">2,1:1</text></svg></span><span style="background:#ffffff;color:#4a6572;outline:2px solid #9b8cff">5,9:1</span></div></div>
+        <h3>Contraste à vos couleurs</h3><p>La couleur suffisamment contrastée la plus proche est prise dans votre charte, pas inventée.</p></div>
+      <div class="cell"><div class="art" aria-hidden="true"><div class="ring"><svg width="40" height="40" viewBox="0 0 40 40"><path d="M20 4l13 5v10c0 8-5.6 14.6-13 17C12.6 33.6 7 27 7 19V9z" fill="none" stroke="#9b8cff" stroke-width="2.4"/><path d="M14 20l4.5 4.5L27 16" fill="none" stroke="#9b8cff" stroke-width="2.4" stroke-linecap="round"/></svg></div></div>
+        <h3>Garde-fous codés</h3><p>Pas de aria-hidden sur un élément actif, pas de logique modifiée. Refus explicite, motif à l'appui.</p></div>
+      <div class="cell"><div class="art" aria-hidden="true"><div class="ring"><svg width="40" height="40" viewBox="0 0 40 40"><rect x="9" y="17" width="22" height="16" rx="3" fill="none" stroke="#9b8cff" stroke-width="2.4"/><path d="M14 17v-4a6 6 0 0112 0v4" fill="none" stroke="#9b8cff" stroke-width="2.4"/></svg></div></div>
+        <h3>Votre code reste chez vous</h3><p>L'agent tourne dans votre CI. La licence est vérifiée hors ligne, par signature.</p></div>
+      <div class="cell"><div class="art" aria-hidden="true"><div class="ring"><svg width="40" height="40" viewBox="0 0 40 40"><path d="M12 8h12l6 6v18H12z" fill="none" stroke="#9b8cff" stroke-width="2.4"/><path d="M16 20h10M16 25h10" stroke="#9b8cff" stroke-width="2.4"/></svg></div></div>
+        <h3>Brouillon de déclaration</h3><p>Structure RGAA et tableau WCAG. Conformité marquée « non déterminée » tant qu'un auditeur n'a pas tout évalué.</p></div>
+    </div>
+    <p class="small" style="margin-top:28px">Scan en lecture seule de la page d'accueil de mes.tn (12 décembre 2026) : 40 arrêts Tab sur 40 sans focus visible, 13 liens sans nom accessible, langue non déclarée.</p>
+  </div>
+</section>
+
+<section class="band center" id="pricing">
+  <div class="wrap">
+    <p class="eyebrow">Tarifs</p>
+    <h2>Gratuit sur un dépôt. Team pour les correctifs.</h2>
+    <div class="plans">
+      <div class="plan"><h3>Gratuit</h3><div class="price">0 € <small>pour toujours</small></div>
+        <ul><li>3 personas sur chaque PR</li><li>Barrières localisées dans le code</li><li>Rapport en commentaire de PR</li><li>2 pages testées</li></ul>
+        <a class="btn line" href="#trial">Installer</a></div>
+      <div class="plan best"><h3>Team</h3><div class="price">299 € <small>/ mois / organisation</small></div>
+        <ul><li>Tout le plan Gratuit</li><li>PR brouillon de correctifs vérifiés</li><li>Auditeur visuel : textes alternatifs, focus, ordre RTL</li><li>Brouillon de déclaration RGAA + tableau WCAG</li><li>20 pages, dépôts illimités</li></ul>
+        <button class="btn acc" type="button" id="buy-team">Acheter Team</button></div>
+      <div class="plan"><h3>Enterprise</h3><div class="price">990 € <small>/ mois, à partir de</small></div>
+        <ul><li>Tout le plan Team</li><li>Pages illimitées</li><li>Sur site, votre propre clé de modèle IA</li><li>Pilote de 4 semaines, support prioritaire</li></ul>
+        <a class="btn line" href="#quote">Demander un devis</a></div>
+    </div>
+    <p class="small" style="margin-top:16px">Prix hors taxes. Carte bancaire (Team) ou devis et bon de commande.</p>
+  </div>
+</section>
+
+<section class="band" id="trial" style="background:var(--soft)">
+  <div class="wrap two">
+    <div>
+      <p class="eyebrow">Essai Team, 14 jours</p>
+      <h2>Votre clé en dix secondes</h2>
+      <p class="sub">Indiquez votre organisation GitHub, ajoutez la clé comme secret <code>A11Y_LICENSE</code>. À l'expiration, l'agent repasse au plan Gratuit et le rapport l'indique.</p>
+<pre class="diff" tabindex="0" aria-label="Exemple de workflow"># .github/workflows/a11y.yml
+on: pull_request
+jobs:
+  a11y:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ai-forinclusion/enable@v1
+        env:
+          A11Y_LICENSE: ${{ secrets.A11Y_LICENSE }}</pre>
+      <p class="small" style="margin-top:10px">L'action <code>@v1</code> est en préparation : en attendant, copiez <a href="https://github.com/ai-forinclusion/enable/blob/main/.github/workflows/a11y.yml">notre workflow</a>.</p>
+    </div>
+    <form id="trial-form" novalidate>
+      <h3>Créer votre clé d'essai</h3>
+      <p class="small" style="text-align:center;margin:0">Valable sur les dépôts de votre organisation.</p>
+      <div><label for="org">Organisation GitHub</label><input id="org" name="org" autocomplete="organization" required placeholder="acme" pattern="[A-Za-z0-9][A-Za-z0-9-]{0,38}">
+        <p class="hint">La clé sera valable pour <span id="pattern">acme/*</span>.</p></div>
+      <div><label for="email">E-mail professionnel</label><input id="email" name="email" type="email" autocomplete="email" required></div>
+      <button class="btn dark" type="submit">Continuer ▸</button>
+      <div id="trial-out" role="status" aria-live="polite"></div>
+    </form>
+  </div>
+</section>
+
+<section class="band" id="quote">
+  <div class="wrap two">
+    <div><p class="eyebrow">ESN, banques, organismes publics</p><h2>Pilote de 4 semaines, sur devis</h2>
+      <p class="sub">Un projet réel, un objectif mesuré convenu à l'avance, une facture et un bon de commande.</p></div>
+    <form id="quote-form" novalidate>
+      <h3>Demander un devis</h3>
+      <div><label for="q-name">Nom et société</label><input id="q-name" name="name" autocomplete="name" required></div>
+      <div><label for="q-email">E-mail</label><input id="q-email" name="email" type="email" autocomplete="email" required></div>
+      <div><label for="q-plan">Offre</label><select id="q-plan" name="plan"><option>Team</option><option>Enterprise</option><option>Pilote 4 semaines</option></select></div>
+      <div><label for="q-msg">Votre projet</label><textarea id="q-msg" name="message" rows="3"></textarea></div>
+      <button class="btn dark" type="submit">Envoyer la demande ▸</button>
+      <div id="quote-out" role="status" aria-live="polite"></div>
+    </form>
+  </div>
+</section>
+
+<section class="band" id="faq" style="padding-top:0">
+  <div class="wrap">
+    <h2 class="center">Questions fréquentes</h2>
+    <div class="faq">
+      <details><summary>Mon site sera-t-il en règle avec les WCAG ?</summary><p>Nous ne promettons jamais la conformité. Les tests automatiques couvrent une partie des critères WCAG. A11y Agent supprime les barrières qu'il sait prouver et rend l'audit humain plus court et moins cher.</p></details>
+      <details><summary>Mon code est-il envoyé chez vous ?</summary><p>Non. L'agent tourne dans votre CI et la licence est vérifiée hors ligne par signature. Seuls les extraits nécessaires aux textes alternatifs partent vers le fournisseur d'IA que vous choisissez, avec votre clé. En Enterprise, tout reste chez vous.</p></details>
+      <details><summary>L'IA modifie-t-elle mon code toute seule ?</summary><p>Elle propose. Des garde-fous refusent toute modification de logique, d'appel réseau ou de gestionnaire d'événement, un vérificateur séparé reconstruit et reteste l'application, et tout arrive en PR brouillon : un humain fusionne.</p></details>
+      <details><summary>Quelles technologies sont prises en charge ?</summary><p>Les correctifs couvrent React (JSX) et CSS. Toute application web est testée et reçoit le rapport par persona. GitLab CI et d'autres frameworks arrivent ensuite.</p></details>
+      <details><summary>Pourquoi maintenant ?</summary><p>Depuis juin 2025, l'European Accessibility Act s'applique à de nombreux services numériques vendus dans l'Union européenne. Les clients européens l'inscrivent dans leurs contrats, y compris avec leurs prestataires au Maghreb.</p></details>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <p class="small" style="margin:0">A11y Agent · AI for Inclusion Hackathon, Tunis, 2026</p>
+    <p class="small" style="margin:0"><a href="https://github.com/ai-forinclusion/enable">Code source</a> · <a href="#faq">FAQ</a> · <a href="#quote">Contact</a></p>
+  </div>
+</footer>
+
+<script>
+{
+  const CFG = { stripeTeamLink: "", api: "/api" };   // set stripeTeamLink to your Stripe Payment Link
+  const $ = (id) => document.getElementById(id);
+  const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const offline = location.protocol === "file:" || !/netlify|a11y-agent|localhost/.test(location.hostname);
+  const smooth = matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth";
+
+  async function copy(text, btn, done) {
+    try { await navigator.clipboard.writeText(text); btn.textContent = done; }
+    catch { btn.textContent = "Sélectionnez le texte"; }
+  }
+  $("copy-cmd").addEventListener("click", (e) => copy($("cmd-text").textContent, e.currentTarget, "Copié"));
+
+  const tabs = [...document.querySelectorAll('[role="tab"]')];
+  function select(t, focus) {
+    for (const x of tabs) {
+      const on = x === t;
+      x.setAttribute("aria-selected", on); x.tabIndex = on ? 0 : -1;
+      $(x.getAttribute("aria-controls")).hidden = !on;
+    }
+    if (focus) t.focus();
+  }
+  for (const t of tabs) {
+    t.addEventListener("click", () => select(t));
+    t.addEventListener("keydown", (e) => {
+      const i = tabs.indexOf(t), n = tabs.length;
+      const j = { ArrowRight: i + 1, ArrowLeft: i - 1 + n, Home: 0, End: n - 1 }[e.key];
+      if (j !== undefined) { e.preventDefault(); select(tabs[j % n], true); }
+    });
+  }
+
+  $("org").addEventListener("input", (e) => { $("pattern").textContent = (e.target.value.trim() || "acme") + "/*"; });
+  $("buy-team").addEventListener("click", () => {
+    if (CFG.stripeTeamLink) { location.href = CFG.stripeTeamLink; return; }
+    $("q-plan").value = "Team";
+    $("quote").scrollIntoView({ behavior: smooth });
+    $("q-name").focus({ preventScroll: true });
+  });
+
+  async function post(path, data) {
+    const r = await fetch(CFG.api + path, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(data) });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(j.error || "Erreur " + r.status);
+    return j;
+  }
+  function invalid(form) {
+    const bad = [...form.querySelectorAll("input[required]")].find((i) => !i.checkValidity());
+    if (bad) { bad.setAttribute("aria-invalid", "true"); bad.focus(); return true; }
+    return false;
+  }
+
+  $("trial-form").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const out = $("trial-out");
+    if (invalid(e.target)) { out.innerHTML = '<p class="err">Vérifiez l\'organisation et l\'e-mail.</p>'; return; }
+    if (offline) { out.innerHTML = '<p class="err">Cet aperçu n\'a pas de serveur : la clé est délivrée sur le site déployé.</p>'; return; }
+    out.textContent = "Signature de votre clé…";
+    try {
+      const j = await post("/trial", { org: $("org").value.trim(), email: $("email").value.trim() });
+      out.innerHTML = '<div class="out"><b>Clé Team valable jusqu\'au ' + esc(j.expires) + ' sur ' + esc(j.repos.join(", ")) + '</b><code>' + esc(j.key) +
+        '</code><button class="btn line" type="button" id="copy-key">Copier la clé</button></div>';
+      $("copy-key").addEventListener("click", (ev) => copy(j.key, ev.currentTarget, "Clé copiée"));
+    } catch (err) { out.innerHTML = '<p class="err">' + esc(err.message) + "</p>"; }
+  });
+
+  $("quote-form").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const out = $("quote-out");
+    if (invalid(e.target)) { out.innerHTML = '<p class="err">Indiquez votre nom et votre e-mail.</p>'; return; }
+    if (offline) { out.innerHTML = '<p class="err">Cet aperçu n\'a pas de serveur : la demande n\'a pas été envoyée.</p>'; return; }
+    try {
+      await post("/quote", Object.fromEntries(new FormData(e.target)));
+      out.innerHTML = "<p>Demande reçue. Nous revenons vers vous par e-mail.</p>";
+      e.target.reset();
+    } catch (err) { out.innerHTML = '<p class="err">' + esc(err.message) + "</p>"; }
+  });
+}
+</script>
+</body>
+</html>

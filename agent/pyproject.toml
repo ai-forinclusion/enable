@@ -3,7 +3,7 @@ name = "a11y-agent"
 version = "0.2.0"
 description = "Tests every pull request the way disabled users would, fixes safe barriers, verifies each fix independently."
 requires-python = ">=3.11"
-dependencies = ["playwright>=1.50", "pydantic>=2.7"]
+dependencies = ["playwright>=1.50", "pydantic>=2.7", "pynacl>=1.5"]
 
 [project.optional-dependencies]
 llm = ["anthropic>=0.40"]

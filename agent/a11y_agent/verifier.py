@@ -114,7 +114,7 @@ class Server:
         if _port_open(port):
             raise RuntimeError(f"port {port} already in use")
         vite = app_dir / "node_modules" / ".bin" / ("vite.cmd" if WINDOWS else "vite")
-        group: dict[str, Any] = {"creationflags": subprocess.CREATE_NEW_PROCESS_GROUP} if WINDOWS else {"start_new_session": True}
+        group: dict[str, Any] = {"creationflags": subprocess.CREATE_NEW_PROCESS_GROUP} if WINDOWS else {"start_new_session": True}  # type: ignore[attr-defined]  # Windows-only
         self.p = subprocess.Popen([str(vite), "preview", "--port", str(port), "--strictPort"], cwd=app_dir,
                                   stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, env=app_env(), **group)
         for _ in range(150):
@@ -172,7 +172,7 @@ class Sandbox:
             if nm.exists() and not link.exists():
                 if WINDOWS:   # symlinks need admin / developer mode on Windows; junctions do not
                     import _winapi
-                    _winapi.CreateJunction(str(nm), str(link))
+                    _winapi.CreateJunction(str(nm), str(link))  # type: ignore[attr-defined]  # Windows-only
                 else:
                     link.symlink_to(nm, target_is_directory=True)
 

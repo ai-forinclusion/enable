@@ -18,7 +18,7 @@ make fix        # BUILD → PERCEIVE → LOCATE → FIX: diffs in reports/fixes/
 make verify     # … → VERIFY → RETRY → REPORT: reports/pr-body.md + reports/a11y-fix.patch
 make demo       # the pitch run: full loop + persona table + timing
 make lint       # ruff + mypy (also in CI on every PR)
-make test       # babel plugin tests + 46 Python tests
+make test       # babel plugin tests + 54 Python tests
 ```
 
 ## Architecture
@@ -56,6 +56,23 @@ Design choices:
 Every AI answer is saved in `.a11y/llm-cache/` (keyed by the exact prompt). `A11Y_LLM_CACHE=replay make demo`
 replays a recorded run with no key and no network to the model; a prompt that changed is a miss and is reported as such.
 The report always says how many answers were live and how many were replayed. `A11Y_LLM_CACHE=off` disables it.
+
+### Plans and license keys
+| Plan | What runs |
+|---|---|
+| **Free** (no key) | 3 persona walks, axe-core, barriers located in the code, report on the PR. 2 pages. No code proposed. |
+| **Team** | + verified fix PRs, vision auditor, draft statement (RGAA + WCAG table). 20 pages. |
+| **Enterprise** | + unlimited pages, on-premise. |
+
+Keys are checked **offline**: `A11Y1.<payload>.<Ed25519 signature>`, payload = org, plan, repo patterns, expiry. The agent only
+contains our public key, so a key can't be forged or edited, and nothing is sent to us (the client's code never leaves its CI).
+The key goes in the `A11Y_LICENSE` secret or the file `.a11y/license`. A bad, expired or other-repo key falls back to Free, and the report says why.
+```bash
+python -m a11y_agent.license keygen                     # our key pair: put PUBLIC in license.py, keep PRIVATE offline
+A11Y_LICENSE_PRIVATE_KEY=… python -m a11y_agent.license issue --org acme --plan team --repos 'acme/*' --days 365
+python -m a11y_agent.license verify                     # what this repo is entitled to
+```
+This repo ships a demo Team license for `ai-forinclusion/*` (expires 2027-12-12).
 
 ### GitHub setup
 1. Repository secret `ANTHROPIC_API_KEY` **or** `GEMINI_API_KEY` (Anthropic is used if both are set; optional variable `A11Y_MODEL`, Gemini default `gemini-3.6-flash`; free tier allows about 20 calls a day per model, one run uses about 15).
