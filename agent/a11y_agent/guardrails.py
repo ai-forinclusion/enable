@@ -21,6 +21,12 @@ from .harness import allowed
 SHAPE = Path(__file__).parent / "js" / "jsx_shape.mjs"
 FOCUSABLE = {"button", "a", "input", "select", "textarea", "summary"}
 RENAMES = {("div", "button"), ("span", "button"), ("div", "a"), ("span", "a"), ("div", "label"), ("span", "label")}
+# Structural renames (AI fixer): a generic <div> becomes a landmark (same display:block, no handlers lost),
+# and a heading may change level. Fonts can change size: the verifier's layout check decides.
+LANDMARKS = {"main", "header", "nav", "footer", "aside", "section"}
+RENAMES |= {("div", t) for t in LANDMARKS} | {("section", "main"), ("article", "main")}
+HEADINGS = {f"h{i}" for i in range(1, 7)}
+RENAMES |= {(x, y) for x in HEADINGS for y in HEADINGS if x != y}
 # Attributes whose value is program logic: changing them is never "just an attribute".
 LOGIC_ATTRS = {"value", "checked", "defaultValue", "ref", "key", "dangerouslySetInnerHTML", "disabled", "href", "src"}
 CSS_FORBIDDEN = [
@@ -75,11 +81,15 @@ def check_jsx(before: str, after: str, filename: str) -> list[str]:
     if len(a["elements"]) != len(b["elements"]):
         problems.append(f"elements added or removed ({len(a['elements'])} → {len(b['elements'])})")
         return problems
+    if sum(e["name"] == "main" for e in b["elements"]) > max(1, sum(e["name"] == "main" for e in a["elements"])):
+        problems.append("more than one <main> in the file")
     for x, y in zip(a["elements"], b["elements"]):
         where = f"<{y['name']}> line {y['line']}"
         if x["name"] != y["name"]:
             if (x["name"], y["name"]) not in RENAMES:
                 problems.append(f"{where}: element <{x['name']}> renamed to <{y['name']}> (not allowed)")
+            elif y["name"] in LANDMARKS and (x["handlers"] or _focusable(x["name"], x["attrs"])):
+                problems.append(f"{where}: an interactive <{x['name']}> may not become a landmark")
             elif y["name"] == "button" and y["attrs"].get("type", {}).get("value") != "button":
                 problems.append(f"{where}: new <button> must have type=\"button\" (else it submits the form: logic change)")
         if x["text"] != y["text"]:

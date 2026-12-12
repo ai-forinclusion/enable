@@ -18,7 +18,11 @@ from pydantic import BaseModel, ValidationError
 from .harness import Budget, Log
 
 T = TypeVar("T", bound=BaseModel)
-DEFAULT_MODEL = "claude-sonnet-5-5"
+DEFAULT_MODEL = "claude-sonnet-5-5"   # "smart" tier: fixer, critic, auditor (quality matters)
+CHEAP_MODEL = "claude-haiku-5-5"      # "cheap" tier: walker steps, simplifier, Amira narration
+# USD per million tokens (input, output, cache read), Claude API list prices
+PRICES = {"claude-haiku-5-5": (0.10, 0.50, 0.01), "claude-sonnet-5-5": (2.0, 10.0, 0.10),
+          "claude-opus-5-5": (4.0, 20.0, 0.20)}
 GEMINI_DEFAULT = "gemini-3.6-flash"
 GEMINI_URL = "https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
 
@@ -52,6 +56,16 @@ CACHE_DIR = Path(os.environ.get("A11Y_LLM_CACHE_DIR") or Path(__file__).resolve(
 
 
 USED: dict[str, int] = {}   # source ("gemini", "anthropic", "replay") -> answers used this run
+SPENT = {"usd": 0.0}       # live API cost of this run; A11Y_MAX_USD caps it (then rules take over)
+
+
+def max_usd() -> float:
+    return float(os.environ.get("A11Y_MAX_USD", "0.40"))
+
+
+def cost(model_id: str, inp: int, out: int, cache_read: int = 0) -> float:
+    pi, po, pc = PRICES.get(model_id, PRICES[DEFAULT_MODEL])
+    return (inp * pi + out * po + cache_read * pc) / 1e6
 
 
 def label() -> str | None:
@@ -59,7 +73,8 @@ def label() -> str | None:
     if not USED:
         return model() if provider() else None
     live = [k for k in USED if k != "replay"]
-    parts = [f"{model()} ({USED[k]} appels {k})" for k in live]
+    parts = [f"{model()} ({USED[k]} appels {k}, {SPENT['usd']:.3f} $)" if k == "anthropic" else f"{model()} ({USED[k]} appels {k})"
+             for k in live]
     if USED.get("replay"):
         parts.append(f"{USED['replay']} réponses IA rejouées depuis .a11y/llm-cache (enregistrées lors d'un run précédent)")
     return " · ".join(parts)
@@ -85,7 +100,8 @@ def _cache_key(sys: str, messages: list[dict[str, Any]]) -> str:
     return hashlib.sha256(blob.encode()).hexdigest()[:24]
 
 
-async def _raw(sys: str, messages: list[dict[str, Any]], max_tokens: int, client: Any) -> tuple[str, int, str]:
+async def _raw(sys: str, messages: list[dict[str, Any]], max_tokens: int, client: Any,
+               tier: str = "smart") -> tuple[str, int, str]:
     """One model call → (text, tokens, source). source is the provider name or "replay"."""
     mode, key = cache_mode(), _cache_key(sys, messages)
     path = CACHE_DIR / f"{key}.json"
@@ -94,8 +110,20 @@ async def _raw(sys: str, messages: list[dict[str, Any]], max_tokens: int, client
     if mode == "replay" or provider() is None:
         raise LLMFailed(f"replay: no recorded answer ({key})")
     if client is not None:
-        r = await client.messages.create(model=model(), max_tokens=max_tokens, system=sys, messages=messages)
-        text, tokens = "".join(getattr(b, "text", "") for b in r.content), r.usage.input_tokens + r.usage.output_tokens
+        if SPENT["usd"] >= max_usd():
+            raise LLMFailed(f"cost cap reached ({SPENT['usd']:.3f} $ >= A11Y_MAX_USD {max_usd()} $): rules only from here")
+        m = model(tier)
+        # thinking off: these are short structured answers, thinking tokens would be most of the bill
+        thinking = {"type": "between_tools"} if m.startswith("claude-sonnet-5-5") else {"type": "disabled"}
+        async with _sem():
+            r = await client.messages.create(
+                model=m, max_tokens=max_tokens, messages=messages, thinking=thinking,  # type: ignore[arg-type]
+                # the system prompt (rules + JSON schema) repeats across calls: cache it
+                system=[{"type": "text", "text": sys, "cache_control": {"type": "ephemeral"}}])
+        u = r.usage
+        cr, cw = getattr(u, "cache_read_input_tokens", 0) or 0, getattr(u, "cache_creation_input_tokens", 0) or 0
+        SPENT["usd"] += cost(m, u.input_tokens + int(cw * 1.25), u.output_tokens, cr)
+        text, tokens = "".join(getattr(b, "text", "") for b in r.content), u.input_tokens + u.output_tokens + cr + cw
     else:
         try:
             text, tokens = await _gemini(sys, messages, max_tokens)
@@ -103,14 +131,17 @@ async def _raw(sys: str, messages: list[dict[str, Any]], max_tokens: int, client
             raise LLMFailed(f"gemini: {type(e).__name__}: {str(e)[:200]}") from e
     if mode != "off":
         CACHE_DIR.mkdir(parents=True, exist_ok=True)
-        path.write_text(json.dumps({"provider": provider(), "model": model(), "text": text}, ensure_ascii=False, indent=1), encoding="utf-8")
+        path.write_text(json.dumps({"provider": provider(), "model": model(tier), "text": text}, ensure_ascii=False, indent=1), encoding="utf-8")
     return text, tokens, provider() or "?"
 
 
-def model() -> str:
+def model(tier: str = "smart") -> str:
+    """smart = A11Y_MODEL or Sonnet 5.5; cheap = A11Y_MODEL_CHEAP or Haiku 5.5. Gemini has one model."""
     m = os.environ.get("A11Y_MODEL")
     if provider() == "gemini":
         return m if m and m.startswith("gemini") else GEMINI_DEFAULT
+    if tier == "cheap":
+        return os.environ.get("A11Y_MODEL_CHEAP") or CHEAP_MODEL
     return m or DEFAULT_MODEL
 
 
@@ -169,7 +200,7 @@ def _extract_json(text: str) -> str:
 
 
 async def ask_json(schema: type[T], system: str, content: list[dict[str, Any]], budget: Budget,
-                   log: Log, max_tokens: int = 2000) -> T:
+                   log: Log, max_tokens: int = 2000, tier: str = "smart") -> T:
     if not enabled():
         raise LLMFailed("no ANTHROPIC_API_KEY or GEMINI_API_KEY (or A11Y_LLM_CACHE=replay)")
     client = _client() if provider() == "anthropic" else None
@@ -179,12 +210,13 @@ async def ask_json(schema: type[T], system: str, content: list[dict[str, Any]], 
     last_err = ""
     for attempt in (1, 2):
         budget.check()
-        text, tokens, source = await _raw(sys, messages, max_tokens, client)
+        text, tokens, source = await _raw(sys, messages, max_tokens, client, tier)
         USED[source] = USED.get(source, 0) + 1
         budget.spend_tokens(tokens)
         try:
             out = schema.model_validate_json(_extract_json(text))
-            log("llm_ok", schema=schema.__name__, attempt=attempt, tokens=tokens, provider=source, model=model())
+            log("llm_ok", schema=schema.__name__, attempt=attempt, tokens=tokens, provider=source, model=model(tier),
+                usd=round(SPENT["usd"], 4))
             return out
         except (ValidationError, ValueError) as e:
             last_err = str(e)[:800]

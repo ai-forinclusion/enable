@@ -68,3 +68,8 @@ Browser: Playwright Chromium, or set `CHROME_PATH` (falls back to system Chrome/
 - Branch `v2` is the rebuild; `main` keeps the working v1 demo until v2 is better.
 - Commit small, real, timestamped commits. No force-push, no history rewrite.
 - Repo: github.com/ai-forinclusion/enable (private).
+
+## Claude cost controls (user has a $10 API budget)
+- `llm.ask_json(..., tier=)`: "cheap" = Haiku 5.5 (walker steps, simplifier, Amira), "smart" = Sonnet 5.5 (fixer, critic, auditor).
+- System prompt cached (`cache_control`), thinking off, hard cap per run `A11Y_MAX_USD` (default 0.40 $): past it, rules only.
+- Every live answer is recorded in `.a11y/llm-cache`; rehearse with `A11Y_LLM_CACHE=replay make demo` ($0).

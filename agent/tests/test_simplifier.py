@@ -28,7 +28,7 @@ def test_proposal_kept_only_if_information_kept(monkeypatch):
     answers = iter([Rewrite(simpler="Vos informations doivent être exactes. Sinon, l'université annule votre inscription.",
                             keeps_all_information=True, keeps_all_actions=True)])
 
-    async def fake(schema, system, content, b, log, max_tokens=0):
+    async def fake(schema, system, content, b, log, max_tokens=0, **kw):
         return next(answers)
     monkeypatch.setattr(simplifier.llm, "ask_json", fake)
     res = asyncio.run(simplify(scan(), use_llm=True))

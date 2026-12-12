@@ -46,7 +46,7 @@ async def _one(page_id: str, p: dict[str, Any], use_llm: bool, b) -> dict[str, A
     if not use_llm:
         return s
     try:
-        r = await llm.ask_json(Rewrite, SYSTEM, [{"type": "text", "text": p["text"]}], b, log, max_tokens=4000)
+        r = await llm.ask_json(Rewrite, SYSTEM, [{"type": "text", "text": p["text"]}], b, log, max_tokens=4000, tier="cheap")
     except (llm.LLMFailed, BudgetExceeded) as e:
         s["status"] = "llm_failed"
         s["reason"] = str(e)[:160]

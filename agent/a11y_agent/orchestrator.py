@@ -24,6 +24,7 @@ from .fixer import fix_all
 from .harness import Log
 from .locator import locate
 from .memory import RunState
+from .narrator import narrate
 from .perceiver import perceive, summary
 from .reporter import pr_body, voice_preview
 from .simplifier import simplify
@@ -176,8 +177,13 @@ class Run:
         return S.REPORT
 
     def report(self) -> S:
-        model = llm.label()
         after = self.ctx["verification"].get("after_scan") or self.ctx["scan"]
+        goals = {p["id"]: (p.get("task") or {}).get("goal") for p in self.c.get("pages", [])}
+        has_after = self.ctx["verification"].get("after_scan") is not None
+        self.ctx["scan"]["amira"] = asyncio.run(narrate(self.ctx["scan"], after if has_after else None,
+                                                        use_llm=self.ent.allows("auditor"), goals=goals))
+        log("amira", pages=list(self.ctx["scan"]["amira"]), sources=[v["source"] for v in self.ctx["scan"]["amira"].values()])
+        model = llm.label()
         (REPORTS / "voice-preview.html").write_text(voice_preview(self.ctx["scan"], after), encoding="utf-8")
         (REPORTS / "statement.md").unlink(missing_ok=True)   # never leave a stale one from an earlier run
         if self.ent.allows("statement"):

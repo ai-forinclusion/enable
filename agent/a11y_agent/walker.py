@@ -233,7 +233,7 @@ class Walk:
         while self.steps < self.max_steps:
             obs = await self.observe()
             obs.append({"type": "text", "text": "Previous actions: " + ("; ".join(history[-10:]) or "(none)")})
-            a = await llm.ask_json(Action, system, obs, b, log, max_tokens=300)
+            a = await llm.ask_json(Action, system, obs, b, log, max_tokens=300, tier="cheap")
             history.append(f"{a.action}{' ' + repr(a.text) if a.text else ''}")
             if a.action in ("done", "stuck"):
                 self.path.append({"key": a.action, "why": a.reason, "focus": await self.focus()})
@@ -304,7 +304,9 @@ def page_driver(task: dict[str, Any], driver: str) -> str | None:
 async def walk_all(config: dict[str, Any], base_url: str | None = None) -> list[dict[str, Any]]:
     wc = config.get("walker", {})
     driver = os.environ.get("A11Y_WALKER") or wc.get("driver", "auto")
-    driver = ("llm" if llm.enabled() else "scripted") if driver == "auto" else driver
+    # auto: Claude (Haiku, cheap tier) chooses the keys when a Claude key is set; Gemini's free quota is too
+    # small for ~100 walker steps, and replay alone can't drive a new walk, so those stay scripted
+    driver = ("llm" if llm.provider() == "anthropic" else "scripted") if driver == "auto" else driver
     base = (base_url or config["base_url"]).rstrip("/")
     out = []
     async with async_playwright() as pw:

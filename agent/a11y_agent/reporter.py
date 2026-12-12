@@ -12,6 +12,7 @@ from typing import Any
 
 from . import REPORTS
 from .models import Finding
+from .narrator import report_lines as amira_lines
 from .simplifier import report_lines as simplify_lines
 
 WHO = {  # which persona this barrier blocks, in plain words
@@ -108,21 +109,28 @@ def voice_preview(before: dict[str, Any], after: dict[str, Any]) -> str:
         def ol(xs: list[str], mark_unnamed: bool) -> str:
             # an announcement without a quoted name ("textbox") is what a nameless control sounds like
             return "".join(f'<li class="{"bad" if mark_unnamed and chr(34) not in (x or "") else ""}">{h.escape(x or "(silence)")}</li>' for x in xs)
+        story = (before.get("amira") or {}).get(pid)
+        if story:
+            data[pid]["amira_fr"], data[pid]["amira_ar"] = [story["fr"]], [story["derja"]]
+        amira = "" if not story else (f'<div class="amira"><h3>🎙️ Amira raconte</h3><p>{h.escape(story["fr"])}</p>'
+                                      f'<p dir="rtl" lang="ar">{h.escape(story["derja"])}</p>'
+                                      f'<button onclick="speak(\'{pid}\',\'amira_fr\',\'fr\')">▶ En français</button> '
+                                      f'<button onclick="speak(\'{pid}\',\'amira_ar\',\'ar\')">▶ بالدارجة</button></div>')
         sections.append(f"""<section><h2>{h.escape(pid)} <small>langue {data[pid]['lang']}</small></h2>
 <div class="cols"><div><h3>Avant — {'réussie' if w['success'] else 'bloquée'}</h3>
 <button onclick="speak('{pid}','before')">▶ Écouter avant</button><ol>{ol(w['spoken'], True)}</ol></div>
 <div><h3>Après — {'réussie' if a.get('success') else 'bloquée'}{' · confirmation annoncée' if a.get('announced') else ''}</h3>
-<button onclick="speak('{pid}','after')">▶ Écouter après</button><ol>{ol(a.get('spoken', []), False)}</ol></div></div></section>""")
+<button onclick="speak('{pid}','after')">▶ Écouter après</button><ol>{ol(a.get('spoken', []), False)}</ol></div></div>{amira}</section>""")
     import json as j
     return f"""<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><title>A11y Agent — aperçu vocal</title>
 <style>body{{font-family:system-ui,Segoe UI,Arial;margin:0;background:#f4f6f8;color:#16212a}}header{{background:#14213d;color:#fff;padding:18px 28px}}
 main{{max-width:1000px;margin:auto;padding:20px}}section{{background:#fff;border-radius:12px;padding:16px 22px;margin-bottom:16px}}
-.cols{{display:grid;grid-template-columns:1fr 1fr;gap:18px}}li.bad{{color:#b3261e}}button{{font:inherit;padding:8px 14px;border:0;border-radius:8px;background:#14213d;color:#fff;cursor:pointer}}
+.cols{{display:grid;grid-template-columns:1fr 1fr;gap:18px}}li.bad{{color:#b3261e}}.amira{{margin-top:14px;padding:12px 16px;background:#fff7e6;border-radius:10px}}button{{font:inherit;padding:8px 14px;border:0;border-radius:8px;background:#14213d;color:#fff;cursor:pointer}}
 button:focus-visible{{outline:3px solid #fca311;outline-offset:2px}}</style></head><body>
 <header><h1>🔊 Ce qu'entend une personne aveugle, touche Tab par touche Tab</h1><p>Annonces relevées par l'agent dans l'arbre d'accessibilité (avant / après correctifs). Synthèse vocale du navigateur, dans la langue de la page.</p></header>
 <main>{''.join(sections)}</main><script>
 const D={j.dumps(data, ensure_ascii=False)};
-function speak(p,k){{speechSynthesis.cancel();const L=D[p].lang==='ar'?'ar':'fr';const v=speechSynthesis.getVoices().find(x=>x.lang.toLowerCase().startsWith(L));
+function speak(p,k,lang){{speechSynthesis.cancel();const L=(lang||D[p].lang)==='ar'?'ar':'fr';const v=speechSynthesis.getVoices().find(x=>x.lang.toLowerCase().startsWith(L));
 for(const t of D[p][k]){{const u=new SpeechSynthesisUtterance(t||'…');u.lang=L==='ar'?'ar-SA':'fr-FR';if(v)u.voice=v;speechSynthesis.speak(u);}}}}
 </script></body></html>"""
 
@@ -199,7 +207,7 @@ def pr_body(before: dict[str, Any], verification: dict[str, Any], findings: list
     L += ["", f"📄 {stmt} · "
           f"🔊 {link('voice-preview.html', 'aperçu vocal (à télécharger et ouvrir)')} · "
           f"🖼️ captures `{shot}` {link(shot + '.png', 'avant')} / {link('after-' + shot + '.png', 'après')}", "",
-          ] + simplify_lines(before.get("simplify")) + ["### 🔍 Non vérifié automatiquement", ""]
+          ] + amira_lines(before.get("amira")) + simplify_lines(before.get("simplify")) + ["### 🔍 Non vérifié automatiquement", ""]
     audit = before.get("audit") or {}
     if audit.get("status") != "ok":   # honesty rule: a step that failed or did not run says so
         L.append(f"- **Auditeur vision (qualité des alt, focus visible, ordre RTL)** — non exécuté ({audit.get('status', 'absent')}) : "
@@ -235,7 +243,7 @@ def report_only_body(before: dict[str, Any], findings: list[Finding], log_path, 
     for f in findings:
         where = f"`{f.file}:{f.line}`" if f.file else "emplacement non trouvé"
         L.append(f"- **{f.rule}** · WCAG {', '.join(f.wcag)} · {where} — {WHO.get(f.rule, f.help or '')}")
-    L += [""] + simplify_lines(before.get("simplify")) + ["### 🔍 Non vérifié automatiquement", ""]
+    L += [""] + amira_lines(before.get("amira")) + simplify_lines(before.get("simplify")) + ["### 🔍 Non vérifié automatiquement", ""]
     L += [f"- **{c}** — {t}" for c, t in NOT_AUTOMATED]
     L += ["", "<sub>A11y Agent · Playwright + axe-core · parcours clavier par persona. Rien n'est modifié dans votre code.</sub>"]
     return "\n".join(L)
