@@ -1,6 +1,6 @@
 {
-  "app_dir": ".",
-  "src_dir": ".",
+  "app_dir": "site",
+  "src_dir": "site",
   "base_url": "http://localhost:4173",
   "build": null,
   "static_dir": ".",
