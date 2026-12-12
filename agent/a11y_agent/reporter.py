@@ -6,6 +6,7 @@ needs human (with the exact reason), not checked automatically, agent log in <de
 from __future__ import annotations
 
 import json
+import os
 import re
 from collections import Counter
 from typing import Any
@@ -54,6 +55,10 @@ def _cell(b: int, a: int, lower_is_better: bool = True) -> str:
 PERSONA_FR = {"blind": "Aveugle (lecteur d'écran)", "keyboard": "Clavier seul", "low_vision": "Malvoyant (200 %, 320 px)"}
 
 
+def _short(t: str, n: int = 110) -> str:
+    return t if len(t) <= n else t[:n].rsplit(" ", 1)[0] + "…"
+
+
 def persona_table(before: dict[str, Any], after: dict[str, Any]) -> list[str]:
     bw = {(w["page"], w["persona"]): w for w in before.get("walks", [])}
     aw = {(w["page"], w["persona"]): w for w in after.get("walks", [])}
@@ -68,7 +73,7 @@ def persona_table(before: dict[str, Any], after: dict[str, Any]) -> list[str]:
             return f"⚠️ erreur : {w['error'][:60]}"
         ok = "✅ réussie" if w["success"] else "❌ bloquée"
         extra = "" if not w["success"] or w["persona"] != "blind" else (" · confirmation annoncée" if w["announced"] else " · confirmation NON annoncée")
-        block = "" if w["success"] or not w["findings"] else f" — {w['findings'][0]['message'][:80]}"
+        block = "" if w["success"] or not w["findings"] else f" — {_short(w['findings'][0]['message'])}"
         return f"{ok} ({w['steps']} touches{', ' + w['driver'] if w['driver'] != 'scripted' else ''}){extra}{block}"
     for k, w in bw.items():
         L.append(f"| `{k[0]}` | {PERSONA_FR.get(k[1], k[1])} | {cell(w)} | {cell(aw.get(k))} |")
@@ -146,7 +151,7 @@ def pr_body(before: dict[str, Any], verification: dict[str, Any], findings: list
         critic_txt = {"ok": "✅ approuvé", "not_run": "⚪ non exécuté (pas de clé API)"}.get(critic.get("status"), critic.get("status"))
         L += [f"#### `{u['file']}` — {', '.join(sorted({f.rule for f in fs}))}",
               f"- **Qui était bloqué :** {WHO.get(f0.rule, f0.help)}",
-              f"- **WCAG :** {', '.join(f'{w} {WCAG_NAMES.get(w, '')}'.strip() for w in wcag)} · pages : {', '.join(f0.pages)}",
+              "- **WCAG :** " + ", ".join((w + " " + WCAG_NAMES.get(w, "")).strip() for w in wcag) + " · pages : " + ", ".join(f0.pages),
               f"- **Preuve :** avant, `{f0.rule}` sur `{f0.data.get('element_src') or f0.data_src}` ; après re-scan : "
               + ", ".join(f"`{i}` {'absent ✅' if g else 'toujours présent ❌'}" for i, g in (c.get("violation_gone") or {}).items()),
               f"- **Vérifications :** build {c.get('build', '?')} · aucune nouvelle erreur {c.get('no_new_violation', '?')} · "
@@ -171,7 +176,12 @@ def pr_body(before: dict[str, Any], verification: dict[str, Any], findings: list
     for f in needs:
         why = reason.get(f.id) or skipped.get(f.id) or f.reason or ("pas de correctif proposé" if f.id not in tried_ids else "")
         L.append(f"- [ ] `{f.rule}` · `{f.file}:{f.line}` · WCAG {', '.join(f.wcag)} — {why}")
-    L += ["", "📄 Brouillon de déclaration d'accessibilité (RGAA + tableau ACR) : `reports/statement.md` · 🔊 aperçu vocal : `reports/voice-preview.html`", "",
+    ev = os.environ.get("A11Y_EVIDENCE_URL", "").rstrip("/")   # set by CI: where reports/ is committed on the fix branch
+    link = (lambda f, t: f"[{t}]({ev}/{f})") if ev else (lambda f, t: f"{t} : `reports/{f}`")
+    stmt = link("statement.md", "Brouillon de déclaration d'accessibilité (RGAA + tableau ACR)")
+    L += ["", f"📄 {stmt} · "
+          f"🔊 {link('voice-preview.html', 'aperçu vocal (à télécharger et ouvrir)')} · "
+          f"🖼️ captures {link('facture.png', 'avant')} / {link('after-facture.png', 'après')}", "",
           "### 🔍 Non vérifié automatiquement", ""]
     L += [f"- **{c}** — {t}" for c, t in NOT_AUTOMATED]
     L += ["", "<details><summary>Journal de l'agent</summary>", "", "```"]

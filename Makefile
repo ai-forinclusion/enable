@@ -2,7 +2,7 @@
 PY ?= .venv/bin/python
 export A11Y_DATA_SRC := 1
 
-.PHONY: setup build-scan scan fix verify test clean
+.PHONY: setup build-scan scan fix verify demo test clean
 
 setup:                      ## install everything (Node tooling, demo app, Python agent)
 	npm install
@@ -23,6 +23,11 @@ fix:                        ## BUILD → PERCEIVE → LOCATE → FIX (diffs in r
 verify:                     ## full loop: … FIX → VERIFY (worktree, build, :4174, rescan, layout, critic) → RETRY → REPORT
 	$(PY) -m a11y_agent.orchestrator --until REPORT
 	@echo; echo "PR body: reports/pr-body.md · patch: reports/a11y-fix.patch"
+
+demo:                       ## the pitch run: full loop, then the persona table and where everything is
+	@start=$$(date +%s); $(MAKE) --no-print-directory verify; echo; echo "Full run: $$(( $$(date +%s) - start )) s"
+	@echo; sed -n '/^| Page | Persona/,/^$$/p' reports/pr-body.md
+	@echo "Open: reports/pr-body.md, reports/statement.md, reports/voice-preview.html, reports/a11y-fix.patch"
 
 test:                       ## unit + smoke tests
 	cd babel-plugin-data-src && node --test

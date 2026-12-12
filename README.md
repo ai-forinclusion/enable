@@ -4,7 +4,7 @@ GitHub Action that, on every pull request, tests a web app the way disabled user
 accessibility barriers with AI, verifies every fix independently, and opens a draft PR with evidence.
 Built for **Arabic and French**, right-to-left pages included.
 
-> Status: **M4 done**: `make verify` runs 3 keyboard-only personas (blind, keyboard, low vision 200 % / 320 px) before and after, the vision auditor (when a key is set), fixers, the independent verifier with a second pass, and writes the draft PR body, a voice preview and a draft accessibility statement (RGAA + WCAG table, conformance "non déterminé").
+> Status: **M5 done**: `.github/workflows/a11y.yml` runs on every PR and opens a draft PR with the verified fixes and evidence. `make demo` runs the full loop locally in about 60 s.
 > The Node prototype that already runs on PRs lives in `legacy/node-agent/` (and on `main`).
 
 ## Quick start
@@ -14,8 +14,46 @@ make setup      # npm + demo-app + Python venv (agent)
 make scan       # build with data-src → vite preview :4173 → reports/scan.json
 make fix        # BUILD → PERCEIVE → LOCATE → FIX: diffs in reports/fixes/, working tree untouched
 make verify     # … → VERIFY → RETRY → REPORT: reports/pr-body.md + reports/a11y-fix.patch
-make test       # babel plugin tests + 32 Python tests
+make demo       # the pitch run: full loop + persona table + timing
+make test       # babel plugin tests + 46 Python tests
 ```
+
+## Architecture
+
+```
+ pull_request ──► .github/workflows/a11y.yml
+                   build (data-src="file:line") ► vite preview :4173 ► orchestrator ► draft PR a11y-fix/pr-N
+                                                                      │
+ orchestrator.py: plain state machine, no LLM                         ▼
+ BUILD ► PERCEIVE ► WALK ► AUDIT ► LOCATE ► FIX ► VERIFY ─┬─► REPORT
+           │          │       │       │       │      │    └─► RETRY (max 2, same error twice = needs human) ─► FIX
+           │          │       │       │       │      └ verifier.py: git worktree ► git apply --check ► npm build
+           │          │       │       │       │         ► serve :4174 ► rescan + re-walk ► layout ±4 px ► LLM critic
+           │          │       │       │       └ fixer.py: one fixer per FILE, in parallel; unified diff;
+           │          │       │       │         guardrails.py (Babel AST before/after) rejects unsafe edits
+           │          │       │       └ locator.py: data-src ► text ► class ► id; 0 or >1 matches = needs human
+           │          │       └ auditor.py: vision LLM only for alt quality, visible focus, RTL focus order
+           │          └ walker.py: blind (ARIA only) / keyboard-only / low vision (200 %, 320 px), keys only
+           └ perceiver.py: Playwright + axe-core + ARIA snapshot + lang/dir + Tab walk
+ harness.py: per-agent budgets (time, tokens, attempts), path allowlist (demo-app/src), JSONL log
+ memory.py:  run_state.json (attempts, exact errors) · repo_memory.json (brand palette, conventions, refused fixes)
+ reporter.py / statement.py: PR body, voice preview, draft statement (RGAA + WCAG table, conformance "non déterminé")
+```
+
+Design choices:
+- **Deterministic spine, LLM at the edges.** The orchestrator, guardrails, success checks and verifier are code.
+  The LLM proposes (fixes, alt text, next key) and every answer is strict JSON validated by pydantic, retried once, then marked failed.
+- **The fixer never grades itself.** A fix is kept only if, in a fresh worktree, the build passes, the violation is gone,
+  nothing new appears, the layout moves ≤ 4 px, and a separate critic agrees.
+- **Honest output.** Measured numbers only. Never "compliant", "100 %" or "certified"; what was not tested says so.
+- **Works without a key.** Rules cover labels, div→button, lang/dir, contrast (nearest brand color) and status messages;
+  alt text and icon names go to "needs human" until `ANTHROPIC_API_KEY` is set.
+
+### GitHub setup
+1. Repository secret `ANTHROPIC_API_KEY` (optional variable `A11Y_MODEL`).
+2. Settings → Actions → General → Workflow permissions: **Read and write**, and tick
+   **Allow GitHub Actions to create and approve pull requests** (organization and repository).
+   Without it, the run still pushes `a11y-fix/pr-N` and comments a compare link.
 
 ## Layout
 
