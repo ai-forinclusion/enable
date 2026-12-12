@@ -29,7 +29,8 @@ async def scan(urls: list[str]) -> list[dict[str, Any]]:
     async with async_playwright() as pw:
         b = await launch(pw)
         try:
-            ctx = await b.new_context(viewport={"width": 1280, "height": 900}, locale="fr-FR")
+            # bypass_csp: sites with a strict Content-Security-Policy (facebook.com…) refuse the injected axe-core script
+            ctx = await b.new_context(viewport={"width": 1280, "height": 900}, locale="fr-FR", bypass_csp=True)
             for url in urls:
                 page = await ctx.new_page()
                 page.set_default_timeout(45_000)
