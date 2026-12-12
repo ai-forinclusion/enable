@@ -7,7 +7,6 @@ from __future__ import annotations
 
 import json
 import os
-import re
 from collections import Counter
 from typing import Any
 
@@ -156,7 +155,7 @@ def pr_body(before: dict[str, Any], verification: dict[str, Any], findings: list
               + ", ".join(f"`{i}` {'absent ✅' if g else 'toujours présent ❌'}" for i, g in (c.get("violation_gone") or {}).items()),
               f"- **Vérifications :** build {c.get('build', '?')} · aucune nouvelle erreur {c.get('no_new_violation', '?')} · "
               f"mise en page ±4 px {c.get('layout', '?')} · critique IA {critic_txt} · correcteur `{u['backend']}`",
-              ] + ([f"- **Découvert en 2e passe :** cette étape n'était atteignable qu'après les premiers correctifs."] if set(u["finding_ids"]) & set(pass2 or []) else []) + [
+              ] + (["- **Découvert en 2e passe :** cette étape n'était atteignable qu'après les premiers correctifs."] if set(u["finding_ids"]) & set(pass2 or []) else []) + [
               "", "```diff", u["diff"].rstrip(), "```", ""]
 
     other = set(verification.get("resolved_by_other_fix", []))

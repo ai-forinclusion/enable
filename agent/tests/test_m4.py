@@ -5,6 +5,7 @@ import json
 import re
 
 import pytest
+from mock_anthropic import serve
 
 from a11y_agent import REPORTS, ROOT
 from a11y_agent.auditor import audit_pages
@@ -13,7 +14,6 @@ from a11y_agent.reporter import voice_preview
 from a11y_agent.statement import statement
 from a11y_agent.verifier import _port_open
 from a11y_agent.walker import walk_all
-from mock_anthropic import serve
 
 CONFIG = json.loads((ROOT / "a11y.config.json").read_text(encoding="utf-8"))
 BASE = CONFIG["base_url"]   # the preview `make test` already serves (Vite locks one preview per app dir)

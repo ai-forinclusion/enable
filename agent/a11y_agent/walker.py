@@ -15,8 +15,8 @@ Code also detects keyboard traps, status messages that are not announced, and re
 from __future__ import annotations
 
 import asyncio
-import os
 import base64
+import os
 import re
 import time
 from typing import Any, Literal
@@ -165,7 +165,7 @@ class Walk:
         f = await self.key("Escape", "fermer la fenêtre")
         if not (f and f["dialog_src"]):
             return True
-        seen = set()
+        seen: set[Any] = set()
         for _ in range(12):  # look for a way out: a focusable close button, or focus leaving the dialog
             f = await self.key("Tab", "chercher une sortie")
             if not f or not f["dialog_src"]:
@@ -312,6 +312,7 @@ def summary(walks: list[dict[str, Any]]) -> str:
 
 if __name__ == "__main__":
     import json
+
     from . import REPORTS, ROOT
     cfg = json.loads((ROOT / "a11y.config.json").read_text(encoding="utf-8"))
     ws = asyncio.run(walk_all(cfg))

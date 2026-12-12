@@ -1,5 +1,7 @@
 # ♿ A11y Agent (v2)
 
+[![CI](https://github.com/ai-forinclusion/enable/actions/workflows/ci.yml/badge.svg)](https://github.com/ai-forinclusion/enable/actions/workflows/ci.yml) [![A11y Agent](https://github.com/ai-forinclusion/enable/actions/workflows/a11y.yml/badge.svg)](https://github.com/ai-forinclusion/enable/actions/workflows/a11y.yml) ![ruff](https://img.shields.io/badge/lint-ruff-informational) ![mypy](https://img.shields.io/badge/types-mypy-informational)
+
 GitHub Action that, on every pull request, tests a web app the way disabled users would, fixes safe
 accessibility barriers with AI, verifies every fix independently, and opens a draft PR with evidence.
 Built for **Arabic and French**, right-to-left pages included.
@@ -15,6 +17,7 @@ make scan       # build with data-src → vite preview :4173 → reports/scan.js
 make fix        # BUILD → PERCEIVE → LOCATE → FIX: diffs in reports/fixes/, working tree untouched
 make verify     # … → VERIFY → RETRY → REPORT: reports/pr-body.md + reports/a11y-fix.patch
 make demo       # the pitch run: full loop + persona table + timing
+make lint       # ruff + mypy (also in CI on every PR)
 make test       # babel plugin tests + 46 Python tests
 ```
 

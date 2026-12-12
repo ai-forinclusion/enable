@@ -7,14 +7,13 @@ and the report says so.
 """
 from __future__ import annotations
 
-import asyncio
 import base64
 from typing import Any, Literal
 
 from playwright.async_api import async_playwright
 from pydantic import BaseModel, Field
 
-from . import REPORTS, llm
+from . import llm
 from .browser import launch
 from .harness import BudgetExceeded, Log, budget
 

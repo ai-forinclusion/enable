@@ -1,15 +1,13 @@
 """The LLM fixer path, end to end against a mock API: strict JSON, retry once, guardrails, diff."""
 import asyncio
 import json
-import re
 
 import pytest
+from mock_anthropic import serve
 
-from a11y_agent import ROOT, REPORTS
 from a11y_agent.fixer import fix_file
 from a11y_agent.memory import RepoMemory, RunState
 from a11y_agent.models import Finding
-from mock_anthropic import serve
 
 FILE = "demo-app/src/pages/Inscription.tsx"
 

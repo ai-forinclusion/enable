@@ -11,17 +11,16 @@ the verifier (M3) applies diffs in a separate git worktree.
 from __future__ import annotations
 
 import asyncio
-import json
 import base64
 import difflib
+import json
 import re
 import unicodedata
 from collections import defaultdict
 from pathlib import Path
-from typing import Any
+from typing import Any, Literal
 
-from . import REPORTS, ROOT
-from . import guardrails, llm
+from . import REPORTS, ROOT, guardrails, llm
 from .harness import BudgetExceeded, Log, assert_allowed, budget
 from .memory import RepoMemory, RunState, contrast, css_hex, nearest_compliant
 from .models import Edit, FileFix, Finding, FixerOutput
@@ -99,7 +98,10 @@ SYMBOL_NAMES = {s: {"fr": "Fermer", "ar": "إغلاق"} for s in ("×", "✕", "
 
 def rule_edits(f: Finding, text: str) -> list[Edit] | str:
     """Edits for one finding, or a reason it needs the LLM / a human."""
-    line = _line(text, f.line)
+    if f.line is None:
+        return "finding not located in the source"
+    ln: int = f.line
+    line = _line(text, ln)
     if f.rule == "clickable-not-focusable":
         m = re.search(r"<div(\s[^>]*)?>([^<]*)</div>", line)
         if not m:
@@ -107,13 +109,13 @@ def rule_edits(f: Finding, text: str) -> list[Edit] | str:
         label = ""
         if m.group(2).strip() in SYMBOL_NAMES:   # "×" alone is read "multiplication sign": give it a real name
             label = f' aria-label="{SYMBOL_NAMES[m.group(2).strip()][f.data.get("page_lang", "fr")]}"'
-        return [Edit(finding_id=f.id, line=f.line, old=m.group(0),
+        return [Edit(finding_id=f.id, line=ln, old=m.group(0),
                      new=f'<button type="button"{m.group(1) or ""}{label}>{m.group(2)}</button>',
                      why="Native <button>: reachable with Tab, activated with Enter/Space, announced as a button.")]
     if f.rule in ("label", "select-name"):
         lines = text.splitlines()
         for back in range(1, 4):
-            prev = lines[f.line - 1 - back] if f.line - 1 - back >= 0 else ""
+            prev = lines[ln - 1 - back] if ln - 1 - back >= 0 else ""
             m = re.search(r'<div className="lbl">([^<]+)</div>', prev)
             if m:
                 tag = re.match(r"\s*(<(input|select|textarea)\b)", line)
@@ -121,13 +123,13 @@ def rule_edits(f: Finding, text: str) -> list[Edit] | str:
                     break
                 idm = re.search(r'\bid="([^"]+)"', line)
                 slug = re.sub(r"[^a-z0-9]+", "-", unicodedata.normalize("NFKD", m.group(1).lower()).encode("ascii", "ignore").decode()).strip("-")
-                fid_ = idm.group(1) if idm else (slug or f"{Path(f.file or 'x').stem.lower()}-{f.line}")
+                fid_ = idm.group(1) if idm else (slug or f"{Path(f.file or 'x').stem.lower()}-{ln}")
                 anchor = line.strip()[:40]  # unique enough to anchor; we only insert right after the tag name
-                out = [Edit(finding_id=f.id, line=f.line - back, old=m.group(0),
+                out = [Edit(finding_id=f.id, line=ln - back, old=m.group(0),
                             new=f'<label className="lbl" htmlFor="{fid_}">{m.group(1)}</label>',
                             why="Native <label htmlFor>: the visible text names the field, and clicking it focuses the field.")]
                 if not idm:
-                    out.append(Edit(finding_id=f.id, line=f.line, old=anchor,
+                    out.append(Edit(finding_id=f.id, line=ln, old=anchor,
                                     new=anchor.replace(tag.group(1), f'{tag.group(1)} id="{fid_}"', 1),
                                     why=f"Field named by its visible label « {m.group(1).strip()} »."))
                 return out
@@ -138,13 +140,13 @@ def rule_edits(f: Finding, text: str) -> list[Edit] | str:
             return "content root is not a <main> on this line"
         lang = f.data.get("content_lang", "ar")
         attrs = f'lang="{lang}"' + (' dir="rtl"' if lang == "ar" else "")
-        return [Edit(finding_id=f.id, line=f.line, old="<main", new=f"<main {attrs}",
+        return [Edit(finding_id=f.id, line=ln, old="<main", new=f"<main {attrs}",
                      why=f"Declare the content language ({lang}) and direction so screen readers switch voice.")]
     if f.rule == "status-not-announced":
         m = re.search(r"<(p|div|span|output)\b", line)
         if not m:
             return "message element not found on this line"
-        return [Edit(finding_id=f.id, line=f.line, old=m.group(0), new=f'{m.group(0)} role="status"',
+        return [Edit(finding_id=f.id, line=ln, old=m.group(0), new=f'{m.group(0)} role="status"',
                      why="Status message region: confirmations and errors are read aloud without moving focus.")]
     if f.rule == "keyboard-trap":
         return "a trap needs JS (Escape handler / focus management): out of the guardrails, human fix — fixing the unreachable close control may already free the user"
@@ -214,7 +216,7 @@ async def fix_file(file: str, findings: list[Finding], use_llm: bool, mem: RepoM
             llm_todo.append(f)
         else:
             skipped.append({"finding_id": f.id, "reason": r if isinstance(r, str) else "rule fix already refused"})
-    backend = "rules+llm" if llm_todo else "rules"
+    backend: Literal["llm", "rules", "rules+llm"] = "rules+llm" if llm_todo else "rules"
     error = None
     if llm_todo:
         try:
@@ -232,22 +234,23 @@ async def fix_file(file: str, findings: list[Finding], use_llm: bool, mem: RepoM
     # Merge identical edits (lang + dir on the same <main>), then guardrails per finding.
     uniq: dict[tuple[int, str], Edit] = {}
     merged: dict[str, list[str]] = defaultdict(list)   # kept finding id -> other findings it also fixes
-    for e in edits:
-        first = uniq.setdefault((e.line, e.old), e)
-        if first is not e and e.finding_id != first.finding_id and e.new == first.new:
-            merged[first.finding_id].append(e.finding_id)
+    for ed in edits:
+        first = uniq.setdefault((ed.line, ed.old), ed)
+        if first is not ed and ed.finding_id != first.finding_id and ed.new == first.new:
+            merged[first.finding_id].append(ed.finding_id)
     edits = list(uniq.values())
     kept: list[Edit] = []
     rejected: list[dict[str, Any]] = []
     for fid in dict.fromkeys(e.finding_id for e in edits):
         group = [e for e in edits if e.finding_id == fid]
         trial, errs = apply_edits(text, kept + group)
-        verdict = {"ok": False, "stage": "apply", "problems": errs} if errs else {**guardrails.check(file, text, trial), "stage": "guardrails"}
+        verdict: dict[str, Any] = {"ok": False, "stage": "apply", "problems": errs} if errs else {**guardrails.check(file, text, trial), "stage": "guardrails"}
         if verdict["ok"]:
             kept += group
         else:
             rejected.append({"finding_id": fid, "stage": verdict["stage"], "problems": verdict["problems"]})
-            state.record(fid, unified(file, text, apply_edits(text, group)[0]), "; ".join(verdict["problems"]))
+            problems: list[Any] = verdict["problems"]
+            state.record(fid, unified(file, text, apply_edits(text, group)[0]), "; ".join(str(x) for x in problems))
     after, _ = apply_edits(text, kept)
     diff = unified(file, text, after) if kept else ""
     fixed = list(dict.fromkeys([e.finding_id for e in kept] + [m for e in kept for m in merged.get(e.finding_id, [])]))

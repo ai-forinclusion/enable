@@ -30,8 +30,12 @@ def _rel(p: Path) -> str:
     return p.resolve().relative_to(ROOT.resolve()).as_posix()
 
 
-def _fid(rule: str, file: str | None, line: int | None, extra: str = "") -> str:
+def _fid(rule: str, file: str | None = None, line: int | None = None, extra: str = "") -> str:
     return rule + "-" + hashlib.sha1(f"{rule}|{file}|{line}|{extra}".encode()).hexdigest()[:8]
+
+
+def _fid_at(rule: str, loc: tuple[str, int] | None, extra: str = "") -> str:
+    return _fid(rule, loc[0] if loc else None, loc[1] if loc else None, extra)
 
 
 def _from_data_src(data_src: str | None, src: Path) -> tuple[str, int] | None:
@@ -77,7 +81,8 @@ def _fallback(element_html: str, src: Path) -> tuple[tuple[str, int] | None, str
 
 def _css_for_contrast(src: Path, element_html: str, fg: str | None) -> tuple[str, int] | None:
     """The CSS declaration `color: <fg>` in a rule whose selector names one of the element's classes."""
-    classes = (re.search(r'class="([^"]+)"', element_html) or [None, ""])[1].split()
+    cm = re.search(r'class="([^"]+)"', element_html)
+    classes = cm.group(1).split() if cm else []
     want = css_hex(fg or "")
     for f in sorted(src.rglob("*.css")):
         text = f.read_text(encoding="utf-8")
@@ -110,28 +115,28 @@ def locate(scan: dict[str, Any], config: dict[str, Any]) -> list[Finding]:
                 how = "data-src"
                 if loc is None:
                     loc, how = _fallback(n["html"], src)
-                data = {"locate": how}
+                data: dict[str, Any] = {"locate": how}
                 if v["rule"] == "color-contrast" and loc:
                     c = n.get("contrast") or {}
                     data["contrast"] = c
                     data["element_src"] = f"{loc[0]}:{loc[1]}"
                     css = _css_for_contrast(src, n["html"], c.get("fgColor"))
                     loc, data["locate"] = (css, "css rule for element class") if css else (None, "no CSS rule sets this color")
-                f = Finding(id=_fid(v["rule"], *(loc or (None, None)), "" if loc else (n["target"] or n["html"])), rule=v["rule"], source="axe",
+                f = Finding(id=_fid_at(v["rule"], loc, "" if loc else (n["target"] or n["html"])), rule=v["rule"], source="axe",
                             impact=v["impact"], wcag=v["wcag"], help=v["help"], element_html=n["html"],
                             data_src=n["data_src"], file=loc[0] if loc else None, line=loc[1] if loc else None,
                             status="located" if loc else "needs_human", reason=None if loc else data["locate"], data=data)
                 add(f, p["id"])
         for i in p["lang_issues"]:
             loc = _from_data_src(i["data_src"], src)
-            add(Finding(id=_fid(i["rule"], *(loc or (None, None))), rule=i["rule"], source="lang", impact=i["impact"],
+            add(Finding(id=_fid_at(i["rule"], loc), rule=i["rule"], source="lang", impact=i["impact"],
                         wcag=i["wcag"], help=i["message"], data_src=i["data_src"],
                         file=loc[0] if loc else None, line=loc[1] if loc else None,
                         status="located" if loc else "needs_human", reason=None if loc else "no data-src on <main>",
                         data={"content_lang": p["lang"]["content_lang"], "locate": "data-src"}), p["id"])
         for u in p["unreachable_clickables"]:
             loc = _from_data_src(u["data_src"], src)
-            add(Finding(id=_fid("clickable-not-focusable", *(loc or (None, None))), rule="clickable-not-focusable",
+            add(Finding(id=_fid_at("clickable-not-focusable", loc), rule="clickable-not-focusable",
                         source="keyboard", impact="critical", wcag=["2.1.1", "4.1.2"],
                         help=f"« {u['text']} » looks clickable but the keyboard can never reach it.",
                         data_src=u["data_src"], file=loc[0] if loc else None, line=loc[1] if loc else None,
@@ -151,7 +156,7 @@ def locate(scan: dict[str, Any], config: dict[str, Any]) -> list[Finding]:
                 if w["page"] not in twin.pages:
                     twin.pages.append(w["page"])
                 continue
-            f = Finding(id=_fid(wf["rule"], *(loc or (None, None)), "" if loc else w["page"]), rule=wf["rule"], source="walker",
+            f = Finding(id=_fid_at(wf["rule"], loc, "" if loc else w["page"]), rule=wf["rule"], source="walker",
                         impact=wf["impact"], wcag=wf["wcag"], help=wf["message"], data_src=wf["data_src"],
                         file=loc[0] if loc else None, line=loc[1] if loc else None,
                         status="located" if loc else "needs_human", reason=None if loc else "no data-src for this element",
@@ -161,7 +166,7 @@ def locate(scan: dict[str, Any], config: dict[str, Any]) -> list[Finding]:
                 found[f.id].data["personas"].append(w["persona"])
     for af in scan.get("audit", {}).get("findings", []):
         loc = _from_data_src(af.get("data_src"), src)
-        add(Finding(id=_fid(af["rule"], *(loc or (None, None)), "" if loc else af["message"][:40]), rule=af["rule"], source="auditor",
+        add(Finding(id=_fid_at(af["rule"], loc, "" if loc else af["message"][:40]), rule=af["rule"], source="auditor",
                     impact=af["impact"], wcag=af["wcag"], help=af["message"], data_src=af.get("data_src"),
                     file=loc[0] if loc else None, line=loc[1] if loc else None,
                     status="located" if loc else "needs_human", reason=None if loc else "auditor gave no data-src",

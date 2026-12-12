@@ -2,7 +2,7 @@
 PY ?= .venv/bin/python
 export A11Y_DATA_SRC := 1
 
-.PHONY: setup build-scan scan fix verify demo test clean
+.PHONY: setup build-scan scan fix verify demo lint test clean
 
 setup:                      ## install everything (Node tooling, demo app, Python agent)
 	npm install
@@ -28,6 +28,9 @@ demo:                       ## the pitch run: full loop, then the persona table 
 	@start=$$(date +%s); $(MAKE) --no-print-directory verify; echo; echo "Full run: $$(( $$(date +%s) - start )) s"
 	@echo; sed -n '/^| Page | Persona/,/^$$/p' reports/pr-body.md
 	@echo "Open: reports/pr-body.md, reports/statement.md, reports/voice-preview.html, reports/a11y-fix.patch"
+
+lint:                       ## ruff + mypy on the agent
+	cd agent && $(abspath $(PY)) -m ruff check . && $(abspath $(PY)) -m mypy a11y_agent
 
 test:                       ## unit + smoke tests
 	cd babel-plugin-data-src && node --test

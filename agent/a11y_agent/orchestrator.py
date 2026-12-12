@@ -14,21 +14,20 @@ import os
 import subprocess
 import time
 from enum import Enum
-from pathlib import Path
 from typing import Any
 
-from . import REPORTS, ROOT
+from . import REPORTS, ROOT, llm
+from .auditor import audit_pages
 from .fixer import fix_all
 from .harness import Log
 from .locator import locate
-from .perceiver import perceive, summary
-from .walker import walk_all, summary as walk_summary
-from .auditor import audit_pages
 from .memory import RunState
+from .perceiver import perceive, summary
 from .reporter import pr_body, voice_preview
 from .statement import statement
 from .verifier import Server, Verifier, _port_open, units_from
-from . import llm
+from .walker import summary as walk_summary
+from .walker import walk_all
 
 log = Log("orchestrator")
 

@@ -10,7 +10,6 @@ which memory.py hands back to the fixer for one retry.
 from __future__ import annotations
 
 import asyncio
-import json
 import os
 import shutil
 import signal
@@ -23,11 +22,10 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
-from pydantic import BaseModel, Field
 from playwright.async_api import async_playwright
+from pydantic import BaseModel, Field
 
-from . import REPORTS, ROOT
-from . import llm
+from . import ROOT, llm
 from .browser import launch
 from .fixer import apply_edits, unified
 from .harness import BudgetExceeded, Log, budget
@@ -386,7 +384,7 @@ class Verifier:
                     u.status, u.error = "dropped", f"combined run failed at {final.stage}: {final.error}"
                 kept, final = [], Eval(True, "ok", scan=self.baseline)
             for u in list(kept):
-                gone = {fid: not still_there(self.findings[fid], final.scan, self.c) for fid in u.finding_ids if fid in self.findings}
+                gone = {fid: not still_there(self.findings[fid], final.scan or {}, self.c) for fid in u.finding_ids if fid in self.findings}
                 u.checks["violation_gone"] = gone
                 if not all(gone.values()):
                     u.status, u.error = "dropped", "violation still present after the fix: " + ", ".join(k for k, g in gone.items() if not g)
@@ -408,7 +406,7 @@ class Verifier:
                         state.fail_last(fid, u.error or "dropped")
             in_units = {i for u in units for i in u.finding_ids}
             resolved_elsewhere = [fid for fid, f in self.findings.items() if fid not in in_units and f.status == "located"
-                                  and kept and not still_there(f, final.scan, self.c)]
+                                  and kept and not still_there(f, final.scan or {}, self.c)]
             res = {"duration_s": round(time.time() - t0, 1), "evaluations": self.evals,
                    "resolved_by_other_fix": resolved_elsewhere,
                    "units": [{"file": u.file, "finding_ids": u.finding_ids, "backend": u.backend, "status": u.status,

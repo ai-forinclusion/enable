@@ -1,5 +1,5 @@
-from a11y_agent.locator import _fallback, _from_data_src
 from a11y_agent import ROOT
+from a11y_agent.locator import _fallback, _from_data_src
 from a11y_agent.memory import RunState, contrast, nearest_compliant
 
 SRC = ROOT / "demo-app" / "src"
@@ -29,7 +29,9 @@ def test_locator_data_src_and_fallback():
 
 
 def test_fix_all_one_fixer_per_file(tmp_path, monkeypatch):
-    import asyncio, json
+    import asyncio
+    import json
+
     from a11y_agent import REPORTS, fixer
     from a11y_agent.locator import locate
     from a11y_agent.memory import RunState

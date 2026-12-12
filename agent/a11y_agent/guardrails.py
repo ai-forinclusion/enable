@@ -77,7 +77,7 @@ def check_jsx(before: str, after: str, filename: str) -> list[str]:
             elif (old and old["kind"] == "expr") or (new and new["kind"] == "expr"):
                 problems.append(f"{where}: attribute {k} uses a JS expression (only literal values may change)")
         attrs = y["attrs"]
-        val = lambda k: (attrs.get(k) or {}).get("value", "").strip("'\"`").lower()
+        val = lambda k, attrs=attrs: (attrs.get(k) or {}).get("value", "").strip("'\"`").lower()
         if val("aria-hidden") == "true" and _focusable(y["name"], attrs):
             problems.append(f"{where}: aria-hidden on a focusable element")
         if val("role") in ("presentation", "none") and (_focusable(y["name"], attrs) or y["handlers"]):
