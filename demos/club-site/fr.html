@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Club Horizon · Club étudiant (site de démonstration fictif)</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body style="direction:ltr">
+<div class="topbar"><div class="wrap">
+  <span class="muted">Mis à jour le 2026-12-12</span>
+  <nav><a href="fr.html">Accueil</a><a href="#liens">Liens utiles</a><a href="#contact">Contact</a><a href="index.html">العربية</a></nav>
+</div></div>
+<div class="wrap">
+  <header class="head">
+    <div class="logo"><span class="mark">H</span><span class="name">Club Horizon<br>des étudiants</span></div>
+    <a class="archive" href="#archive">Archives du site</a>
+  </header>
+  <div class="tools">
+    <div class="links">
+      <a href="#events"><img src="icon.svg">Événements</a>
+      <a href="#posts"><img src="icon.svg">Publications</a>
+      <a href="#rss"><img src="icon.svg"></a>
+    </div>
+    <div class="size"><button type="button">A-</button> <button type="button">A</button> <button type="button">A+</button></div>
+  </div>
+  <nav class="menu"><a href="#news">Actualités</a><a href="#bureau">Bureau</a><a href="#ateliers">Ateliers</a><a href="#sorties">Sorties</a></nav>
+  <img class="banner" src="banner.svg">
+  <div class="cols">
+    <section class="box">
+      <h2>Actualités</h2>
+      <div class="body">
+        <div class="item"><h3>Atelier code</h3><p>Chaque mercredi à 14 h, salle B2. <a href="#atelier">Cliquez ici</a></p></div>
+        <div class="item"><h3>Communiqué</h3><p class="muted">L'assemblée générale aura lieu le 5 janvier.</p></div>
+      </div>
+    </section>
+    <section class="box join">
+      <h2>Rejoindre le club</h2>
+      <div class="body">
+        <form id="join" onsubmit="event.preventDefault(); document.getElementById('ok').hidden = false;">
+          <span class="field">Nom et prénom</span>
+          <input type="text" id="nom" name="nom">
+          <span class="field">Adresse e-mail</span>
+          <input type="email" id="email" name="email">
+          <button type="submit">S'inscrire au club</button>
+          <p id="ok" class="ok" hidden>Inscription enregistrée</p>
+        </form>
+      </div>
+    </section>
+    <aside class="side"><a class="tile" href="#etudiant">Espace étudiant</a></aside>
+  </div>
+</div>
+<footer class="wrap"><p class="muted">Club Horizon · site de démonstration fictif, créé pour le hackathon AI for Inclusion. Sans lien avec une institution réelle.</p></footer>
+</body>
+</html>

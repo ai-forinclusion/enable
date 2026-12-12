@@ -1,45 +1,65 @@
 <!DOCTYPE html>
-<html lang="fr">
+<html>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Club Horizon · Club étudiant (site de démonstration fictif)</title>
+<title>نادي الأفق · نادٍ طلابي (موقع تجريبي وهمي)</title>
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<header class="top">
-  <span class="brand">Club Horizon</span>
-  <nav>
-    <a href="index.html">Accueil</a>
-    <a href="ar.html">العربية</a>
-    <span class="icons">
-      <a href="#facebook"><svg viewBox="0 0 24 24"><path d="M14 8h3V4h-3c-2.8 0-4 1.7-4 4v2H7v4h3v8h4v-8h3l1-4h-4V8c0-.6.4-1 1-1z"/></svg></a>
-      <a href="#instagram"><svg viewBox="0 0 24 24"><path d="M7 2h10a5 5 0 0 1 5 5v10a5 5 0 0 1-5 5H7a5 5 0 0 1-5-5V7a5 5 0 0 1 5-5zm5 5a5 5 0 1 0 0 10 5 5 0 0 0 0-10zm6-1a1 1 0 1 0 0 2 1 1 0 0 0 0-2z"/></svg></a>
-      <a href="#recherche"><svg viewBox="0 0 24 24"><path d="M10 2a8 8 0 0 1 6.3 12.9l5.4 5.4-1.4 1.4-5.4-5.4A8 8 0 1 1 10 2zm0 2a6 6 0 1 0 0 12 6 6 0 0 0 0-12z"/></svg></a>
-    </span>
+<div class="topbar"><div class="wrap">
+  <span class="muted">آخر تحيين في 2026-12-12</span>
+  <nav><a href="index.html">الاستقبال</a><a href="#roabit">روابط مفيدة</a><a href="#contact">اتصل بنا</a><a href="fr.html">Français</a></nav>
+</div></div>
+<div class="wrap">
+  <header class="head">
+    <div class="logo"><span class="mark">أفق</span><span class="name">نادي الأفق<br>للطلبة</span></div>
+    <a class="archive" href="#archive">أرشيف الموقع</a>
+  </header>
+  <div class="tools">
+    <div class="links">
+      <a href="#events"><img src="icon.svg">التظاهرات</a>
+      <a href="#rules"><img src="icon.svg">القانون الداخلي</a>
+      <a href="#posts"><img src="icon.svg">المنشورات</a>
+      <a href="#rss"><img src="icon.svg"></a>
+      <a href="#results"><img src="icon.svg">النتائج</a>
+    </div>
+    <div class="size"><button type="button">A-</button> <button type="button">A</button> <button type="button">A+</button></div>
+  </div>
+  <nav class="menu">
+    <a href="#news">مستجدات</a><a href="#bureau">الهيئة المديرة</a><a href="#ateliers">الورشات</a><a href="#sorties">الخرجات</a><a href="#partenaires">الشركاء</a>
   </nav>
-</header>
-<main>
-  <section class="hero">
-    <h1>Bienvenue au Club Horizon</h1>
-    <p class="muted">Ateliers, sorties et entraide entre étudiants. Inscriptions ouvertes pour l'année 2026–2027.</p>
-  </section>
-  <section class="news">
-    <article class="card"><h2>Atelier code</h2><p>Chaque mercredi à 14 h, salle B2.</p><a class="more" href="#atelier">Lire la suite</a></article>
-    <article class="card"><h2>Sortie culturelle</h2><p>Visite du musée le 20 décembre.</p><a class="more" href="#sortie">Lire la suite</a></article>
-  </section>
-  <section class="join">
-    <h2>Rejoindre le club</h2>
-    <form id="join" onsubmit="event.preventDefault(); document.getElementById('ok').hidden = false;">
-      <span class="field">Nom et prénom</span>
-      <input type="text" id="nom" name="nom">
-      <span class="field">Adresse e-mail</span>
-      <input type="email" id="email" name="email">
-      <button type="submit">S'inscrire au club</button>
-      <p id="ok" class="ok" hidden>Inscription enregistrée</p>
-    </form>
-  </section>
-</main>
-<footer><p class="muted">Club Horizon · site de démonstration fictif, créé pour le hackathon AI for Inclusion.</p></footer>
+  <img class="banner" src="banner.svg">
+  <div class="ribbon"><span>الجديد</span></div>
+  <div class="cols">
+    <section class="box">
+      <h2>الأخبار</h2>
+      <div class="body">
+        <div class="item"><h3>ورشة البرمجة</h3><p>كل يوم أربعاء على الساعة الثانية بعد الزوال، القاعة ب2. <a href="#atelier">اضغط هنا</a></p><span class="new">جديد</span></div>
+        <div class="item"><h3>خرجة ثقافية</h3><p>زيارة المتحف يوم 20 ديسمبر. التسجيل لدى الهيئة. <a href="#sortie">اضغط هنا</a></p><span class="new">جديد</span></div>
+        <div class="item"><h3>بلاغ</h3><p class="muted">يعلم النادي كافة المنخرطين أن الاجتماع العام سينعقد يوم 5 جانفي.</p></div>
+      </div>
+    </section>
+    <section class="box join" id="join-box">
+      <h2>الانضمام إلى النادي</h2>
+      <div class="body">
+        <form id="join" onsubmit="event.preventDefault(); document.getElementById('ok').hidden = false;">
+          <span class="field">الاسم واللقب</span>
+          <input type="text" id="nom" name="nom">
+          <span class="field">البريد الإلكتروني</span>
+          <input type="email" id="email" name="email">
+          <button type="submit">التسجيل في النادي</button>
+          <p id="ok" class="ok" hidden>تم التسجيل</p>
+        </form>
+      </div>
+    </section>
+    <aside class="side">
+      <a class="tile" href="#etudiant">فضاء الطالب</a>
+      <a class="tile" href="#encadrant">فضاء المؤطرين</a>
+      <a class="tile phone" href="#tel">الهاتف 71 000 000<br><small>مكتب العلاقات</small></a>
+    </aside>
+  </div>
+</div>
+<footer class="wrap"><p class="muted">نادي الأفق · موقع تجريبي وهمي أُنجز لهاكاثون AI for Inclusion. لا علاقة له بأي مؤسسة حقيقية.</p></footer>
 </body>
 </html>
