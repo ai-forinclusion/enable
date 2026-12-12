@@ -253,7 +253,7 @@ class Walk:
     async def run(self, driver: str, max_steps: int, overrides: dict[str, Any] | None = None) -> dict[str, Any]:
         self.max_steps = max_steps
         t0 = time.time()
-        error = None
+        error, note = None, None
         try:
             if driver == "llm":
                 await self.llm_drive(overrides)
@@ -265,7 +265,7 @@ class Walk:
                 log("walk_fallback_scripted", page=self.page_id, persona=self.persona, error=error[:200])
                 await self.page.reload(wait_until="networkidle")
                 self.steps, self.path, self.findings = 0, [], []
-                driver, error = "scripted", f"IA indisponible, rejeu des étapes écrites ({error[:80]})"
+                driver, error, note = "scripted", None, "IA indisponible : étapes écrites rejouées"
                 await self.scripted()
         await self.page.wait_for_timeout(200)
         live = await self.page.evaluate(JS_LIVE, self.task["success_text"])
@@ -283,7 +283,7 @@ class Walk:
             if overflow > 4:
                 self.find("reflow", ["1.4.10"], f"Défilement horizontal de {overflow}px à 320 px de large.", None, "serious")
         return {"page": self.page_id, "persona": self.persona, "driver": driver, "success": success,
-                "announced": bool(live and live["announced"]), "steps": self.steps, "error": error,
+                "announced": bool(live and live["announced"]), "steps": self.steps, "error": error, "note": note,
                 "duration_s": round(time.time() - t0, 2), "findings": self.findings, "distractions": distractions,
                 "spoken": [p["focus"]["announced"] for p in self.path if p.get("focus") and p["key"] in ("Tab", "Shift+Tab")],
                 "path": self.path}
@@ -347,7 +347,7 @@ def summary(walks: list[dict[str, Any]]) -> str:
     lines = []
     for w in walks:
         lines.append(f"{w['page']:<12} {w['persona']:<11} [{w['driver']}] {'✅ réussi' if w['success'] else '❌ bloqué'}"
-                     f" en {w['steps']} touches" + (f" · {w['error']}" if w["error"] else "")
+                     f" en {w['steps']} touches" + (f" · {w['error']}" if w["error"] else "") + (f" · {w['note']}" if w.get("note") else "")
                      + (f" · {len(w['distractions'])} gêne(s) de lecture/attention" if w.get("distractions") else ""))
         for f in w["findings"]:
             lines.append(f"     {f['rule']:<24} WCAG {','.join(f['wcag']):<10} {f['data_src'] or '?'} — {f['message'][:90]}")
