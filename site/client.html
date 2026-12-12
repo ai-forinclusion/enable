@@ -6,36 +6,47 @@
 <title>Espace client · Qally</title>
 <meta name="description" content="Connectez-vous avec votre clé de licence pour voir les chiffres de vos runs Qally.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Poppins:wght@500;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Poppins:wght@500;600;700&family=IBM+Plex+Sans+Arabic:wght@500;600&family=Atkinson+Hyperlegible:wght@400;700&display=swap">
 <style>
-:root{--bg:#fff;--soft:#f5f5f7;--line:#e7e7ea;--ink:#0b0b0f;--mute:#55565f;--acc:#5b34e0;--acc-2:#4f2bd1;--acc-soft:#f1edff;--on-acc:#fff;
-  --bad:#c4271b;--bad-soft:#fdeceb;--ok:#157347;--ok-soft:#e8f5ee;--card:#fff;
-  --head:"Poppins",system-ui,sans-serif;--body:"Inter",system-ui,sans-serif;--mono:"JetBrains Mono",ui-monospace,Consolas,monospace;color-scheme:light}
-@media (prefers-color-scheme:dark){:root{--bg:#0b0b0f;--soft:#141419;--line:#26262d;--ink:#f5f5f7;--mute:#a1a1aa;--acc:#a996ff;--acc-2:#c3b6ff;--acc-soft:#1d1833;--on-acc:#0b0b0f;--bad:#ff8a80;--bad-soft:#2a1210;--ok:#6fdc9c;--ok-soft:#0f2a1b;--card:#17171c;color-scheme:dark}}
+:root{
+  --bg:#fff;--soft:#f5f5f7;--line:#e7e7ea;--ink:#0b0b0f;--mute:#55565f;
+  --acc:#5b34e0;--acc-2:#4f2bd1;--acc-soft:#f1edff;--on-acc:#fff;
+  --bad:#c4271b;--bad-soft:#fdeceb;--ok:#157347;--ok-soft:#e8f5ee;
+  --card:#fff;--shadow:0 1px 2px rgba(11,11,15,.04),0 12px 32px -12px rgba(11,11,15,.12);
+  --head:"Poppins",system-ui,sans-serif;--body:"Inter","IBM Plex Sans Arabic",system-ui,sans-serif;--mono:"JetBrains Mono",ui-monospace,Consolas,monospace;
+  --ease:cubic-bezier(.2,.7,.2,1);color-scheme:light}
+:root[data-theme=dark]{--bg:#0b0b0f;--soft:#141419;--line:#26262d;--ink:#f5f5f7;--mute:#a1a1aa;--acc:#a996ff;--acc-2:#c3b6ff;--acc-soft:#1d1833;--on-acc:#0b0b0f;--bad:#ff8a80;--bad-soft:#2a1210;--ok:#6fdc9c;--ok-soft:#0f2a1b;--card:#17171c;--shadow:0 1px 2px rgba(0,0,0,.5);color-scheme:dark}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0b0b0f;--soft:#141419;--line:#26262d;--ink:#f5f5f7;--mute:#a1a1aa;--acc:#a996ff;--acc-2:#c3b6ff;--acc-soft:#1d1833;--on-acc:#0b0b0f;--bad:#ff8a80;--bad-soft:#2a1210;--ok:#6fdc9c;--ok-soft:#0f2a1b;--card:#17171c;--shadow:0 1px 2px rgba(0,0,0,.5);color-scheme:dark}}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 var(--body);-webkit-font-smoothing:antialiased}
 h1,h2{font-family:var(--head);font-weight:600;letter-spacing:-.02em;line-height:1.1;margin:0 0 .4em}
-h1{font-size:clamp(32px,5vw,48px)}h2{font-size:24px}
+h1{font-size:clamp(36px,5vw,56px)}h2{font-size:24px}
 p{margin:0 0 1em}a{color:inherit}code{font-family:var(--mono);font-size:.9em}
 :where(a,button,input):focus-visible{outline:3px solid var(--acc);outline-offset:3px;border-radius:8px}
-.wrap{max-width:1040px;margin-inline:auto;padding-inline:max(4vw,20px)}
-header{border-bottom:1px solid var(--line)}
-header .wrap{display:flex;align-items:center;justify-content:space-between;min-height:64px;gap:16px}
-.logo{font-family:var(--head);font-weight:600;font-size:20px;text-decoration:none}
+.wrap{max-width:1200px;margin-inline:auto;padding-inline:max(4vw,20px)}
+header{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 85%,transparent);backdrop-filter:saturate(1.6) blur(14px);border-bottom:1px solid var(--line)}
+header nav{display:flex;align-items:center;gap:28px;height:72px}
+.logo{display:flex;align-items:center;gap:10px;min-height:44px;font:700 22px var(--head);letter-spacing:-.03em;text-decoration:none;margin-right:auto}
+.logo svg{width:30px;height:30px;color:var(--acc)}
+.navl{text-decoration:none;font-weight:500;font-size:15px;color:var(--mute);padding:12px 0}.navl:hover,.navl[aria-current]{color:var(--ink)}
+.theme{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--ink);display:grid;place-items:center;padding:0}
+.theme:hover{background:var(--soft)}.theme svg{width:20px;height:20px}.theme .sun{display:none}.dark-on .theme .sun{display:block}.dark-on .theme .moon{display:none}
+@media(max-width:560px){.navl.opt{display:none}header nav{gap:14px}}
 main{padding-block:48px 80px}
 .mute{color:var(--mute)}
-.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:24px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:24px;padding:32px;box-shadow:var(--shadow)}
 form{display:grid;gap:12px;max-width:640px}
 label{font-weight:600}
-input{font:15px var(--mono);padding:12px 14px;border:1.5px solid var(--mute);border-radius:10px;background:var(--bg);color:var(--ink);width:100%}
+input{font:15px var(--mono);min-height:48px;padding:10px 14px;border:1.5px solid #8e8e96;border-radius:12px;background:var(--card);color:var(--ink);width:100%}
 .row{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
-button{font:600 16px var(--body);padding:12px 20px;border-radius:999px;border:0;background:var(--acc);color:var(--on-acc);cursor:pointer}
+button{font:600 16px var(--body);min-height:48px;padding:12px 24px;border-radius:999px;border:0;background:var(--acc);color:var(--on-acc);cursor:pointer;box-shadow:0 8px 24px -10px var(--acc)}
+button.theme{box-shadow:none;min-height:0}
 button.ghost{background:transparent;color:var(--ink);border:1.5px solid var(--line)}
 button:hover{background:var(--acc-2)}button.ghost:hover{background:var(--soft)}
 .msg{padding:12px 16px;border-radius:10px;margin-top:8px}
 .msg.bad{background:var(--bad-soft);color:var(--bad)}
 .tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:16px;margin:24px 0 32px}
-.tile{border:1px solid var(--line);border-radius:14px;padding:18px}
+.tile{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:20px;box-shadow:var(--shadow)}
 .tile .n{font:600 34px/1.1 var(--head);display:block}
 .tile .n.ok{color:var(--ok)}
 .tile .l{color:var(--mute);font-size:15px}
@@ -51,7 +62,10 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
 </style>
 </head>
 <body>
-<header><div class="wrap"><a class="logo" href="index.html">Qally</a><a href="index.html#pricing">Tarifs</a></div></header>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="mark" viewBox="-5 -8 256 256"><mask id="cut" maskUnits="userSpaceOnUse" x="-10" y="-10" width="270" height="270"><rect x="-10" y="-10" width="270" height="270" fill="#fff"/><circle cx="118" cy="118" r="58" fill="#000"/><line x1="160.9" y1="154" x2="209.9" y2="195.1" stroke="#000" stroke-width="12" stroke-linecap="round"/></mask><path mask="url(#cut)" fill="currentColor" d="M204.8 173A100 100 0 1 0 120 220L220 220Q230 220 223 213Z"/><path d="M80.4 104.3A40 40 0 0 1 114.5 78.2" fill="none" stroke="currentColor" stroke-width="9" stroke-linecap="round"/></symbol></svg>
+<header><nav class="wrap" aria-label="Principal"><a class="logo" href="index.html"><svg aria-hidden="true"><use href="#mark"/></svg>Qally</a>
+  <a class="navl opt" href="index.html#features">Fonctionnalités</a><a class="navl" href="index.html#pricing">Tarifs</a><a class="navl opt" href="index.html#quote">Contact</a><a class="navl" href="client.html" aria-current="page">Espace client</a>
+  <button class="theme" type="button" id="theme" aria-pressed="false" aria-label="Mode sombre"><svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg><svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></g></svg></button></nav></header>
 <main class="wrap" id="main">
   <h1>Espace client</h1>
 
@@ -90,6 +104,15 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
   </section>
 </main>
 <script>
+(() => {
+  const root = document.documentElement, th = document.getElementById("theme"), sysDark = matchMedia("(prefers-color-scheme: dark)");
+  let saved = null; try { saved = localStorage.getItem("qally-theme"); } catch (e) {}
+  const isDark = () => root.dataset.theme ? root.dataset.theme === "dark" : sysDark.matches;
+  const paint = () => { const d = isDark(); root.classList.toggle("dark-on", d); th.setAttribute("aria-pressed", String(d)); };
+  if (saved) root.dataset.theme = saved;
+  paint(); sysDark.addEventListener("change", paint);
+  th.addEventListener("click", () => { const t = isDark() ? "light" : "dark"; root.dataset.theme = t; try { localStorage.setItem("qally-theme", t); } catch (e) {} paint(); });
+})();
 const API = "/api/stats";
 const $ = (id) => document.getElementById(id);
 const fmt = new Intl.DateTimeFormat("fr-FR", { dateStyle: "medium", timeStyle: "short" });
