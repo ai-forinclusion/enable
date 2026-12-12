@@ -131,3 +131,5 @@ This repo ships a demo Team license for `ai-forinclusion/*` (expires 2027-12-12)
 | Facture | Arabic content, `<html lang="fr">`, no `dir="rtl"` (RTL from CSS only) | `lang-mismatch`, `dir-missing` |
 | Facture | Bill image without `alt`, amount input without label | axe `image-alt`, `label` |
 | Facture | Terms modal traps Tab, ignores Escape, close is a `<div>` | walker (M4); planted-trap test guards it |
+| Inscription | News ticker loops forever, even with "reduce motion" on | `motion-ignores-reduce` (2.2.2): left to a human |
+| Inscription | Fine print justified, line height 1.1 | `text-justified`, `line-height-tight` (1.4.8): fixed in CSS |

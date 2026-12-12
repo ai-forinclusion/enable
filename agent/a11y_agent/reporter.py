@@ -51,7 +51,13 @@ def _cell(b: int, a: int, lower_is_better: bool = True) -> str:
     return f"{b} → **{a}**{arrow}"
 
 
-PERSONA_FR = {"blind": "Aveugle (lecteur d'écran)", "keyboard": "Clavier seul", "low_vision": "Malvoyant (200 %, 320 px)"}
+PERSONA_FR = {"blind": "Aveugle (lecteur d'écran)", "keyboard": "Clavier seul", "low_vision": "Malvoyant (200 %, 320 px)",
+              "attention": "Attention / dyslexie (animations réduites)"}
+
+
+READING_FR = {"motion-ignores-reduce": "animation en boucle", "text-justified": "texte justifié",
+              "line-height-tight": "interligne serré", "text-small": "texte trop petit", "text-all-caps": "majuscules",
+              "bypass-blocks": "trop d'étapes avant le contenu"}
 
 
 def _short(t: str, n: int = 110) -> str:
@@ -73,6 +79,10 @@ def persona_table(before: dict[str, Any], after: dict[str, Any] | None) -> list[
             return f"⚠️ erreur : {w['error'][:60]}"
         ok = "✅ réussie" if w["success"] else "❌ bloquée"
         extra = "" if not w["success"] or w["persona"] != "blind" else (" · confirmation annoncée" if w["announced"] else " · confirmation NON annoncée")
+        if w["persona"] == "attention":
+            n = len(w.get("distractions") or [])
+            kinds = sorted({READING_FR.get(d["rule"], d["rule"]) for d in w.get("distractions") or []})
+            extra = f" · {n} gêne(s) : {', '.join(kinds)}" if n else " · aucune gêne mesurée"
         block = "" if w["success"] or not w["findings"] else f" — {_short(w['findings'][0]['message'])}"
         return f"{ok} ({w['steps']} touches{', ' + w['driver'] if w['driver'] != 'scripted' else ''}){extra}{block}"
     for k, w in bw.items():

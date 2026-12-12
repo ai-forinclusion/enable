@@ -141,6 +141,10 @@ def _slug(s: str) -> str:
     return re.sub(r"[^a-z0-9]+", "-", unicodedata.normalize("NFKD", s.lower()).encode("ascii", "ignore").decode()).strip("-")
 
 
+# Design decisions, not code fixes: never handed to the LLM.
+HUMAN_ONLY = {"motion-ignores-reduce", "bypass-blocks", "text-all-caps", "text-small"}
+
+
 def rule_edits(f: Finding, text: str) -> list[Edit] | str:
     """Edits for one finding, or a reason it needs the LLM / a human."""
     if f.line is None:
@@ -224,6 +228,20 @@ def rule_edits(f: Finding, text: str) -> list[Edit] | str:
             return "keyboard trap: dialog element not found on this line: human fix"
         return [Edit(finding_id=f.id, line=ln, old=tag.group(0), new=f"{tag.group(0)} onKeyDown=" + guardrails.escape_key_handler(close[0], None),
                      why=f"Escape now closes the dialog with the existing {close[0]}().")]
+    if f.rule == "text-justified":
+        m = re.search(r"text-align\s*:\s*justify", line)
+        if not m:
+            return "text-align: justify not found on this line (inline style or inherited): human fix"
+        return [Edit(finding_id=f.id, line=ln, old=m.group(0), new="text-align: start",
+                     why="Aligned to the start of the line: even word spacing, no rivers of white (dyslexia).")]
+    if f.rule == "line-height-tight":
+        m = re.search(r"line-height\s*:\s*[^;]+", line)
+        if not m:
+            return "line-height not set on this line: human fix"
+        return [Edit(finding_id=f.id, line=ln, old=m.group(0), new="line-height: 1.5",
+                     why="Line spacing 1.5: lines no longer run into each other (WCAG 1.4.8 guidance).")]
+    if f.rule == "motion-ignores-reduce":
+        return "moving content: needs a pause control or a reduced-motion style, a design choice: human fix"
     if f.rule in ("image-alt", "button-name", "link-name", "svg-img-alt", "input-image-alt"):
         return f"{f.rule} needs judgement (meaning of an image or icon): LLM fixer required"
     return f"{f.rule}: no safe rule fix (structure or content change): human fix"
@@ -289,7 +307,7 @@ async def fix_file(file: str, findings: list[Finding], use_llm: bool, mem: RepoM
         r = rule_edits(f, text)
         if isinstance(r, list) and r and not (state.last(f.id) or {}).get("exact_error"):
             edits += r
-        elif use_llm:
+        elif use_llm and f.rule not in HUMAN_ONLY:
             llm_todo.append(f)
         else:
             skipped.append({"finding_id": f.id, "reason": r if isinstance(r, str) else "rule fix already refused"})

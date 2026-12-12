@@ -93,7 +93,8 @@
     "personas": [
       "blind",
       "keyboard",
-      "low_vision"
+      "low_vision",
+      "attention"
     ],
     "max_steps": 25
   }

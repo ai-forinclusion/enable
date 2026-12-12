@@ -9,7 +9,7 @@ from pydantic import BaseModel, ConfigDict, Field
 class Finding(BaseModel):
     id: str
     rule: str
-    source: Literal["axe", "lang", "keyboard", "walker", "auditor"]
+    source: Literal["axe", "lang", "keyboard", "walker", "auditor", "reading"]
     impact: str | None = None
     wcag: list[str] = []
     help: str = ""
