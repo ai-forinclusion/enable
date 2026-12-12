@@ -4,7 +4,7 @@ GitHub Action that, on every pull request, tests a web app the way disabled user
 accessibility barriers with AI, verifies every fix independently, and opens a draft PR with evidence.
 Built for **Arabic and French**, right-to-left pages included.
 
-> Status: **M1 done** — demo app with planted barriers, `babel-plugin-data-src`, perceiver (`make scan`).
+> Status: **M2 done** — perceiver (`make scan`), locator, per-file parallel fixers, Babel guardrails, memory (`make fix`).
 > The Node prototype that already runs on PRs lives in `legacy/node-agent/` (and on `main`).
 
 ## Quick start
@@ -12,7 +12,8 @@ Built for **Arabic and French**, right-to-left pages included.
 ```bash
 make setup      # npm + demo-app + Python venv (agent)
 make scan       # build with data-src → vite preview :4173 → reports/scan.json
-make test       # babel plugin tests + perceiver smoke tests
+make fix        # BUILD → PERCEIVE → LOCATE → FIX: diffs in reports/fixes/, working tree untouched
+make test       # babel plugin tests + 32 Python tests
 ```
 
 ## Layout
@@ -22,6 +23,12 @@ make test       # babel plugin tests + perceiver smoke tests
 | `demo-app/` | React + Vite + TS. `/inscription` (FR) and `/facture` (AR, دفع فاتورة) with planted barriers |
 | `babel-plugin-data-src/` | Adds `data-src="src/…tsx:line"` to every host JSX element (scan/CI builds only, `A11Y_DATA_SRC=1`) |
 | `agent/a11y_agent/perceiver.py` | PERCEIVE: axe-core, ARIA snapshot, lang/dir checks, Tab walk, unreachable clickables, screenshot |
+| `agent/a11y_agent/orchestrator.py` | Plain state machine (no LLM): BUILD → PERCEIVE → WALK → AUDIT → LOCATE → FIX → VERIFY → REPORT |
+| `agent/a11y_agent/locator.py` | DOM node → `file:line` via `data-src`; fallback text → class → id; 0 or >1 match → needs human; contrast → CSS rule |
+| `agent/a11y_agent/fixer.py` | One fixer per file, all files in parallel. `llm` backend (strict JSON, pydantic, retry once) or `rules` backend without a key. Contrast is always math on the brand palette |
+| `agent/a11y_agent/guardrails.py` | Babel AST before/after (node). Allows attributes, div/span→button/a, CSS values. Rejects aria-hidden on focusable, role none/presentation on interactive, tabIndex>0, added/removed elements, text, handlers, imports, JS logic |
+| `agent/a11y_agent/memory.py` | `reports/run_state.json` (attempts, exact errors, max 2, same error twice → stop) and `.a11y/repo_memory.json` (palette, conventions, refused fixes) |
+| `agent/a11y_agent/harness.py` | JSONL log, per-agent budgets (time, tokens, attempts), path allowlist (`demo-app/src` only) |
 | `a11y.config.json` | App dir, base URL, pages to test |
 
 ## Planted barriers (demo app)

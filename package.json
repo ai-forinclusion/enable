@@ -3,6 +3,9 @@
   "private": true,
   "description": "Tooling shared by the Python agent: axe-core (injected into pages) and wait-on",
   "devDependencies": {
+    "@babel/generator": "^8.1.7",
+    "@babel/parser": "^8.1.7",
+    "@babel/traverse": "^8.1.7",
     "axe-core": "^4.14.1",
     "wait-on": "^9.5.1"
   }

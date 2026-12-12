@@ -37,7 +37,9 @@ JS_LANG = r"""() => {
   const mainText = main.innerText;
   const mainAr = (mainText.match(/[؀-ۿ]/g) || []).length;
   const mainLat = (mainText.match(/[A-Za-zÀ-ÿ]/g) || []).length;
-  return { lang: document.documentElement.getAttribute('lang'), dir: document.documentElement.getAttribute('dir'),
+  const langEl = main.closest('[lang]'), dirEl = main.closest('[dir]');
+  return { lang: langEl ? langEl.getAttribute('lang') : null, dir: dirEl ? dirEl.getAttribute('dir') : null,
+           html_lang: document.documentElement.getAttribute('lang'),
            css_direction: cssDir, arabic_chars: ar, latin_chars: lat,
            content_lang: (mainAr * 2 > mainLat) ? 'ar' : 'fr',
            main_src: main.getAttribute('data-src') };
@@ -81,12 +83,12 @@ def lang_issues(info: dict[str, Any]) -> list[dict[str, Any]]:
     lang = (info["lang"] or "").lower()
     if not lang.startswith(want):
         issues.append({"rule": "lang-mismatch", "impact": "serious", "wcag": ["3.1.1"],
-                       "message": f'<html lang="{info["lang"]}"> but the page content is {"Arabic" if want == "ar" else "French"}: '
+                       "message": f'Content declared lang="{info["lang"]}" but it is {"Arabic" if want == "ar" else "French"}: '
                                   "screen readers read it with the wrong voice.",
                        "data_src": info["main_src"]})
     if want == "ar" and info["dir"] != "rtl":
         issues.append({"rule": "dir-missing", "impact": "moderate", "wcag": ["1.3.2"],
-                       "message": 'Arabic content without dir="rtl" on <html>: right-to-left only comes from CSS, '
+                       "message": 'Arabic content without dir="rtl": right-to-left only comes from CSS, '
                                   "not from the document semantics.", "data_src": info["main_src"]})
     return issues
 
@@ -125,8 +127,12 @@ async def perceive_page(page: Page, base_url: str, spec: dict[str, Any]) -> dict
         for n in v["nodes"]:
             target = n["target"][0] if n["target"] and isinstance(n["target"][0], str) else None
             src = await page.evaluate(JS_NODE_SRC, target) if target else None
-            nodes.append({"target": target, "html": n["html"][:300], "data_src": src,
-                          "summary": n.get("failureSummary", "")[:300]})
+            node = {"target": target, "html": n["html"][:300], "data_src": src,
+                    "summary": n.get("failureSummary", "")[:300]}
+            if v["id"] == "color-contrast":
+                d = (n.get("any") or [{}])[0].get("data") or {}
+                node["contrast"] = {k: d.get(k) for k in ("fgColor", "bgColor", "contrastRatio", "expectedContrastRatio", "fontSize")}
+            nodes.append(node)
         violations.append({"rule": v["id"], "impact": v["impact"], "help": v["help"],
                            "wcag": wcag_from_tags(v["tags"]), "help_url": v["helpUrl"], "nodes": nodes})
 
