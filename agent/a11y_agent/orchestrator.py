@@ -18,7 +18,7 @@ from enum import Enum
 from pathlib import Path
 from typing import Any
 
-from . import REPORTS, ROOT, app_env, license, llm, tool
+from . import REPORTS, ROOT, app_env, license, llm
 from .auditor import audit_pages
 from .fixer import fix_all
 from .harness import Log
@@ -29,7 +29,7 @@ from .perceiver import perceive, summary
 from .reporter import pr_body, voice_preview
 from .simplifier import simplify
 from .statement import statement
-from .verifier import Server, Verifier, _port_open, units_from
+from .verifier import Server, Verifier, _port_open, build_command, units_from
 from .walker import summary as walk_summary
 from .walker import walk_all
 
@@ -60,14 +60,15 @@ class Run:
     def build(self) -> S:
         if not self.skip_build:
             env = app_env(A11Y_DATA_SRC="1")
-            r = subprocess.run([tool("npm"), "run", "build"], cwd=ROOT / self.c["app_dir"], env=env, capture_output=True, text=True, encoding="utf-8", errors="replace")
+            argv = build_command(ROOT / self.c["app_dir"], self.c) or [sys.executable, "-c", ""]   # nothing to build: plain HTML
+            r = subprocess.run(argv, cwd=ROOT / self.c["app_dir"], env=env, capture_output=True, text=True, encoding="utf-8", errors="replace")
             if r.returncode != 0:
                 self.ctx["error"] = "build failed:\n" + (r.stdout + r.stderr)[-2000:]
                 return S.FAILED
         port = int(self.c["base_url"].rsplit(":", 1)[1].split("/")[0])
         if not _port_open(port):
             try:
-                self.preview = Server(ROOT / self.c["app_dir"], port)
+                self.preview = Server(ROOT / self.c["app_dir"], port, self.c)
             except RuntimeError as e:
                 self.ctx["error"] = str(e)
                 return S.FAILED
@@ -138,7 +139,7 @@ class Run:
         res["skipped"] = {s["finding_id"]: s["reason"] for f in self.ctx["fixes"] for s in f.skipped}
         self.ctx["verification"] = res
         (REPORTS / "verification.json").write_text(json.dumps(res, ensure_ascii=False, indent=2), encoding="utf-8")
-        (REPORTS / "a11y-fix.patch").write_text(res["patch"], encoding="utf-8")
+        (REPORTS / "a11y-fix.patch").write_text(res["patch"], encoding="utf-8", newline="")   # keep CRLF/LF as git gave them
         for u in res["units"]:
             print(f"  {'KEPT   ' if u['status'] == 'kept' else 'DROPPED'} {u['file']} {','.join(u['finding_ids'])}"
                   + (f"  ← {u['error'][:140]}" if u["error"] else ""))

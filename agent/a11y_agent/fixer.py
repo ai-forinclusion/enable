@@ -147,6 +147,10 @@ def _slug(s: str) -> str:
     return re.sub(r"[^a-z0-9]+", "-", unicodedata.normalize("NFKD", s.lower()).encode("ascii", "ignore").decode()).strip("-")
 
 
+def is_jsx(file: str | None) -> bool:
+    return (file or "").endswith((".jsx", ".tsx", ".js", ".ts"))
+
+
 # Design decisions, not code fixes: never handed to the LLM.
 HUMAN_ONLY = {"motion-ignores-reduce", "bypass-blocks", "text-all-caps", "text-small"}
 
@@ -186,10 +190,11 @@ def rule_edits(f: Finding, text: str) -> list[Edit] | str:
                 break   # reached the previous field: any text above belongs to it
             # 1. visible text in a <div>/<span>/<label>: make it a real <label htmlFor>
             m = re.search(r"<(div|span|label)(\s[^>{]*)?>([^<{]+)</\1>", prev)
-            if m and "htmlFor" not in (m.group(2) or ""):
+            if m and not re.search(r"\b(htmlFor|for)=", m.group(2) or ""):
                 fid_ = idm.group(1) if idm else (_slug(m.group(3)) or f"{Path(f.file or 'x').stem.lower()}-{ln}")
+                for_ = "htmlFor" if is_jsx(f.file) else "for"
                 out = [Edit(finding_id=f.id, line=ln - back, old=m.group(0),
-                            new=f'<label{m.group(2) or ""} htmlFor="{fid_}">{m.group(3)}</label>',
+                            new=f'<label{m.group(2) or ""} {for_}="{fid_}">{m.group(3)}</label>',
                             why="Native <label htmlFor>: the visible text names the field, and clicking it focuses the field.")]
                 if not idm:
                     out.append(Edit(finding_id=f.id, line=ln, old=anchor, new=anchor.replace(tag.group(0), f'{tag.group(0)} id="{fid_}"', 1),
@@ -208,12 +213,18 @@ def rule_edits(f: Finding, text: str) -> list[Edit] | str:
                 return out
         return "no visible label next to the field: needs the LLM fixer"
     if f.rule in ("lang-mismatch", "dir-missing"):
-        m = re.search(r"<main\b", line)
+        m = re.search(r"<(main|body|html)\b", line)
         if not m:
-            return "content root is not a <main> on this line"
+            return "content root is not a <main>/<body>/<html> on this line"
         lang = f.data.get("content_lang", "ar")
+        open_tag = line[m.start(): (tag_end(line, m.start()) if tag_end(line, m.start()) > 0 else m.end())]
+        if re.search(r'\s(lang|dir)="', open_tag):   # replace the wrong values instead of adding duplicates
+            new = re.sub(r'\s(lang|dir)="[^"]*"', "", open_tag)
+            new = new.replace(m.group(0), f'{m.group(0)} lang="{lang}"' + (' dir="rtl"' if lang == "ar" else ""), 1)
+            return [Edit(finding_id=f.id, line=ln, old=open_tag, new=new,
+                         why=f"Declare the content language ({lang}) and direction so screen readers switch voice.")]
         attrs = f'lang="{lang}"' + (' dir="rtl"' if lang == "ar" else "")
-        return [Edit(finding_id=f.id, line=ln, old="<main", new=f"<main {attrs}",
+        return [Edit(finding_id=f.id, line=ln, old=m.group(0), new=f"{m.group(0)} {attrs}",
                      why=f"Declare the content language ({lang}) and direction so screen readers switch voice.")]
     if f.rule == "status-not-announced":
         m = re.search(r"<(p|div|span|output)\b", line)
@@ -222,6 +233,8 @@ def rule_edits(f: Finding, text: str) -> list[Edit] | str:
         return [Edit(finding_id=f.id, line=ln, old=m.group(0), new=f'{m.group(0)} role="status"',
                      why="Status message region: confirmations and errors are read aloud without moving focus.")]
     if f.rule == "keyboard-trap":
+        if not is_jsx(f.file):
+            return "keyboard trap in an HTML template: the Escape handler rule is JSX-only, human fix"
         close = sorted(set(re.findall(r"onClick=\{(\w*[Cc]lose\w*)\}", text)))
         if len(close) != 1:
             return "keyboard trap: no single close function (onClick={…close…}) to call on Escape: human fix"
@@ -275,6 +288,10 @@ def _image_part(f: Finding) -> list[dict[str, Any]]:
 
 def _prompt(file: str, text: str, findings: list[Finding], mem: RepoMemory, state: RunState) -> list[dict[str, Any]]:
     parts: list[dict[str, Any]] = [{"type": "text", "text": f"Project conventions: {mem.data.get('conventions')}\n\nFile {file}:\n{numbered(text)}"}]
+    if not is_jsx(file):
+        parts.append({"type": "text", "text": "This file is an HTML template (plain HTML or Angular), not JSX: the same rules apply to its "
+                      "HTML attributes; write class= and for= (not className/htmlFor), and never touch (event) handlers, "
+                      "[bindings], *directives or {{ interpolations }}."})
     for f in findings:
         parts.append({"type": "text", "text": (
             f"Finding {f.id}: rule {f.rule} (WCAG {', '.join(f.wcag)}), impact {f.impact}, line {f.line}, pages {f.pages}.\n"

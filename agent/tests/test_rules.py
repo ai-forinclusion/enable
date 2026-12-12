@@ -80,3 +80,56 @@ def test_other_handler_changes_still_rejected():
                 "onKeyDown={trap} onFocus={onClose}"):
         r = guardrails.check(F, MODAL, MODAL.replace("onKeyDown={trap}", bad))
         assert not r["ok"], bad
+
+
+# --- plain HTML and Angular templates ---------------------------------------------------
+H = "demo-app/src/app/form.component.html"
+
+
+def fix_html(rule: str, line: int, src: str, **data) -> str:
+    edits = rule_edits(Finding(id="f", rule=rule, source="axe", file=H, line=line, data=data), src)
+    assert isinstance(edits, list), edits
+    out, errs = apply_edits(src, edits)
+    assert not errs, errs
+    verdict = guardrails.check(H, src, out)
+    assert verdict["ok"], verdict["problems"]
+    return out
+
+
+ANGULAR = """<form [formGroup]="form" (ngSubmit)="save()">
+  <span class="field-title">Numéro de CIN</span>
+  <input formControlName="cin" type="text">
+  <div class="btn" (click)="save()">
+    Valider {{ step }}
+  </div>
+  @if (done) { <p class="ok">Inscription enregistrée</p> }
+</form>
+"""
+
+
+def test_angular_label_uses_for_not_htmlfor():
+    out = fix_html("label", 3, ANGULAR)
+    assert '<label class="field-title" for="numero-de-cin">' in out and '<input id="numero-de-cin" formControlName="cin"' in out
+
+
+def test_angular_clickable_div_keeps_click_binding():
+    out = fix_html("clickable-not-focusable", 4, ANGULAR)
+    assert '<button type="button" class="btn" (click)="save()">\n    Valider {{ step }}\n  </button>' in out
+
+
+def test_plain_html_lang_on_html_element():
+    out = fix_html("lang-mismatch", 2, "<!doctype html>\n<html lang=\"fr\">\n<body><p>نص</p></body>\n</html>\n", content_lang="ar")
+    assert '<html lang="ar" dir="rtl">' in out and out.count("lang=") == 1
+
+
+def test_html_guardrails_reject_logic_changes():
+    for name, bad in (("handler", ANGULAR.replace('(click)="save()"', '(click)="delete()"')),
+                      ("binding", ANGULAR.replace('[formGroup]="form"', '[formGroup]="other"')),
+                      ("text", ANGULAR.replace("Valider", "Envoyer")),
+                      ("element", ANGULAR.replace('<p class="ok">', '<p class="ok"><b>!</b>')),
+                      ("control flow", ANGULAR.replace("@if (done)", "@if (!done)")),
+                      ("aria-hidden", ANGULAR.replace('type="text"', 'type="text" aria-hidden="true"')),
+                      ("script", "<p>x</p><script>a()</script>".replace("a()", "b()"))):
+        before = "<p>x</p><script>a()</script>" if name == "script" else ANGULAR
+        assert not guardrails.check(H, before, bad)["ok"], name
+    assert guardrails.check(H, ANGULAR, ANGULAR.replace('type="text"', 'type="text" aria-label="CIN"'))["ok"]

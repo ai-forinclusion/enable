@@ -11,10 +11,12 @@ from __future__ import annotations
 
 import asyncio
 import os
+import shlex
 import shutil
 import signal
 import socket
 import subprocess
+import sys
 import tempfile
 import time
 from collections import Counter
@@ -39,11 +41,18 @@ WT = HOME / ".a11y-tmp" / "worktree"   # outside the checked repo, so it never s
 LAYOUT_TOLERANCE_PX = 4
 RENAMED_SIZE_TOLERANCE_PX = 12
 
-JS_BOXES = """() => Array.from(document.querySelectorAll('[data-src]')).filter(el => {
-  const s = getComputedStyle(el); return s.display !== 'none' && s.visibility !== 'hidden'; })
-  .map(el => { const r = el.getBoundingClientRect();
-    return { src: el.getAttribute('data-src'), tag: el.tagName.toLowerCase(),
-             box: [r.x, r.y, r.width, r.height].map(Math.round) }; })"""
+# Elements are keyed by data-src; an app built without it is keyed by DOM position (child indices), which a
+# div → button rename keeps and an added/removed element changes.
+JS_BOXES = """() => { document.getAnimations().forEach(a => { try { a.cancel(); } catch (e) {} });   // looping motion would move boxes between two measures
+  const tagged = document.querySelectorAll('[data-src]');
+  const els = tagged.length ? Array.from(tagged)
+    : Array.from(document.body.querySelectorAll('*')).filter(el => !['SCRIPT', 'STYLE', 'NOSCRIPT', 'TEMPLATE'].includes(el.tagName));
+  const path = el => { const p = []; for (let e = el; e && e !== document.body; e = e.parentElement)
+    p.unshift(Array.prototype.indexOf.call(e.parentElement.children, e)); return 'path:' + p.join('/'); };
+  return els.filter(el => { const s = getComputedStyle(el); return s.display !== 'none' && s.visibility !== 'hidden'; })
+    .map(el => { const r = el.getBoundingClientRect();
+      return { src: tagged.length ? el.getAttribute('data-src') : path(el), tag: el.tagName.toLowerCase(),
+               box: [r.x, r.y, r.width, r.height].map(Math.round) }; }); }"""
 
 
 class CriticVerdict(BaseModel):
@@ -106,25 +115,51 @@ def _port_open(port: int) -> bool:
     return False
 
 
-class Server:
-    """`vite preview` in its own process group, so stopping it really frees the port."""
+def eol(path: Path) -> str:
+    """The file's own line ending: patches and rewrites must keep it (a CRLF patch never applies to an LF file)."""
+    return "\r\n" if path.exists() and b"\r\n" in path.read_bytes() else "\n"
 
-    def __init__(self, app_dir: Path, port: int) -> None:
+
+def command(app_dir: Path, line: str) -> list[str]:
+    """A config command line → argv; the program is taken from the app's node_modules/.bin first (vite, next, ng, http-server…)."""
+    argv = shlex.split(line, posix=not WINDOWS)
+    local = app_dir / "node_modules" / ".bin" / (argv[0] + (".cmd" if WINDOWS else ""))
+    return [str(local) if local.exists() else tool(argv[0]), *argv[1:]]
+
+
+def build_command(app_dir: Path, config: dict[str, Any]) -> list[str] | None:
+    """`build` in a11y.config.json (default "npm run build"); null or "" for a site with nothing to build (plain HTML)."""
+    line = config.get("build", "npm run build")
+    return command(app_dir, line) if line else None
+
+
+def serve_command(app_dir: Path, port: int, config: dict[str, Any]) -> list[str]:
+    """`static_dir`: serve that folder (plain HTML, Angular/React builds); `serve`: any command with {port} (e.g. next start);
+    neither: vite preview (the demo app)."""
+    if config.get("static_dir") is not None:
+        return [sys.executable, "-m", "a11y_agent.static_server", str(app_dir / config["static_dir"]), str(port)]
+    return command(app_dir, (config.get("serve") or "vite preview --port {port} --strictPort").replace("{port}", str(port)))
+
+
+class Server:
+    """The app's preview server in its own process group, so stopping it really frees the port."""
+
+    def __init__(self, app_dir: Path, port: int, config: dict[str, Any] | None = None) -> None:
         self.port = port
         if _port_open(port):
             raise RuntimeError(f"port {port} already in use")
-        vite = app_dir / "node_modules" / ".bin" / ("vite.cmd" if WINDOWS else "vite")
+        argv = serve_command(app_dir, port, config or {})
         group: dict[str, Any] = {"creationflags": subprocess.CREATE_NEW_PROCESS_GROUP} if WINDOWS else {"start_new_session": True}  # type: ignore[attr-defined]  # Windows-only
-        self.p = subprocess.Popen([str(vite), "preview", "--port", str(port), "--strictPort"], cwd=app_dir,
+        self.p = subprocess.Popen(argv, cwd=app_dir,
                                   stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, env=app_env(), **group)
-        for _ in range(150):
+        for _ in range(600):   # next start / ng serve can take a while
             if _port_open(port):
                 return
             if self.p.poll() is not None:
                 break
             time.sleep(0.1)
         self.terminate()
-        raise RuntimeError(f"preview did not start on :{port}")
+        raise RuntimeError(f"preview did not start on :{port} ({' '.join(argv)})")
 
     def terminate(self) -> None:
         if WINDOWS:   # vite.cmd → cmd.exe → node: kill the whole tree or node keeps the port
@@ -180,7 +215,7 @@ class Sandbox:
         """Mirror the working tree's app sources (not node_modules/dist) into the worktree."""
         src = ROOT / self.c["app_dir"]
         for item in src.iterdir():
-            if item.name in ("node_modules", "dist"):
+            if item.name in ("node_modules", "dist", ".next", ".angular", "out"):
                 continue
             dst = self.app / item.name
             if dst.is_dir() and not dst.is_symlink():
@@ -203,11 +238,11 @@ class Sandbox:
             new, errs = apply_edits(path.read_text(encoding="utf-8"), edits)
             if errs:
                 return f"{file}: edits conflict: {'; '.join(errs)}"
-            path.write_text(new, encoding="utf-8")
+            path.write_text(new, encoding="utf-8", newline=eol(path))
         return None
 
     def apply(self, unit: Unit, check_only: bool = False) -> str | None:
-        with tempfile.NamedTemporaryFile("w", suffix=".patch", delete=False, encoding="utf-8") as f:
+        with tempfile.NamedTemporaryFile("w", suffix=".patch", delete=False, encoding="utf-8", newline=eol(WT / unit.file)) as f:
             f.write(unit.diff)
         try:
             chk = subprocess.run(["git", "apply", "--check", "--recount", f.name], cwd=WT, capture_output=True, text=True, encoding="utf-8")
@@ -222,14 +257,18 @@ class Sandbox:
 
     def build(self) -> str | None:
         env = app_env(A11Y_DATA_SRC="1")
-        r = subprocess.run([tool("npm"), "run", "build"], cwd=self.app, env=env, capture_output=True, text=True, encoding="utf-8", errors="replace")
+        argv = build_command(self.app, self.c)
+        if argv is None:
+            return None
+        r = subprocess.run(argv, cwd=self.app, env=env, capture_output=True, text=True, encoding="utf-8", errors="replace")
         return None if r.returncode == 0 else "build failed: " + (r.stdout + r.stderr).strip()[-1500:]
 
     def serve(self, port: int) -> "Server":
-        return Server(self.app, port)
+        return Server(self.app, port, self.c)
 
     def patch(self) -> str:
-        return subprocess.run(["git", "diff", "--", self.c["app_dir"]], cwd=WT, capture_output=True, text=True, encoding="utf-8").stdout
+        # bytes, not text mode: keep each file's own line endings in the patch
+        return subprocess.run(["git", "diff", "--", self.c["app_dir"]], cwd=WT, capture_output=True).stdout.decode("utf-8")
 
     def remove(self) -> None:
         self._unlink()

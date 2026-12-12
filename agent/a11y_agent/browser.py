@@ -13,6 +13,14 @@ CANDIDATES = [
 ]
 
 
+# Page helper used by every DOM snippet: where an element comes from in the source. The data-src tag when the
+# build added one (React + babel-plugin-data-src); else "html:<opening tag>text", which the locator searches for
+# in the source files (plain HTML, Angular templates, React built without the plugin, e.g. Next.js).
+SRC_HELPER = """window.__src = (el) => { if (!el) return null;
+  const host = el.closest('[data-src]'); if (host) return host.getAttribute('data-src');
+  const h = el.outerHTML; return 'html:' + h.slice(0, h.indexOf('>') + 1) + (el.innerText || '').trim().slice(0, 60); };"""
+
+
 async def launch(pw: Playwright) -> Browser:
     if os.environ.get("CHROME_PATH"):
         return await pw.chromium.launch(executable_path=os.environ["CHROME_PATH"])

@@ -3,409 +3,468 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>A11y Agent</title>
-<meta name="claude:search" content="Site de vente d'A11y Agent, un agent qui teste chaque pull request comme une personne aveugle ou au clavier, corrige les barrières sûres et ouvre une PR brouillon vérifiée. On y lit le fonctionnement par onglets, des mesures, une grille de fonctionnalités sur fond sombre, les offres Gratuit, Team et Enterprise, et on obtient une clé d'essai. Page produit SaaS de style outil développeur, gros titre centré.">
-<meta name="description" content="A11y Agent teste chaque pull request comme une personne aveugle ou au clavier, corrige les barrières sûres et prouve le résultat. Arabe et français, RTL compris.">
+<title>Qally · site vitrine</title>
+<meta name="claude:search" content="Site vitrine de Qally, un agent CI/CD qui teste chaque pull request comme une personne aveugle ou au clavier et ouvre une PR corrigée. Style blanc épuré à la Stripe : grand titre centré, maquette de pull request animée avec curseur, étapes du pipeline, cartes de fonctionnalités noires et violettes, tableau de bord filtrable, tarifs, essai et FAQ.">
+<meta name="description" content="Qally teste chaque pull request comme une personne aveugle, au clavier seul, malvoyante ou dyslexique, corrige les barrières sûres et ouvre une PR brouillon vérifiée.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700;800&family=Geist+Mono:wght@400;500&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Atkinson+Hyperlegible:wght@400;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Poppins:wght@500;600;700&family=IBM+Plex+Sans+Arabic:wght@500;600&display=swap">
 <style>
-:root{--sans:Geist,"IBM Plex Sans Arabic",system-ui,"Segoe UI",Arial,sans-serif;--mono:"Geist Mono",ui-monospace,Consolas,monospace;color-scheme:light dark;--bg:light-dark(#ffffff,#0f0f12);--ink:light-dark(#131316,#f4f4f6);--mute:light-dark(#5e5f6e,#a1a1ad);--line:light-dark(#e6e6eb,#26262c);--dot:light-dark(#d9d9e0,#2b2b33);--soft:light-dark(#f7f7f8,#16161a);--card:light-dark(#ffffff,#18181c);--acc:light-dark(#5b47f5,#9b8cff);--ok:light-dark(#0a7a3d,#5fd38f);--bad:light-dark(#b3261e,#ff8a80)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root{
+  --bg:#fff;--soft:#f5f5f7;--line:#e7e7ea;--ink:#0b0b0f;--mute:#55565f;
+  --acc:#5b34e0;--acc-2:#4f2bd1;--acc-soft:#f1edff;--on-acc:#fff;
+  --bad:#c4271b;--bad-soft:#fdeceb;--ok:#157347;--ok-soft:#e8f5ee;
+  --card:#fff;--shadow:0 1px 2px rgba(11,11,15,.04),0 12px 32px -12px rgba(11,11,15,.12);
+  --head:"Poppins",system-ui,sans-serif;--body:"Inter","IBM Plex Sans Arabic",system-ui,sans-serif;--mono:"JetBrains Mono",ui-monospace,Consolas,monospace;
+  --ease:cubic-bezier(.2,.7,.2,1);color-scheme:light}
+:root[data-theme=dark]{--bg:#0b0b0f;--soft:#141419;--line:#26262d;--ink:#f5f5f7;--mute:#a1a1aa;--acc:#a996ff;--acc-2:#c3b6ff;--acc-soft:#1d1833;--on-acc:#0b0b0f;--bad:#ff8a80;--bad-soft:#2a1210;--ok:#6fdc9c;--ok-soft:#0f2a1b;--card:#17171c;--shadow:0 1px 2px rgba(0,0,0,.5);color-scheme:dark}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0b0b0f;--soft:#141419;--line:#26262d;--ink:#f5f5f7;--mute:#a1a1aa;--acc:#a996ff;--acc-2:#c3b6ff;--acc-soft:#1d1833;--on-acc:#0b0b0f;--bad:#ff8a80;--bad-soft:#2a1210;--ok:#6fdc9c;--ok-soft:#0f2a1b;--card:#17171c;--shadow:0 1px 2px rgba(0,0,0,.5);color-scheme:dark}}
 *{box-sizing:border-box;min-width:0}
-html{scroll-padding-top:96px}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 var(--sans);overflow-x:clip;-webkit-font-smoothing:antialiased}
-a{color:inherit}
-:focus-visible{outline:3px solid var(--acc);outline-offset:3px;border-radius:6px}
-h1,h2,h3{margin:0 0 .35em;letter-spacing:-.035em;line-height:1.05;font-weight:800}
-h1{font-size:clamp(38px,6vw,74px)}h2{font-size:clamp(30px,4.2vw,48px)}h3{font-size:17px;letter-spacing:-.01em;font-weight:700}
-p{margin:0 0 1em}
-code,.mono{font-family:var(--mono)}
-.wrap{max-width:1240px;margin-inline:auto;padding-inline:max(4vw,16px)}
-.band{padding-block:clamp(48px,7vw,104px)}
-.center{text-align:center}.center p{margin-inline:auto}
-.eyebrow{color:var(--acc);font-weight:600;margin-bottom:12px}
-.sub{font-size:clamp(17px,1.6vw,21px);color:var(--mute);max-width:46ch}
+html{scroll-padding-top:90px}
+body{margin:0;background:var(--bg);color:var(--ink);transition:background-color .35s,color .35s;font:17px/1.6 var(--body);overflow-x:clip;-webkit-font-smoothing:antialiased}
+h1,h2,h3{font-family:var(--head);margin:0 0 .4em;line-height:1.08;letter-spacing:-.025em;font-weight:600}
+h1{font-size:clamp(42px,7vw,88px);letter-spacing:-.035em}h2{font-size:clamp(32px,4.4vw,56px)}h3{font-size:22px;letter-spacing:-.01em}
+p{margin:0 0 1em}a{color:inherit}code{font-family:var(--mono)}
+:where(a,button,input,select,textarea,summary,[tabindex]):focus-visible{outline:3px solid var(--acc);outline-offset:3px;border-radius:8px}
+.wrap{max-width:1200px;margin-inline:auto;padding-inline:max(4vw,20px)}
+.band{padding-block:clamp(72px,10vw,140px)}
+.center{text-align:center}
+.lede{font-size:clamp(18px,1.8vw,22px);color:var(--mute);max-width:58ch;margin-inline:auto}
 .small{font-size:14px;color:var(--mute)}
-.skip{position:absolute;left:-999px;top:8px;background:var(--acc);color:#fff;padding:10px 14px;z-index:9}.skip:focus{left:8px}
-.announce{background:#131316;color:#fff;text-align:center;font-weight:600;font-size:15px;padding:11px 16px}
-.announce a{color:#fff;text-decoration:none;margin-left:14px;padding-left:14px;border-left:1px solid #3a3a42}
-header{position:sticky;top:10px;z-index:6;padding-inline:max(4vw,16px);margin-top:10px}
-nav{max-width:1240px;margin:auto;display:flex;align-items:center;gap:6px 22px;flex-wrap:wrap;padding:10px 18px;border:1px solid var(--line);border-radius:14px;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px);box-shadow:0 1px 2px rgba(0,0,0,.04)}
-nav a{text-decoration:none;font-weight:600;font-size:15px;padding:8px 0}
-nav .brand{display:flex;align-items:center;gap:8px;font-size:19px;font-weight:800;letter-spacing:-.03em;padding-right:18px;border-right:1px solid var(--line)}
-nav .links{display:flex;gap:22px;flex-wrap:wrap;margin-right:auto}
-nav .links a:hover{color:var(--acc)}
-nav .right{display:flex;gap:14px;align-items:center}
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:10px 18px;border-radius:10px;font:600 15px var(--sans);text-decoration:none;cursor:pointer;border:1px solid transparent}
-.btn.dark{background:var(--ink);color:var(--bg)}.btn.line{border-color:var(--line);background:var(--card);color:var(--ink)}
-.btn.acc{background:var(--acc);color:#fff}
-.hero{padding-top:clamp(56px,9vw,120px);padding-bottom:40px}
-.hero h1{max-width:17ch;margin-inline:auto}
-.hero{position:relative;isolation:isolate}
-.hero::before{content:"";position:absolute;inset:-60px 0 0;z-index:-1;pointer-events:none;
-  background:radial-gradient(600px 320px at 50% 18%,color-mix(in srgb,var(--acc) 16%,transparent),transparent 70%),
-  radial-gradient(circle,var(--dot) 1px,transparent 1.2px) 0 0/22px 22px;
-  -webkit-mask-image:linear-gradient(#000 35%,transparent 85%);mask-image:linear-gradient(#000 35%,transparent 85%)}
-.pillnew{display:inline-flex;align-items:center;gap:8px;margin-bottom:22px;padding:6px 14px 6px 6px;border:1px solid var(--line);border-radius:999px;background:var(--card);font-size:14px;font-weight:600;color:var(--ink);text-decoration:none}
-.pillnew b{background:var(--acc);color:#fff;border-radius:999px;padding:3px 9px;font-size:12px}
-.night .pillnew b,.pillnew b{color:#fff}
-.prc{max-width:860px;margin:44px auto 0;text-align:left;border:1px solid var(--line);border-radius:16px;background:var(--card);box-shadow:0 30px 60px -30px rgba(20,20,40,.35);overflow:hidden}
-.prc header{display:flex;align-items:center;gap:10px;padding:12px 16px;border-bottom:1px solid var(--line);background:var(--soft);font-size:14px}
-.prc header .av{width:24px;height:24px;border-radius:50%;background:var(--acc);display:grid;place-items:center;color:#fff;font-size:13px}
-.prc header span{color:var(--mute)}
-.prc .body{padding:16px 18px 6px}
-.prc .prc-t{font-size:16px;margin:0 0 10px;letter-spacing:-.01em}
-.prc table{width:100%;border-collapse:collapse;font-size:14px}
-.prc th{text-align:left;color:var(--mute);font-weight:600;padding:8px 10px;border-bottom:1px solid var(--line)}
-.prc td{padding:9px 10px;border-bottom:1px solid var(--line)}
-.prc tr:last-child td{border-bottom:0}
-.prc .ko{color:var(--bad);font-weight:600}.prc .okk{color:var(--ok);font-weight:600}
-.prc footer{padding:10px 18px 14px;font-size:13px;color:var(--mute)}
-.cmd{display:inline-flex;align-items:center;gap:10px;margin-top:26px;padding:6px 6px 6px 14px;border:1px solid var(--line);border-radius:14px;background:var(--card);box-shadow:0 6px 20px -10px rgba(19,19,22,.25);max-width:100%}
-.cmd code{font-size:15px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.cmd .dots{display:flex}.cmd .dots i{width:22px;height:22px;border-radius:50%;border:2px solid var(--card);margin-left:-6px;display:block}
-.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin-top:56px;border-top:1px dashed var(--dot);border-bottom:1px dashed var(--dot)}
-.stat{padding:26px 16px;text-align:center;border-left:1px dashed var(--dot)}.stat:first-child{border-left:0}
-.stat b{display:block;font-size:clamp(26px,3vw,34px);font-weight:700;letter-spacing:-.03em}
-.stat span{color:var(--mute);font-size:15px}
-.tabs{border:1px solid var(--line);border-radius:22px;background:var(--soft);padding:8px}
-.tablist{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
-.tab{min-height:48px;border:0;border-radius:14px;background:transparent;font:600 16px var(--sans);color:var(--ink);cursor:pointer;display:flex;align-items:center;justify-content:center;gap:10px}
-.tab::before{content:"";width:9px;height:9px;border-radius:50%;border:1.5px solid var(--mute)}
-.tab[aria-selected=true]{background:var(--card);box-shadow:0 2px 8px rgba(19,19,22,.08)}
-.tab[aria-selected=true]::before{background:var(--acc);border-color:var(--acc)}
-.panel{margin-top:8px;border-radius:16px;background:var(--card);border:1px solid var(--line);padding:clamp(18px,3vw,36px);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:clamp(18px,3vw,40px);align-items:center}
-.panel[hidden]{display:none}
-.panel p{color:var(--mute)}
-.shot{border:1px solid var(--line);border-radius:14px;background:var(--bg);box-shadow:0 20px 50px -24px rgba(19,19,22,.35);padding:18px;font-size:14px}
-.shot .head{display:flex;gap:8px;align-items:center;margin-bottom:12px;flex-wrap:wrap}
-.pill{font-size:12px;font-weight:600;padding:3px 9px;border-radius:99px;border:1px solid var(--line);color:var(--mute)}
-.chg{list-style:none;margin:18px 0 0;padding:0;display:grid;gap:8px;font-size:14px}
-.chg li{display:flex;gap:10px;align-items:baseline}
-.tg{flex:none;font:600 11px/1 var(--mono);padding:4px 7px;border-radius:6px;border:1px solid var(--line)}
-.tg.v{color:var(--ok)}.tg.i{color:var(--acc)}
-.ba{margin:0;border:1px solid var(--line);border-radius:14px;background:var(--bg);padding:14px}
-.ba-bar{display:flex;gap:6px;align-items:center;margin-bottom:12px}
-.ba-b{font:600 13px var(--sans,inherit);padding:7px 14px;border-radius:999px;border:1px solid var(--line);background:transparent;color:inherit;cursor:pointer}
-.ba-b[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-.ba-page{margin-inline-start:auto;font:13px var(--mono);color:var(--mute)}
-.ba img{display:block;width:100%;height:auto;border-radius:10px}
-.ba figcaption{font-size:12px;color:var(--mute);margin-top:8px}
-.say{display:grid;gap:6px;margin:0;padding:0;list-style:none;font-family:var(--mono);font-size:13px}
-.say li{padding:7px 10px;border-radius:8px;background:var(--soft)}
-.say .no{color:var(--bad)}.say .yes{color:var(--ok)}
-.keys{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 12px}
-.keys span{min-width:48px;height:44px;border-radius:9px;display:grid;place-items:center;border:1px solid var(--line);box-shadow:0 3px 0 var(--line);font:600 13px var(--sans);padding:0 10px}
-.keys .hit{border-color:var(--acc);color:var(--acc)}
-.diff{font:13px/1.6 var(--mono);background:#121216;color:#e6e6ee;padding:16px 18px!important;border:1px solid #26262c;border-radius:10px;padding:10px 12px;overflow-x:auto;white-space:pre;margin:0;max-width:100%}
-.diff .m{color:var(--bad)}.diff .p{color:var(--ok)}
-.checks{display:grid;gap:8px;margin:0;padding:0;list-style:none}
-.checks li{display:flex;justify-content:space-between;gap:12px;padding:9px 12px;border-radius:9px;background:var(--soft)}
-.checks b{color:var(--ok)}
-.night{background:#0f0f12;color:#f4f4f6;color-scheme:dark;--line:#27272e;--card:#18181c;--mute:#a1a1ad;--acc:#9b8cff;--soft:#1e1e23;--ok:#5fd38f;--bad:#ff8a80}
-.night .sub{color:#c9c9d2}
-.bento{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:48px;text-align:left}
-.cell{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:26px;display:flex;flex-direction:column;justify-content:flex-end;min-height:300px;overflow:hidden}
-.cell.wide{grid-column:span 2}
-.cell p{color:var(--mute);margin:0;font-size:15.5px}
-.art{flex:1;display:grid;place-items:center;margin-bottom:18px;min-height:130px}
-.ring{width:96px;height:96px;border-radius:50%;background:radial-gradient(circle at 50% 35%,#2a2a31,#151518);border:1px solid #33333b;display:grid;place-items:center;box-shadow:0 0 0 14px rgba(255,255,255,.02),0 10px 30px rgba(0,0,0,.5)}
-.boxes{display:flex;gap:9px}.boxes i{width:38px;height:46px;border-radius:8px;background:#121215;border:1px solid #2c2c33;box-shadow:inset 0 1px 0 #2f2f36}
-.boxes i.on{border-color:var(--acc);box-shadow:0 0 0 3px rgba(155,140,255,.18)}
-h1 .hl{color:var(--acc);white-space:nowrap}
-.kbwrap{display:flex;flex-direction:column;align-items:center;gap:14px}
-.tabkey{font:600 12px/1 var(--mono);color:#c9c9d2;border:1px solid #2c2c33;border-bottom-width:3px;border-radius:7px;padding:7px 10px;transition:border-color .25s}
-.boxes i{transition:border-color .2s,box-shadow .2s,transform .2s}
-/* Hover: the focus ring walks the boxes like Tab presses. Off when the visitor asks for reduced motion. */
-@media (hover:hover) and (prefers-reduced-motion:no-preference){
-.cell.kb:hover .boxes i{animation:tabstop 2.5s linear infinite}
-.cell.kb:hover .boxes i:nth-child(2){animation-delay:.5s}.cell.kb:hover .boxes i:nth-child(3){animation-delay:1s}
-.cell.kb:hover .boxes i:nth-child(4){animation-delay:1.5s}.cell.kb:hover .boxes i:nth-child(5){animation-delay:2s}
-.cell.kb:hover .boxes i.on{border-color:#2c2c33;box-shadow:inset 0 1px 0 #2f2f36}
-.cell.kb:hover .tabkey{border-color:var(--acc);animation:keypress .5s ease-out infinite}
-}
-@keyframes tabstop{0%,16%{border-color:var(--acc);box-shadow:0 0 0 3px rgba(155,140,255,.35);transform:translateY(-4px)}22%,100%{border-color:#2c2c33;box-shadow:inset 0 1px 0 #2f2f36;transform:none}}
-@keyframes keypress{0%{transform:translateY(2px);border-bottom-width:1px}30%,100%{transform:none;border-bottom-width:3px}}
-/* Every bento card plays its own short animation on hover. Off when the visitor asks for reduced motion. */
-.ring,.sw span,.flow span,.rtl{transition:transform .3s,box-shadow .3s,border-color .3s}
-@media (hover:hover) and (prefers-reduced-motion:no-preference){
-.cell{transition:border-color .3s,transform .3s}.cell:hover{border-color:#3a3a46;transform:translateY(-3px)}
-.cell.vox:hover .wave i{animation:bar .9s ease-in-out infinite;transform-origin:center}
-.cell.vox:hover .wave i:nth-child(2n){animation-delay:.15s}.cell.vox:hover .wave i:nth-child(3n){animation-delay:.3s}.cell.vox:hover .wave i:nth-child(5n){animation-delay:.45s}
-.cell.rtlc:hover .rtl{animation:rtlreveal 1.6s ease-out infinite}
-.cell.flowc:hover .flow span{animation:flowstep 3s linear infinite}
-.cell.flowc:hover .flow span:nth-of-type(2){animation-delay:.5s}.cell.flowc:hover .flow span:nth-of-type(3){animation-delay:1s}
-.cell.flowc:hover .flow span:nth-of-type(4){animation-delay:1.5s}.cell.flowc:hover .flow span:nth-of-type(5){animation-delay:2s}.cell.flowc:hover .flow span:nth-of-type(6){animation-delay:2.5s}
-.cell.swc:hover .sw span:first-child{transform:scale(.88) rotate(-4deg);opacity:.6}
-.cell.swc:hover .sw span:last-child{transform:scale(1.12);animation:glow 1.2s ease-in-out infinite}
-.cell.guard:hover .ring,.cell.lockc:hover .ring,.cell.docc:hover .ring{transform:scale(1.06);box-shadow:0 0 0 14px rgba(155,140,255,.08),0 10px 30px rgba(0,0,0,.5)}
-.cell.guard:hover .tick{stroke-dasharray:20;animation:draw 1.2s ease-out infinite}
-.cell.lockc:hover .shackle{animation:lock 1.4s ease-in-out infinite}
-.cell.docc:hover .lines{stroke-dasharray:10;animation:draw 1.4s ease-out infinite}
-}
-@keyframes bar{0%,100%{transform:scaleY(1)}50%{transform:scaleY(.35)}}
-@keyframes rtlreveal{0%{clip-path:inset(0 0 0 100%)}55%,100%{clip-path:inset(0 0 0 0)}}
-@keyframes flowstep{0%,14%{border-color:var(--acc);box-shadow:0 0 0 3px rgba(155,140,255,.3);color:#fff}20%,100%{border-color:#2c2c33;box-shadow:none}}
-@keyframes glow{0%,100%{box-shadow:0 0 0 0 rgba(155,140,255,.5)}50%{box-shadow:0 0 0 10px rgba(155,140,255,0)}}
-@keyframes draw{0%{stroke-dashoffset:20}60%,100%{stroke-dashoffset:0}}
-@keyframes lock{0%,100%{transform:translateY(-4px)}40%,70%{transform:translateY(0)}}
-.wave{display:flex;gap:4px;align-items:center;height:60px}.wave i{width:6px;border-radius:3px;background:#3a3a44}
-.wave i.l{background:var(--acc)}
-.sw{display:flex;gap:10px}.sw span{width:64px;height:64px;border-radius:12px;display:grid;place-items:end center;padding-bottom:6px;font:600 12px var(--sans)}
-.rtl{font:600 26px/1.3 var(--sans);direction:rtl;color:#e9e9ee;text-align:center}.rtl small{display:block;font-size:13px;color:var(--mute);direction:ltr}
-.flow{display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:center;font:13px var(--mono);color:#c9c9d2}
-.flow span{padding:8px 12px;border:1px solid #2c2c33;border-radius:9px;background:#121215}.flow em{font-style:normal;color:var(--acc)}
-.plans{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:40px;text-align:left}
-.plan{border:1px solid var(--line);border-radius:18px;padding:26px;display:flex;flex-direction:column;background:var(--card)}
-.plan.best{border-color:var(--acc);box-shadow:0 0 0 3px color-mix(in srgb,var(--acc) 18%,transparent)}
-.price{font-size:42px;font-weight:800;letter-spacing:-.04em;margin:8px 0 0}.price small{font-size:15px;font-weight:500;color:var(--mute);letter-spacing:0}
-.plan ul{padding:0;margin:18px 0 22px;list-style:none;flex:1;display:grid;gap:9px;align-content:start}
-.plan li{padding-left:24px;position:relative}.plan li::before{content:"";position:absolute;left:2px;top:.5em;width:11px;height:6px;border-left:2px solid var(--acc);border-bottom:2px solid var(--acc);transform:rotate(-45deg)}
-.plan .btn{width:100%}
-/* Pricing cards: a soft light follows the pointer, the card lifts. No movement with reduced motion. */
-.plan{position:relative;overflow:hidden;transition:transform .25s,border-color .25s,box-shadow .25s}
-.plan::after{content:"";position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .25s;
-  background:radial-gradient(260px circle at var(--mx,50%) var(--my,0%),color-mix(in srgb,var(--acc) 16%,transparent),transparent 70%)}
-.plan:hover::after{opacity:1}
-.plan>*{position:relative;z-index:1}
-@media (hover:hover) and (prefers-reduced-motion:no-preference){.plan:hover{transform:translateY(-6px);border-color:var(--acc);box-shadow:0 18px 40px -18px color-mix(in srgb,var(--acc) 45%,transparent)}}
-
-.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,4vw,64px);align-items:start}
-form{display:grid;gap:14px;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:26px;box-shadow:0 20px 50px -30px rgba(19,19,22,.35)}
-form h3{font-size:20px;text-align:center;margin-bottom:0}
-label{font-weight:600;font-size:14px;display:block;margin-bottom:6px}
-input,select,textarea{width:100%;font:16px var(--sans);padding:11px 12px;border:1px solid color-mix(in srgb,var(--mute) 55%,transparent);border-radius:9px;background:var(--bg);color:var(--ink);min-height:44px}
-.hint{font-size:13px;color:var(--mute);margin:6px 0 0}
-.out{border-radius:10px;padding:14px;background:var(--soft);border:1px solid var(--line)}
-.out code{display:block;font-size:12.5px;overflow-wrap:anywhere;margin:8px 0}
-.err{color:var(--bad);font-weight:600;margin:0}
-details{border-bottom:1px solid var(--line);padding:16px 0}summary{cursor:pointer;font-weight:700;font-size:18px;letter-spacing:-.01em}
-details p{margin:10px 0 0;color:var(--mute);max-width:72ch}
-.faq{max-width:860px;margin:40px auto 0}
-footer{border-top:1px dashed var(--dot)}
-footer .wrap{display:flex;gap:20px;flex-wrap:wrap;justify-content:space-between;padding-block:28px}
-@media(max-width:900px){.panel,.two{grid-template-columns:minmax(0,1fr)}.bento,.plans{grid-template-columns:minmax(0,1fr)}.cell.wide{grid-column:auto}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.stat:nth-child(3){border-left:0}.stat:nth-child(-n+2){border-bottom:1px dashed var(--dot)}.tablist{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:640px){nav .links{display:none}nav .brand{border-right:0;margin-right:auto}.announce a{display:block;border:0;margin:4px 0 0;padding:0}}
-@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
-
-/* Reading preferences: a personal display setting, not an accessibility fix */
-.prefs{position:relative}
-.prefs-btn{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:8px 12px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:600 14px var(--sans);cursor:pointer}
-.prefs-btn svg{flex:none}
-.prefs-pop{position:absolute;right:0;top:calc(100% + 8px);width:min(340px,86vw);background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:14px;box-shadow:0 18px 40px -18px rgba(0,0,0,.35);padding:16px;z-index:20;text-align:left}
-.prefs-pop h2{font-size:16px;margin:0 0 4px;letter-spacing:0}
-.prefs-pop .note{font-size:13px;color:var(--mute);margin:0 0 12px}
-.prefs-pop label{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:9px 0;border-top:1px solid var(--line);font-size:14px;font-weight:500;cursor:pointer}
-.prefs-pop input{width:20px;height:20px;accent-color:var(--acc);flex:none}
-.prefs-pop .reset{margin-top:10px;background:none;border:0;color:var(--acc);font:600 13px var(--sans);text-decoration:underline;cursor:pointer;padding:6px 0}
-html.pref-contrast{--mute:var(--ink);--line:light-dark(#6e6e7a,#8c8c98)}
-html.pref-contrast a{text-decoration:underline}
-html.pref-simple [data-simple]{font-size:1.05em}
-html.pref-spacing :is(p,li,label,summary,td,th,dd,figcaption){line-height:1.6!important;letter-spacing:.06em!important;word-spacing:.16em!important}
-html.pref-spacing p{margin-bottom:1.4em}
-html.pref-still *,html.pref-still *::before,html.pref-still *::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
-html.pref-font body,html.pref-font :is(h1,h2,h3,button,input,select,textarea){font-family:"Atkinson Hyperlegible",var(--sans)!important}
-/* Human audit and partners */
-.steps3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:32px;counter-reset:st;text-align:left}
-.steps3 li{list-style:none;border:1px solid var(--line);border-radius:16px;padding:22px;background:var(--card);counter-increment:st}
-.steps3 li::before{content:counter(st);display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--acc);color:#fff;font-weight:700;margin-bottom:10px}
-.steps3 h3{margin:0 0 6px;font-size:17px}.steps3 p{margin:0;color:var(--mute);font-size:15px}
-.who{display:inline-block;font:600 12px var(--mono);color:var(--acc);margin-bottom:6px}
-.partner{text-align:left;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:28px}
-.partner div{border:1px solid var(--line);border-radius:16px;padding:22px;background:var(--card)}
-.partner h3{margin:0 0 6px;font-size:17px}.partner p{margin:0;color:var(--mute);font-size:15px}
-@media (max-width:820px){.steps3,.partner{grid-template-columns:1fr}}
-@media (max-width:640px){.prefs-pop{position:fixed;left:12px;right:12px;top:150px;width:auto;max-height:calc(100vh - 170px);overflow:auto}}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:12px 24px;border-radius:999px;font:600 16px var(--body);text-decoration:none;cursor:pointer;border:1.5px solid transparent;transition:transform .2s var(--ease),background-color .2s,box-shadow .2s}
+.btn:hover{transform:translateY(-1px)}
+.btn-acc{background:var(--acc);color:var(--on-acc);box-shadow:0 8px 24px -10px var(--acc)}.btn-acc:hover{background:var(--acc-2)}
+.btn-ink{background:var(--ink);color:var(--bg)}
+.btn-line{border-color:var(--line);background:var(--card);color:var(--ink)}.btn-line:hover{border-color:var(--ink)}
+.btn svg{width:18px;height:18px}
+.pill{display:inline-flex;align-items:center;gap:6px;font:600 13px/1 var(--body);padding:6px 10px;border-radius:999px;white-space:nowrap}
+.pill svg{width:14px;height:14px}
+.p-bad{background:var(--bad-soft);color:var(--bad)}.p-ok{background:var(--ok-soft);color:var(--ok)}.p-acc{background:var(--acc-soft);color:var(--acc)}.p-gray{background:var(--soft);color:var(--mute)}
+.reveal{opacity:0;transform:translateY(24px);transition:opacity .8s var(--ease),transform .8s var(--ease)}.reveal.shown{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}.reveal{opacity:1;transform:none}}
 </style>
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <symbol id="mark" viewBox="-5 -8 256 256"><mask id="cut" maskUnits="userSpaceOnUse" x="-10" y="-10" width="270" height="270"><rect x="-10" y="-10" width="270" height="270" fill="#fff"/><circle cx="118" cy="118" r="58" fill="#000"/><line x1="160.9" y1="154" x2="209.9" y2="195.1" stroke="#000" stroke-width="12" stroke-linecap="round"/></mask><path mask="url(#cut)" fill="currentColor" d="M204.8 173A100 100 0 1 0 120 220L220 220Q230 220 223 213Z"/><path d="M80.4 104.3A40 40 0 0 1 114.5 78.2" fill="none" stroke="currentColor" stroke-width="9" stroke-linecap="round"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></symbol>
+  <symbol id="i-ok" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-pause" viewBox="0 0 24 24"><path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z" fill="currentColor"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5v14l11-7z" fill="currentColor"/></symbol>
+  <symbol id="i-pr" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="6" cy="6" r="3"/><circle cx="18" cy="18" r="3"/><path d="M6 9v12M13 6h3a2 2 0 0 1 2 2v7"/></g></symbol>
+</defs></svg>
+
+<style>
+.skip{position:absolute;left:-999px;top:10px;z-index:30;background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;font-weight:600}.skip:focus{left:10px}
+.top{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 85%,transparent);backdrop-filter:saturate(1.6) blur(14px);border-bottom:1px solid transparent;transition:border-color .3s}
+.top.scrolled{border-bottom-color:var(--line)}
+.top nav{display:flex;align-items:center;gap:32px;height:72px}
+.logo{display:flex;align-items:center;gap:10px;min-height:44px;font:700 22px var(--head);letter-spacing:-.03em;text-decoration:none}
+.logo svg{width:30px;height:30px;color:var(--acc)}
+.links{display:flex;gap:28px;margin-right:auto}
+.links a{text-decoration:none;font-weight:500;font-size:15px;color:var(--mute);padding:12px 0;display:inline-block;min-height:44px;transition:color .2s}.links a:hover{color:var(--ink)}
+.top .btn{min-height:44px;padding:10px 20px;font-size:15px}
+.contact{font-weight:500;font-size:15px;text-decoration:none;display:inline-flex;align-items:center;min-height:44px;padding:0 6px}
+.logo svg{flex:none}.btn{white-space:nowrap}
+.theme.menu-btn{display:none}.mnav{display:grid;padding:8px max(4vw,20px) 20px;border-bottom:1px solid var(--line);background:var(--bg);animation:pin .3s var(--ease)}.mnav[hidden]{display:none}.mnav a{min-height:48px;display:flex;align-items:center;text-decoration:none;font-weight:600;font-size:17px;border-bottom:1px solid var(--line)}
+.theme{width:44px;flex:none;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--ink);display:grid;place-items:center;cursor:pointer;transition:border-color .2s,transform .3s var(--ease)}
+.theme:hover{border-color:var(--ink)}
+.theme svg{width:20px;height:20px;grid-area:1/1;transition:transform .5s var(--ease),opacity .3s}
+.theme .sun{opacity:0;transform:rotate(-90deg) scale(.5)}
+.dark-on .theme .sun{opacity:1;transform:none}.dark-on .theme .moon{opacity:0;transform:rotate(90deg) scale(.5)}
+@media(max-width:820px){.links,.top .hide-m{display:none}.top nav{gap:10px}.top .theme.menu-btn{display:grid}.top nav .logo{margin-right:auto}}
+</style>
 <a class="skip" href="#main">Aller au contenu</a>
-<aside class="announce" aria-label="Annonce">Une ligne dans votre CI, une clé vérifiée hors ligne <a href="#trial">Essai Team 14 jours ▸</a></aside>
-<header>
-  <nav aria-label="Principale">
-    <a class="brand" href="#top"><svg width="24" height="24" viewBox="0 0 26 26" aria-hidden="true"><circle cx="13" cy="13" r="12" fill="#5b47f5"/><circle cx="13" cy="7" r="2.4" fill="#fff"/><path d="M7 11h12M13 11v5l-3.5 5M13 16l3.5 5" stroke="#fff" stroke-width="2.2" fill="none" stroke-linecap="round"/></svg>A11y Agent</a>
-    <div class="links"><a href="#product">Produit</a><a href="#features">Fonctionnalités</a><a href="#pricing">Tarifs</a><a href="#audit">Audit humain</a><a href="#partners">Partenaires</a><a href="#faq">FAQ</a></div>
-    <div class="right">
-      <div class="prefs">
-        <button type="button" class="prefs-btn" id="prefs-btn" aria-expanded="false" aria-controls="prefs-pop"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg>Lecture</button>
-        <div class="prefs-pop" id="prefs-pop" role="group" aria-labelledby="prefs-h" hidden>
-          <h2 id="prefs-h">Préférences de lecture</h2>
-          <p class="note">Ces réglages changent l'affichage pour vous seul, sur ce site. Ils ne rendent pas un site accessible : pour cela, il faut corriger son code. Le texte simplifié a été écrit par notre équipe.</p>
-          <label>Contraste renforcé <input type="checkbox" data-pref="contrast"></label>
-          <label>Texte plus espacé <input type="checkbox" data-pref="spacing"></label>
-          <label>Arrêter les animations <input type="checkbox" data-pref="still"></label>
-          <label>Police très lisible (Atkinson Hyperlegible) <input type="checkbox" data-pref="font"></label>
-          <label>Texte simplifié (phrases courtes, mots simples) <input type="checkbox" data-pref="simple"></label>
-          <button type="button" class="reset" id="prefs-reset">Tout réinitialiser</button>
-        </div>
-      </div>
-      <a href="#quote">Contact</a><a class="btn dark" href="#trial">Essai gratuit</a></div>
+<header class="top" id="top-bar">
+  <nav class="wrap" aria-label="Principale">
+    <a class="logo" href="#top"><svg aria-hidden="true"><use href="#mark"/></svg>Qally</a>
+    <div class="links"><a href="#how">Fonctionnement</a><a href="#features">Fonctionnalités</a><a href="#dashboard">Tableau de bord</a><a href="#pricing">Tarifs</a><a href="#faq">FAQ</a></div>
+    <a class="contact hide-m" href="#quote">Contact</a>
+    <button class="theme menu-btn" type="button" id="menu-btn" aria-expanded="false" aria-controls="mnav" aria-label="Menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+    <button class="theme" type="button" id="theme" aria-pressed="false" aria-label="Mode sombre"><svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg><svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></g></svg></button>
+    <a class="btn btn-ink" href="#trial">Essai gratuit</a>
   </nav>
+  <div class="mnav" id="mnav" hidden><a href="#how">Fonctionnement</a><a href="#features">Fonctionnalités</a><a href="#dashboard">Tableau de bord</a><a href="#pricing">Tarifs</a><a href="#faq">FAQ</a><a href="#quote">Contact</a></div>
 </header>
 
 <main id="main">
-<section class="hero center" id="top">
+<!-- HERO -->
+<style>
+.hero{position:relative;padding-top:clamp(64px,9vw,120px);text-align:center;isolation:isolate;overflow-x:clip}
+.hero::before{content:"";position:absolute;left:50%;top:42%;width:min(1100px,120vw);height:700px;transform:translateX(-50%);background:radial-gradient(ellipse at center,color-mix(in srgb,var(--acc) 30%,transparent) 0%,transparent 65%);filter:blur(60px);z-index:-1;pointer-events:none}
+.lens{position:absolute;left:0;top:0;width:150px;height:150px;border-radius:50%;pointer-events:none;z-index:4;opacity:0;will-change:transform}
+.lens-glass{position:absolute;inset:0;border-radius:50%;overflow:hidden;background:var(--bg);box-shadow:0 0 0 6px var(--acc),0 18px 40px -10px rgba(40,20,120,.45)}
+.lens-copy{position:absolute;left:0;top:0;margin:0;text-align:center;transform-origin:0 0}
+.lens-copy em{font-style:normal;color:var(--acc)}
+.lens::before{content:"";position:absolute;left:24px;top:20px;width:44px;height:44px;border-radius:50%;border:5px solid transparent;border-top-color:color-mix(in srgb,var(--acc) 55%,transparent);border-left-color:color-mix(in srgb,var(--acc) 55%,transparent);transform:rotate(10deg);z-index:2}
+.lens::after{content:"";position:absolute;width:56px;height:14px;border-radius:8px;background:var(--acc);left:128px;top:136px;transform:rotate(45deg);transform-origin:0 50%}
+.logo svg{transition:transform .5s var(--ease)}
+.logo.emit svg{transform:rotate(-18deg) scale(1.15)}
+.badge-new{display:inline-flex;align-items:center;gap:10px;min-height:44px;padding:5px 14px 5px 5px;border:1px solid var(--line);border-radius:999px;background:var(--card);font-size:14px;font-weight:500;text-decoration:none;margin-bottom:28px;transition:border-color .2s}
+.badge-new:hover{border-color:var(--ink)}
+.badge-new b{background:var(--ink);color:var(--bg);border-radius:999px;padding:4px 10px;font-size:12px;font-weight:600}
+.badge-new svg{width:14px;height:14px}
+.hero h1{max-width:15ch;margin-inline:auto}
+.hero h1 em{font-style:normal;color:var(--acc)}
+.hero .lede{margin-top:20px}
+.cta{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:36px}
+.cmd{display:inline-flex;align-items:center;gap:6px;margin-top:20px;padding:6px 6px 6px 18px;border:1px solid var(--line);border-radius:999px;background:var(--card);max-width:100%}
+.cmd code{font-size:14px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cmd button{font:600 14px var(--body);min-height:44px;padding:0 14px;border-radius:999px;border:0;background:var(--soft);color:var(--ink);cursor:pointer}
+/* maquette PR animée */
+.stage{position:relative;max-width:1040px;margin:64px auto 0;text-align:left}
+.win{background:var(--card);border:1px solid var(--line);border-radius:20px;box-shadow:0 40px 80px -30px rgba(40,20,120,.35),0 0 0 8px color-mix(in srgb,var(--card) 60%,transparent);overflow:hidden}
+.win-bar{display:flex;align-items:center;gap:12px;padding:14px 18px;border-bottom:1px solid var(--line);font-size:14px}
+.win-bar .dots{display:flex;gap:7px}.win-bar .dots i{width:11px;height:11px;border-radius:50%;background:var(--line)}
+.win-bar .path{font-family:var(--mono);color:var(--mute);margin-right:auto}
+.win-bar button{display:inline-flex;align-items:center;gap:6px;font:600 14px var(--body);min-height:44px;padding:0 12px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+.win-bar button svg{width:14px;height:14px}
+.win-body{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);min-height:380px}
+.pr{padding:26px 28px;border-right:1px solid var(--line)}
+.pr-head{display:flex;align-items:center;gap:12px;margin-bottom:18px;flex-wrap:wrap}
+.pr-head .mt{font:600 20px var(--head);letter-spacing:-.01em}
+.run{margin-left:auto;display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:0 16px;border-radius:999px;background:var(--acc);color:var(--on-acc);font:600 14px var(--body);transition:transform .15s,box-shadow .2s}
+.run.press{transform:scale(.94);box-shadow:0 0 0 6px color-mix(in srgb,var(--acc) 25%,transparent)}
+.run svg{width:16px;height:16px}
+.persona{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:12px;padding:14px 0;border-top:1px solid var(--line);font-size:15px}
+.persona .who{font-weight:600}.persona .why{display:block;font-size:13px;color:var(--mute);font-weight:400}
+.persona .st{position:relative;display:grid}
+.persona .st>span{grid-area:1/1;justify-self:end;transition:opacity .35s,transform .35s var(--ease)}
+.persona .st .p-ok{opacity:0;transform:translateY(8px)}
+.persona.done .st .p-bad{opacity:0;transform:translateY(-8px)}
+.persona.done .st .p-ok{opacity:1;transform:none}
+.persona.scan{background:linear-gradient(90deg,transparent,var(--acc-soft),transparent) 0 0/200% 100%;animation:sweep .7s linear}
+@keyframes sweep{from{background-position:100% 0}to{background-position:-100% 0}}
+.preview{padding:26px 28px;background:var(--soft);display:grid;align-content:start;gap:12px}
+.preview .t{font:600 15px var(--head)}
+.f-lbl{font-size:13px;font-weight:600;height:0;opacity:0;overflow:hidden;transition:height .4s var(--ease),opacity .4s}
+.f-inp{height:44px;border:1.5px solid var(--line);border-radius:10px;background:var(--card);padding:0 12px;display:flex;align-items:center;font-size:14px;color:var(--mute)}
+.f-hint{font-size:12px;color:#b9b9c0;transition:color .4s}
+.f-btn{height:44px;border-radius:10px;display:grid;place-items:center;font-weight:600;font-size:14px;background:#b7a8f5;color:#fff;transition:background-color .4s}
+.preview.fixed .f-lbl{height:18px;opacity:1}.preview.fixed .f-hint{color:var(--mute)}.preview.fixed .f-btn{background:var(--acc);color:var(--on-acc)}
+.ring{transition:border-color .4s,text-decoration-color .4s,outline-color .4s}
+.f-inp.ring{border-color:var(--bad);border-style:dashed}
+.f-hint.ring{align-self:flex-start;text-decoration:underline wavy var(--bad);text-decoration-thickness:1.5px;text-underline-offset:4px}
+.f-btn.ring{outline:2px dashed var(--bad);outline-offset:-6px}
+.preview.fixed .f-inp.ring{border-color:var(--line);border-style:solid}
+.preview.fixed .f-hint.ring{text-decoration-color:transparent}
+.preview.fixed .f-btn.ring{outline-color:transparent}
+.toast{position:absolute;left:50%;bottom:-22px;transform:translate(-50%,16px);opacity:0;display:flex;align-items:center;gap:10px;background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:14px;font-size:14px;font-weight:500;box-shadow:var(--shadow);transition:opacity .4s,transform .5s var(--ease);white-space:nowrap}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.toast svg{width:18px;height:18px;color:var(--ok)}
+.cursor{position:absolute;left:0;top:0;width:26px;height:26px;pointer-events:none;z-index:5;transform:translate(var(--cx,70%),var(--cy,320px));transition:transform 1s var(--ease);filter:drop-shadow(0 3px 6px rgba(0,0,0,.25))}
+@media(max-width:820px){.win-body{grid-template-columns:minmax(0,1fr)}.pr{border-right:0;border-bottom:1px solid var(--line)}.cursor{display:none}.toast{white-space:normal;width:90%}}
+</style>
+<section class="hero" id="top">
+  <div class="lens" id="lens" aria-hidden="true"><div class="lens-glass"><div class="lens-copy" id="lens-copy"></div></div></div>
   <div class="wrap">
-    <a class="pillnew" href="#features"><b>Nouveau</b> Persona attention et dyslexie ▸</a>
-    <h1>Chaque pull request, testée par ceux que <span class="hl">vos tests oublient</span>.</h1>
-    <p class="sub" style="margin-top:18px" data-simple="Notre agent teste votre site comme une personne handicapée. Il répare ce qui est sûr. Il vous montre la preuve. Il parle arabe et français.">Un agent fait la vraie tâche comme une personne aveugle, au clavier seul, malvoyante ou dyslexique. Il corrige les barrières sûres et ouvre une PR brouillon avec la preuve. Arabe et français, RTL compris.</p>
-    <div class="cmd"><span class="dots" aria-hidden="true"><i style="background:#5b47f5;margin-left:0"></i><i style="background:#131316"></i><i style="background:#0a7a3d"></i></span>
-      <code id="cmd-text">uses: ai-forinclusion/enable@v1</code>
-      <button class="btn dark" type="button" id="copy-cmd">Copier</button></div>
-    <div class="stats" role="list">
-      <div class="stat" role="listitem"><b>8 / 8</b><span>parcours bloqués avant, réussis après</span></div>
-      <div class="stat" role="listitem"><b>13</b><span>correctifs vérifiés et gardés</span></div>
-      <div class="stat" role="listitem"><b>68 s</b><span>cycle complet, build compris</span></div>
-      <div class="stat" role="listitem"><b>0</b><span>fusion sans un humain</span></div>
-    </div>
-    <p class="small" style="margin-top:12px">Mesuré sur notre application de démonstration (inscription en français, facture en arabe).</p>
-    <div class="prc" role="figure" aria-label="Exemple de commentaire de l'agent sur une pull request">
-      <header><span class="av" aria-hidden="true">♿</span><b>a11y-agent</b><span>a commenté la PR #2 · Inscription 2027</span></header>
-      <div class="body"><h2 class="prc-t">4 personas ont tenté l'inscription</h2>
-        <table><thead><tr><th scope="col">Persona</th><th scope="col">Avant</th><th scope="col">Après les correctifs</th></tr></thead><tbody>
-          <tr><td>Aveugle (lecteur d'écran)</td><td class="ko">Bloquée : champ CIN sans nom</td><td class="okk">Réussie, confirmation annoncée</td></tr>
-          <tr><td>Clavier seul</td><td class="ko">Bloquée : « Valider » hors du Tab</td><td class="okk">Réussie en 11 touches</td></tr>
-          <tr><td>Malvoyant (200 %, 320 px)</td><td class="ko">Bloquée</td><td class="okk">Réussie</td></tr>
-          <tr><td>Attention / dyslexie</td><td class="ko">Bloquée, 3 gênes de lecture</td><td class="okk">Réussie, 1 gêne laissée à un humain</td></tr>
-        </tbody></table></div>
-      <footer>PR brouillon ouverte avec 13 correctifs vérifiés · conformité : non déterminée, audit complet requis</footer>
-    </div>
-  </div>
-</section>
+    <a class="badge-new" href="#features"><b>Nouveau</b>Persona attention et dyslexie<svg aria-hidden="true"><use href="#i-arrow"/></svg></a>
+    <h1>Chaque pull request, testée par ceux que <em>vos tests oublient.</em></h1>
+    <p class="lede">Qally fait la vraie tâche comme une personne aveugle, au clavier seul, malvoyante ou dyslexique. Il corrige les barrières sûres et ouvre une PR brouillon avec la preuve.</p>
+    <div class="cta"><a class="btn btn-acc" href="#trial">Commencer gratuitement</a><a class="btn btn-line" href="#how">Voir comment ça marche</a></div>
+    <div class="cmd"><code id="cmd-text">uses: ai-forinclusion/enable@v1</code><button type="button" id="copy-cmd">Copier</button></div>
 
-<section class="band" id="product" style="padding-top:24px">
-  <div class="wrap">
-    <div class="tabs">
-      <div class="tablist" role="tablist" aria-label="Ce que fait l'agent">
-        <button class="tab" role="tab" id="t-blind" aria-controls="p-blind" aria-selected="true">Avant / après</button>
-        <button class="tab" role="tab" id="t-key" aria-controls="p-key" aria-selected="false" tabindex="-1">Clavier seul</button>
-        <button class="tab" role="tab" id="t-fix" aria-controls="p-fix" aria-selected="false" tabindex="-1">Correctif</button>
-        <button class="tab" role="tab" id="t-ver" aria-controls="p-ver" aria-selected="false" tabindex="-1">Vérificateur</button>
-      </div>
-      <div class="panel" role="tabpanel" id="p-blind" aria-labelledby="t-blind" tabindex="0">
-        <div><h2>La vraie page, avant et après</h2><p>Captures prises par l'agent sur notre application de démonstration, avant le correctif et après, dans le même navigateur. À l'œil, peu de choses bougent : l'essentiel change pour le lecteur d'écran et le clavier.</p>
-          <ul class="chg">
-            <li><span class="tg v">1 · visible</span>Indication sous le champ CIN : contraste renforcé</li>
-            <li><span class="tg v">2 · visible</span>Paragraphe d'avertissement : aligné à gauche, interligne 1,5</li>
-            <li><span class="tg i">lecteur d'écran</span>« Numéro de CIN » devient l'étiquette du champ</li>
-            <li><span class="tg i">clavier</span>« Valider l'inscription » devient un vrai bouton, atteignable avec Tab</li>
-            <li><span class="tg i">lecteur d'écran</span>« Inscription enregistrée » est annoncée</li>
-          </ul></div>
-        <figure class="ba">
-          <div class="ba-bar" role="group" aria-label="Choisir la capture">
-            <button type="button" class="ba-b" aria-pressed="true" data-ba="avant">Avant</button>
-            <button type="button" class="ba-b" aria-pressed="false" data-ba="apres">Après</button>
-            <span class="ba-page">/inscription</span>
+    <figure class="stage" style="margin-bottom:0" aria-labelledby="stage-cap">
+      <figcaption id="stage-cap" class="sr">Démo animée : Qally lance quatre personas sur la PR d'inscription. Les quatre parcours passent de « Bloquée » à « Réussie », puis une PR brouillon de 13 correctifs est ouverte.</figcaption>
+      <div class="win">
+        <div class="win-bar"><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="path">github.com/tunipay/web/pull/2</span>
+          <button type="button" id="demo-toggle" aria-pressed="false"><svg aria-hidden="true"><use href="#i-pause"/></svg><span>Pause</span></button></div>
+        <div class="win-body" aria-hidden="true">
+          <div class="pr">
+            <div class="pr-head"><span class="pill p-acc"><svg><use href="#i-pr"/></svg>PR #2</span><span class="mt">Inscription 2027</span><span class="run" id="run"><svg><use href="#mark"/></svg>Lancer Qally</span></div>
+            <div class="persona"><span class="who">Aveugle, lecteur d'écran<span class="why">Champ CIN sans nom</span></span><span class="st"><span class="pill p-bad"><svg><use href="#i-x"/></svg>Bloquée</span><span class="pill p-ok"><svg><use href="#i-ok"/></svg>Réussie</span></span></div>
+            <div class="persona"><span class="who">Clavier seul<span class="why">« Valider » hors du Tab</span></span><span class="st"><span class="pill p-bad"><svg><use href="#i-x"/></svg>Bloquée</span><span class="pill p-ok"><svg><use href="#i-ok"/></svg>Réussie</span></span></div>
+            <div class="persona"><span class="who">Malvoyant, zoom 200 %<span class="why">Texte coupé à 320 px</span></span><span class="st"><span class="pill p-bad"><svg><use href="#i-x"/></svg>Bloquée</span><span class="pill p-ok"><svg><use href="#i-ok"/></svg>Réussie</span></span></div>
+            <div class="persona"><span class="who">Attention, dyslexie<span class="why">3 gênes de lecture</span></span><span class="st"><span class="pill p-bad"><svg><use href="#i-x"/></svg>Bloquée</span><span class="pill p-ok"><svg><use href="#i-ok"/></svg>Réussie</span></span></div>
           </div>
-          <img id="ba-img" src="img/avant-inscription.webp" width="720" height="675" alt="Formulaire d'inscription avant correctif : indication grise peu lisible sous le champ CIN, paragraphe justifié à l'interligne serré. Zones 1 et 2 encadrées en rouge." loading="lazy">
-          <figcaption>Captures réelles prises par l'agent pendant le run de démonstration. Les cadres 1 et 2 sont ajoutés pour montrer les zones modifiées.</figcaption>
-        </figure>
+          <div class="preview" id="preview">
+            <span class="t">Aperçu · /inscription</span>
+            <span class="f-lbl">Numéro de CIN</span>
+            <span class="f-inp ring">12345678</span>
+            <span class="f-hint ring pale" data-t="8 chiffres, sans espace"></span>
+            <span class="f-btn ring">Valider l'inscription</span>
+          </div>
+        </div>
       </div>
-      <div class="panel" role="tabpanel" id="p-key" aria-labelledby="t-key" tabindex="0" hidden>
-        <div><h2>Tab, Entrée, Échap. Rien d'autre.</h2><p>Les personas clavier et malvoyant (zoom 200 %, 320 px) n'ont pas de souris. Un bouton qui ne prend pas le focus, ou une fenêtre qui ne se ferme pas, bloque la tâche.</p></div>
-        <div class="shot"><div class="head"><span class="pill">Parcours</span><b>/facture, دفع فاتورة</b></div>
-          <div class="keys" aria-hidden="true"><span>Tab</span><span>Tab</span><span>Entrée</span><span class="hit">Échap</span><span>Tab</span></div>
-          <ul class="say"><li class="no">Piège clavier : Échap ne ferme pas la fenêtre, Tab tourne en boucle</li><li class="yes">Après : la fenêtre se ferme, « ادفع » reçoit le focus, paiement réussi</li></ul></div>
-      </div>
-      <div class="panel" role="tabpanel" id="p-fix" aria-labelledby="t-fix" tabindex="0" hidden>
-        <div><h2>Un correctif par fichier, au plus juste</h2><p>Règles sûres d'abord, IA pour les textes alternatifs. Des garde-fous sur l'arbre syntaxique refusent toute modification de logique, d'appel réseau ou de texte visible.</p></div>
-        <div class="shot"><div class="head"><span class="pill">Diff</span><b>Inscription.tsx</b></div>
-<pre class="diff" tabindex="0" aria-label="Extrait du correctif"><span class="m">- &lt;div className="lbl"&gt;Numéro de CIN&lt;/div&gt;</span>
-<span class="p">+ &lt;label className="lbl" htmlFor="numero-de-cin"&gt;Numéro de CIN&lt;/label&gt;</span>
-<span class="m">- &lt;div className="btn" onClick={envoyer}&gt;</span>
-<span class="p">+ &lt;button type="button" className="btn" onClick={envoyer}&gt;</span></pre></div>
-      </div>
-      <div class="panel" role="tabpanel" id="p-ver" aria-labelledby="t-ver" tabindex="0" hidden>
-        <div><h2>Le correcteur ne se note jamais lui-même</h2><p>Un agent séparé reconstruit l'application dans un espace isolé et ne garde un correctif que si tout passe.</p></div>
-        <div class="shot"><ul class="checks"><li>Build <b>OK</b></li><li>Violation disparue au re-scan <b>OK</b></li><li>Aucune nouvelle violation <b>OK</b></li><li>Mise en page à ±4 px <b>OK</b></li><li>Relecture par un second agent <b>OK</b></li></ul></div>
-      </div>
-    </div>
+      <div class="toast" id="toast" aria-hidden="true"><svg><use href="#i-ok"/></svg>PR brouillon ouverte · 13 correctifs vérifiés</div>
+      <svg class="cursor" id="cursor" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 2l16 9-7 2-3 7z" fill="#0b0b0f" stroke="#fff" stroke-width="1.5" stroke-linejoin="round"/></svg>
+    </figure>
   </div>
 </section>
 
-<section class="band night center" id="features">
-  <div class="wrap">
-    <p class="eyebrow">Tests d'accessibilité</p>
-    <h2>Des tests qui suivent vos utilisateurs</h2>
-    <p class="sub" data-simple="Les autres outils donnent une liste d&#x27;erreurs. Notre agent vérifie qu&#x27;une personne peut aller jusqu&#x27;au bout. Puis il prouve chaque réparation.">Les scanners listent des règles. A11y Agent vérifie qu'une personne peut finir la tâche, puis prouve chaque correction.</p>
-    <div class="bento">
-      <div class="cell kb"><div class="art" aria-hidden="true"><div class="kbwrap"><div class="boxes"><i></i><i></i><i class="on"></i><i></i><i></i></div><span class="tabkey">Tab ⇥</span></div></div>
-        <h3>Parcours au clavier</h3><p>Chaque arrêt Tab est relevé : focus visible, ordre, éléments cliquables inatteignables.</p></div>
-      <div class="cell vox"><div class="art" aria-hidden="true"><div class="wave"><i style="height:18px"></i><i style="height:34px"></i><i class="l" style="height:52px"></i><i class="l" style="height:40px"></i><i style="height:24px"></i><i class="l" style="height:58px"></i><i style="height:30px"></i><i style="height:16px"></i><i class="l" style="height:44px"></i><i style="height:22px"></i></div></div>
-        <h3>Aperçu vocal</h3><p>Écoutez ce qu'entend une personne aveugle, avant et après, dans la langue de la page.</p></div>
-      <div class="cell rtlc"><div class="art" aria-hidden="true"><div class="rtl">ادفع الفاتورة<small>lang="ar" dir="rtl"</small></div></div>
-        <h3>Arabe et RTL</h3><p>Langue et sens de lecture vérifiés, pour que le lecteur d'écran change de voix.</p></div>
-      <div class="cell wide flowc"><div class="art" aria-hidden="true"><div class="flow"><span>PR #2</span><em>→</em><span>3 personas</span><em>→</em><span>file:line</span><em>→</em><span>correctif</span><em>→</em><span>vérification</span><em>→</em><span>PR brouillon</span></div></div>
-        <h3>De la barrière à la ligne de code</h3><p>Un plugin de build ajoute fichier et ligne à chaque élément : la barrière vue par le persona devient un diff précis.</p></div>
-      <div class="cell swc"><div class="art" aria-hidden="true"><div class="sw"><span style="background:#ffffff"><svg width="40" height="14" viewBox="0 0 40 14"><text x="20" y="11" text-anchor="middle" font-family="var(--sans)" font-size="12" font-weight="600" fill="#b4bcc2">2,1:1</text></svg></span><span style="background:#ffffff;color:#4a6572;outline:2px solid #9b8cff">5,9:1</span></div></div>
-        <h3>Contraste à vos couleurs</h3><p>La couleur suffisamment contrastée la plus proche est prise dans votre charte, pas inventée.</p></div>
-      <div class="cell guard"><div class="art" aria-hidden="true"><div class="ring"><svg width="40" height="40" viewBox="0 0 40 40"><path d="M20 4l13 5v10c0 8-5.6 14.6-13 17C12.6 33.6 7 27 7 19V9z" fill="none" stroke="#9b8cff" stroke-width="2.4"/><path class="tick" d="M14 20l4.5 4.5L27 16" fill="none" stroke="#9b8cff" stroke-width="2.4" stroke-linecap="round"/></svg></div></div>
-        <h3>Garde-fous codés</h3><p>Pas de aria-hidden sur un élément actif, pas de logique modifiée. Refus explicite, motif à l'appui.</p></div>
-      <div class="cell lockc"><div class="art" aria-hidden="true"><div class="ring"><svg width="40" height="40" viewBox="0 0 40 40"><rect x="9" y="17" width="22" height="16" rx="3" fill="none" stroke="#9b8cff" stroke-width="2.4"/><path class="shackle" d="M14 17v-4a6 6 0 0112 0v4" fill="none" stroke="#9b8cff" stroke-width="2.4"/></svg></div></div>
-        <h3>Votre code reste chez vous</h3><p>L'agent tourne dans votre CI. La licence est vérifiée hors ligne, par signature.</p></div>
-      <div class="cell docc"><div class="art" aria-hidden="true"><div class="ring"><svg width="40" height="40" viewBox="0 0 40 40"><path d="M12 8h12l6 6v18H12z" fill="none" stroke="#9b8cff" stroke-width="2.4"/><path class="lines" d="M16 20h10M16 25h10" stroke="#9b8cff" stroke-width="2.4"/></svg></div></div>
-        <h3>Brouillon de déclaration</h3><p>Structure RGAA et tableau WCAG. Conformité marquée « non déterminée » tant qu'un auditeur n'a pas tout évalué.</p></div>
-    </div>
-    <p class="small" style="margin-top:28px">Scan en lecture seule de la page d'accueil de mes.tn (12 décembre 2026) : 40 arrêts Tab sur 40 sans focus visible, 13 liens sans nom accessible, langue non déclarée.</p>
+<!-- CHIFFRES -->
+<style>
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin-top:clamp(80px,9vw,120px);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.stat{padding:36px 20px;text-align:center}.stat+.stat{border-left:1px solid var(--line)}
+.stat b{display:block;font:600 clamp(36px,4.4vw,56px)/1 var(--head);letter-spacing:-.04em;margin-bottom:10px}
+.stat>span{color:var(--mute);font-size:15px}
+@media(max-width:820px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.stat:nth-child(3){border-left:0}.stat:nth-child(-n+2){border-bottom:1px solid var(--line)}}
+</style>
+<section class="wrap" aria-label="Résultats mesurés">
+  <div class="stats reveal">
+    <div class="stat"><b><span data-count="8">8</span>/8</b><span>parcours débloqués</span></div>
+    <div class="stat"><b data-count="13">13</b><span>correctifs vérifiés</span></div>
+    <div class="stat"><b><span data-count="68">68</span> s</b><span>cycle complet en CI</span></div>
+    <div class="stat"><b data-count="0">0</b><span>fusion sans humain</span></div>
   </div>
+  <p class="small center" style="margin-top:14px">Mesuré sur notre application de démonstration (inscription en français, facture en arabe).</p>
 </section>
 
-<section class="band center" id="pricing">
+<!-- FONCTIONNEMENT -->
+<style>
+.how-head{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:48px;align-items:end;margin-bottom:64px}
+.how-head h2{margin:0}
+.how-head p{color:var(--mute);font-size:19px;margin:0}
+.steps{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:20px;position:relative}
+.steps::before{content:"";position:absolute;left:24px;right:24px;top:23px;height:2px;background:var(--line)}
+.steps::after{content:"";position:absolute;left:24px;top:23px;height:2px;width:calc((100% - 48px) * var(--p,0));background:var(--acc);transition:width 2.4s var(--ease)}
+.steps li{position:relative;z-index:1}
+.steps .n{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;font:600 16px var(--head);background:var(--card);border:2px solid var(--line);margin-bottom:20px;transition:background-color .4s,border-color .4s,color .4s}
+.steps li.on .n{background:var(--acc);border-color:var(--acc);color:var(--on-acc)}
+.steps h3{font-size:19px;margin-bottom:6px}
+.steps p{color:var(--mute);font-size:15px;margin:0}
+@media(max-width:900px){.how-head{grid-template-columns:minmax(0,1fr);gap:16px}.steps{grid-template-columns:minmax(0,1fr);gap:28px}.steps::before,.steps::after{left:23px;right:auto;top:24px;bottom:24px;width:2px;height:auto}.steps::after{height:calc((100% - 48px) * var(--p,0));bottom:auto}.steps li{display:grid;grid-template-columns:48px minmax(0,1fr);gap:0 20px}.steps .n{grid-row:span 2;margin:0}}
+</style>
+<section class="band" id="how">
   <div class="wrap">
-    <p class="eyebrow">Tarifs</p>
-    <h2>Scanner open source. Correctifs vérifiés en service.</h2>
-    <div class="plans">
-      <div class="plan"><h3>Gratuit</h3><div class="price">0 € <small>pour toujours</small></div>
-        <ul><li>Scanner open source, dans votre CI</li><li>4 personas sur chaque PR</li><li>Barrières localisées dans le code</li><li>Rapport en commentaire de PR</li><li>2 pages testées</li></ul>
-        <a class="btn line" href="#trial">Installer</a></div>
-      <div class="plan best"><h3>Team</h3><div class="price">99 € <small>/ mois / organisation</small></div>
-        <ul><li>Tout le plan Gratuit</li><li>Correctifs vérifiés par notre moteur hébergé, en PR brouillon</li><li>Auditeur visuel : textes alternatifs, focus, ordre RTL</li><li>Brouillon de déclaration RGAA + tableau WCAG</li><li>20 pages, dépôts illimités</li></ul>
-        <button class="btn acc" type="button" id="buy-team">Acheter Team</button></div>
-      <div class="plan"><h3>Enterprise</h3><div class="price">Sur devis <small>selon vos dépôts</small></div>
-        <ul><li>Tout le plan Team</li><li>Pages illimitées</li><li>Moteur de correction installé chez vous, sous contrat : rien ne sort</li><li>Pilote de 4 semaines, support prioritaire</li></ul>
-        <a class="btn line" href="#quote">Demander un devis</a></div>
-    </div>
-    <p class="small" style="margin-top:16px">Prix hors taxes. Carte bancaire (Team) ou devis et bon de commande. Le moteur hébergé est en préparation : d'ici là, avec la clé Team, les correctifs tournent dans votre CI.</p>
-  </div>
-</section>
-
-<section class="band center" id="audit" style="background:var(--soft)">
-  <div class="wrap">
-    <p class="eyebrow">En option · Audit humain</p>
-    <h2>L'agent prépare l'audit. Un auditeur certifié le termine.</h2>
-    <p class="sub" style="margin-inline:auto" data-simple="Un robot ne peut pas tout vérifier. Par exemple : un texte est-il clair ? Alors un expert humain vérifie le reste. Ces experts travaillent en Tunisie avec nous.">Une partie des critères ne se teste pas automatiquement : pertinence d'un texte, compréhension d'une consigne, usage réel au lecteur d'écran. Nous les confions à des auditeurs RGAA tunisiens partenaires.</p>
-    <ol class="steps3">
-      <li><span class="who">A11y Agent</span><h3>Brouillon de déclaration</h3><p>Barrières mesurées, correctifs vérifiés, et chaque critère manuel marqué « Non évalué ».</p></li>
-      <li><span class="who">Auditeur certifié</span><h3>Critères manuels</h3><p>L'auditeur teste ce que l'agent ne peut pas juger, sur l'échantillon de pages convenu.</p></li>
-      <li><span class="who">Vous</span><h3>Déclaration signée</h3><p>Le taux de conformité est établi et signé par l'auditeur, jamais par l'agent.</p></li>
+    <div class="how-head reveal"><h2>Du push à la PR vérifiée, sans quitter la CI.</h2><p>Qally ouvre l'application dans un vrai navigateur, la parcourt comme vos utilisateurs, puis un second agent reteste chaque correctif. Seul ce qui passe arrive dans la PR.</p></div>
+    <ol class="steps reveal" id="steps">
+      <li><span class="n">1</span><h3>Perception</h3><p>Arbre d'accessibilité, parcours Tab et captures, pour 4 personas.</p></li>
+      <li><span class="n">2</span><h3>Audit</h3><p>Règles sûres et vision IA : ce qui bloque vraiment la tâche.</p></li>
+      <li><span class="n">3</span><h3>Localisation</h3><p>Chaque barrière ramenée à son fichier et sa ligne.</p></li>
+      <li><span class="n">4</span><h3>Correctif</h3><p>Un diff minimal, sans toucher à la logique ni au texte visible.</p></li>
+      <li><span class="n">5</span><h3>Vérification</h3><p>Build, re-scan, mise en page à ±4 px. Puis la PR brouillon.</p></li>
     </ol>
-    <p class="small" style="margin-top:18px">Sur devis, selon le nombre de pages. L'agent fait le travail répétitif, l'audit est plus court.</p>
-    <a class="btn dark" href="#quote" style="margin-top:12px" data-plan="Audit humain">Demander un audit</a>
   </div>
 </section>
 
-<section class="band center" id="partners">
+<!-- FONCTIONNALITÉS (cartes façon Forma) -->
+<style>
+.feat-head{display:flex;justify-content:space-between;gap:48px;align-items:flex-end;flex-wrap:wrap;margin-bottom:56px}
+.feat-head h2{max-width:16ch;margin:0}
+.feat-head div{max-width:420px}.feat-head p{color:var(--mute);font-size:19px}
+.cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px}
+.fc{border-radius:28px;padding:32px 28px;min-height:440px;display:flex;flex-direction:column;overflow:hidden;position:relative;transition:transform .4s var(--ease)}
+.fc h3{font-size:24px;margin:auto 0 12px}
+.fc p{margin:0;font-size:16px;opacity:.85}
+.fc .art{height:150px;display:grid;place-items:center}
+.fc-ink{background:#0b0b0f;color:#f5f5f7}
+.fc-acc{background:#5b34e0;color:#fff}
+.fc-soft{background:var(--soft);color:var(--ink);border:1px solid var(--line)}
+:root[data-theme=dark] .fc-ink{background:#1d1d24}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .fc-ink{background:#1d1d24}}
+@media (hover:hover){.fc:hover{transform:translateY(-8px)}}
+.keys{display:flex;gap:8px}.keys i{width:40px;height:48px;border-radius:10px;border:2px solid #3a3a44;transition:border-color .2s,transform .2s,background-color .2s}
+.keys i.on{border-color:#fff;background:#fff;transform:translateY(-6px)}
+.wave{display:flex;gap:6px;align-items:center;height:80px}.wave i{width:8px;border-radius:4px;background:rgba(255,255,255,.4);animation:bar 1s ease-in-out infinite paused}.wave i:nth-child(odd){background:#fff}
+.wave i:nth-child(2n){animation-delay:.15s}.wave i:nth-child(3n){animation-delay:.3s}
+.fc:hover .wave i,.fc:focus-within .wave i{animation-play-state:running}
+@keyframes bar{50%{transform:scaleY(.35)}}
+.ar{font:600 34px/1.3 "IBM Plex Sans Arabic",sans-serif;direction:rtl;text-align:center}.ar small{display:block;font:500 13px var(--mono);direction:ltr;color:var(--mute)}
+.pale::before{content:attr(data-t)}.ctr span.pale{color:#c4c4cc}
+.ctr{display:flex;gap:12px}.ctr span{width:84px;height:84px;border-radius:18px;display:grid;place-items:center;font:600 15px var(--mono);background:#fff;transition:transform .4s var(--ease)}
+.fc:hover .ctr span:first-child{transform:scale(.86) rotate(-6deg)}.fc:hover .ctr span:last-child{transform:scale(1.1);box-shadow:0 0 0 3px #0b0b0f}
+@media(max-width:1000px){.cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.cards{grid-template-columns:minmax(0,1fr)}.fc{min-height:360px}}
+</style>
+<section class="band" id="features" style="padding-top:0">
   <div class="wrap">
-    <p class="eyebrow">Programme partenaires</p>
-    <h2>Pour les ESN et les agences qui livrent l'Europe</h2>
-    <p class="sub" style="margin-inline:auto" data-simple="Vos clients en Europe demandent des sites accessibles. Avec nous, vous pouvez le faire sur chaque projet.">Vos clients européens demandent l'accessibilité dans leurs contrats. Livrez-la sur chaque projet, sous votre nom.</p>
-    <div class="partner">
-      <div><h3>Une clé par client</h3><p>Des licences par organisation cliente, gérées depuis un seul compte partenaire.</p></div>
-      <div><h3>Rapports à votre nom</h3><p>Le rapport de PR et le brouillon de déclaration portent votre marque.</p></div>
-      <div><h3>Formation des équipes</h3><p>Une session pour vos développeurs : lire le rapport, relire un correctif, préparer l'audit.</p></div>
-      <div><h3>Tarif revendeur</h3><p>Remise sur volume et pilote de 4 semaines sur un projet réel, sur devis.</p></div>
+    <div class="feat-head reveal"><h2>Des tests qui suivent vos utilisateurs.</h2><div><p>Les scanners listent des règles. Qally vérifie qu'une personne peut finir la tâche, puis prouve chaque correction.</p><a class="btn btn-ink" href="#trial">Essayer sur un dépôt</a></div></div>
+    <div class="cards">
+      <article class="fc fc-ink reveal" id="kb-card"><div class="art" aria-hidden="true"><div class="keys" id="kb"><i></i><i class="on"></i><i></i><i></i></div></div><h3>Parcours au clavier</h3><p>Chaque arrêt Tab relevé : focus visible, ordre, éléments inatteignables.</p></article>
+      <article class="fc fc-acc reveal"><div class="art" aria-hidden="true"><div class="wave"><i style="height:24px"></i><i style="height:48px"></i><i style="height:70px"></i><i style="height:40px"></i><i style="height:62px"></i><i style="height:30px"></i><i style="height:54px"></i><i style="height:20px"></i></div></div><h3>Aperçu vocal</h3><p>Écoutez ce qu'entend une personne aveugle, avant et après.</p></article>
+      <article class="fc fc-soft reveal"><div class="art" aria-hidden="true"><div class="ar" lang="ar">ادفع الفاتورة<small>lang="ar" dir="rtl"</small></div></div><h3>Arabe et RTL</h3><p>Langue et sens de lecture vérifiés, pour que le lecteur d'écran change de voix.</p></article>
+      <article class="fc fc-soft reveal"><div class="art" aria-hidden="true"><div class="ctr"><span class="pale" data-t="2,1:1" style="border:1px solid var(--line)"></span><span style="color:#3d3d48;border:1px solid var(--line)">7,4:1</span></div></div><h3>Contraste à vos couleurs</h3><p>La teinte conforme la plus proche, prise dans votre charte.</p></article>
     </div>
-    <a class="btn dark" href="#quote" style="margin-top:28px" data-plan="Programme partenaires">Devenir partenaire</a>
   </div>
 </section>
 
+<!-- PRODUIT : onglets -->
+<style>
+.prod{background:var(--soft)}
+.seg{display:inline-flex;gap:4px;padding:5px;border-radius:999px;background:var(--card);border:1px solid var(--line);position:relative;flex-wrap:wrap;justify-content:center;margin:40px auto 0}
+.seg-ink{position:absolute;top:5px;left:0;height:calc(100% - 10px);border-radius:999px;background:var(--ink);transition:transform .45s var(--ease),width .45s var(--ease);z-index:0}
+.tab{position:relative;z-index:1;border:0;background:transparent;font:600 15px var(--body);color:var(--mute);min-height:44px;padding:0 20px;border-radius:999px;cursor:pointer;transition:color .3s}
+.tab[aria-selected=true]{color:var(--bg)}
+.panel{margin-top:40px;display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:clamp(24px,5vw,72px);align-items:center;text-align:left;animation:pin .5s var(--ease)}
+.panel[hidden]{display:none}
+@keyframes pin{from{opacity:0;transform:translateY(12px)}}
+.panel h3{font-size:clamp(26px,3vw,36px)}
+.panel>div>p{color:var(--mute);font-size:18px}
+.chg{list-style:none;margin:20px 0 0;padding:0;display:grid;gap:10px}
+.chg li{display:flex;gap:12px;align-items:center;font-size:16px}
+.shot{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:24px;box-shadow:var(--shadow)}
+.ba{display:flex;gap:6px;margin-bottom:16px;align-items:center}
+.ba button{font:600 14px var(--body);min-height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--ink);cursor:pointer}
+.ba button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.ba span{margin-left:auto;font:13px var(--mono);color:var(--mute)}
+.form{display:grid;gap:10px;padding:20px;border-radius:14px;background:var(--soft)}
+.form .t{font:600 16px var(--head)}
+.form .hint{font-size:13px;transition:color .5s}.form .warn{font-size:13px;line-height:1.25;text-align:justify;transition:line-height .5s}
+.form[data-s=avant] .hint{color:#bdbdc4}.form[data-s=apres] .hint{color:var(--mute)}.form[data-s=apres] .warn{text-align:left;line-height:1.55}
+.diff{font:14px/1.75 var(--mono);background:#0b0b0f;color:#e8e8ee;padding:20px;border-radius:14px;overflow-x:auto;white-space:pre;margin:0}
+.diff span{display:block}.diff .m{color:#ff8a80}.diff .p{color:#6fdc9c}
+.kseq{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+.kseq span{min-width:56px;height:46px;border-radius:10px;display:grid;place-items:center;border:1.5px solid var(--line);box-shadow:0 3px 0 var(--line);font:600 14px var(--body);padding:0 12px;transition:transform .12s,box-shadow .12s,border-color .2s}
+.kseq span.press{transform:translateY(3px);box-shadow:none;border-color:var(--acc);color:var(--acc)}
+.lines{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.lines li{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 14px;border-radius:12px;background:var(--soft);font-size:15px}
+@media(max-width:900px){.panel{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band prod center" id="product">
+  <div class="wrap">
+    <h2 class="reveal">Voyez exactement ce qui change.</h2>
+    <p class="lede reveal">Avant, après, au clavier, dans le code : chaque correctif arrive avec sa preuve.</p>
+    <div class="seg" role="tablist" aria-label="Ce que fait l'agent">
+      <span class="seg-ink" id="seg-ink" aria-hidden="true"></span>
+      <button class="tab" role="tab" id="t1" aria-controls="p1" aria-selected="true">Avant / après</button>
+      <button class="tab" role="tab" id="t2" aria-controls="p2" aria-selected="false" tabindex="-1">Clavier seul</button>
+      <button class="tab" role="tab" id="t3" aria-controls="p3" aria-selected="false" tabindex="-1">Correctif</button>
+      <button class="tab" role="tab" id="t4" aria-controls="p4" aria-selected="false" tabindex="-1">Vérificateur</button>
+    </div>
+    <div class="panel" role="tabpanel" id="p1" aria-labelledby="t1" tabindex="0">
+      <div><h3>La vraie page, avant et après.</h3><p>À l'œil, peu de choses bougent. Pour le lecteur d'écran et le clavier, tout change.</p>
+        <ul class="chg"><li><span class="pill p-ok">Visible</span>Indication CIN : contraste renforcé</li><li><span class="pill p-ok">Visible</span>Avertissement aligné à gauche, interligne 1,5</li><li><span class="pill p-acc">Lecteur d'écran</span>« Numéro de CIN » devient l'étiquette</li><li><span class="pill p-acc">Clavier</span>« Valider » devient un vrai bouton</li></ul></div>
+      <div class="shot"><div class="ba" role="group" aria-label="Choisir la version"><button type="button" aria-pressed="true" data-ba="avant">Avant</button><button type="button" aria-pressed="false" data-ba="apres">Après</button><span>/inscription</span></div>
+        <div class="form" id="baf" data-s="avant" role="img" aria-label="Formulaire avant correctif : indication gris clair peu lisible, avertissement justifié à l'interligne serré.">
+          <span class="t">Inscription 2027</span><span class="f-inp">Numéro de CIN</span><span class="hint pale" data-t="8 chiffres, sans espace"></span>
+          <span class="warn">En validant, vous certifiez l'exactitude des informations fournies. Toute fausse déclaration peut entraîner l'annulation de l'inscription.</span>
+          <span class="f-btn" style="background:var(--ink);color:var(--bg)">Valider l'inscription</span></div></div>
+    </div>
+    <div class="panel" role="tabpanel" id="p2" aria-labelledby="t2" tabindex="0" hidden>
+      <div><h3>Tab, Entrée, Échap. Rien d'autre.</h3><p>Les personas clavier et malvoyant n'ont pas de souris. Un bouton sans focus, ou une fenêtre qui ne se ferme pas, bloque la tâche.</p></div>
+      <div class="shot"><div class="kseq" id="kseq" aria-hidden="true"><span>Tab</span><span>Tab</span><span>Entrée</span><span>Échap</span><span>Tab</span></div>
+        <ul class="lines"><li><span>Avant : Échap ne ferme pas la fenêtre</span><span class="pill p-bad">Bloquée</span></li><li><span>Après : « <span lang="ar">ادفع</span> » reçoit le focus</span><span class="pill p-ok">Réussie</span></li></ul></div>
+    </div>
+    <div class="panel" role="tabpanel" id="p3" aria-labelledby="t3" tabindex="0" hidden>
+      <div><h3>Un correctif au plus juste.</h3><p>Des garde-fous sur l'arbre syntaxique refusent toute modification de logique, d'appel réseau ou de texte visible.</p></div>
+<pre class="diff" tabindex="0" role="region" aria-label="Extrait du correctif Inscription.tsx"><span class="m">- &lt;div className="lbl"&gt;Numéro de CIN&lt;/div&gt;</span><span class="p">+ &lt;label className="lbl" htmlFor="cin"&gt;Numéro de CIN&lt;/label&gt;</span><span class="m">- &lt;div className="btn" onClick={envoyer}&gt;</span><span class="p">+ &lt;button type="submit" className="btn" onClick={envoyer}&gt;</span></pre>
+    </div>
+    <div class="panel" role="tabpanel" id="p4" aria-labelledby="t4" tabindex="0" hidden>
+      <div><h3>Le correcteur ne se note jamais lui-même.</h3><p>Un agent séparé reconstruit l'application dans un espace isolé et ne garde un correctif que si tout passe.</p></div>
+      <div class="shot"><ul class="lines"><li>Build<span class="pill p-ok">OK</span></li><li>Violation disparue au re-scan<span class="pill p-ok">OK</span></li><li>Aucune nouvelle violation<span class="pill p-ok">OK</span></li><li>Mise en page à ±4 px<span class="pill p-ok">OK</span></li><li>Relecture par un second agent<span class="pill p-ok">OK</span></li></ul></div>
+    </div>
+  </div>
+</section>
+
+<!-- TABLEAU DE BORD -->
+<style>
+.app{margin-top:56px;display:grid;grid-template-columns:230px minmax(0,1fr);border:1px solid var(--line);border-radius:24px;overflow:hidden;background:var(--card);box-shadow:0 40px 80px -40px rgba(11,11,15,.3);text-align:left}
+.side{border-right:1px solid var(--line);padding:22px 14px;display:grid;align-content:start;gap:2px}
+.side .logo{font-size:18px;padding:0 10px 18px}.side .logo svg{width:24px;height:24px}
+.side a{padding:10px 12px;border-radius:10px;text-decoration:none;font-size:15px;font-weight:500;color:var(--mute)}
+.side a[aria-current]{background:var(--soft);color:var(--ink);font-weight:600}
+.main{padding:28px;display:grid;gap:22px}
+.mh{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.mh small{font:13px var(--mono);color:var(--mute)}.mh h3{margin:2px 0 0}
+.kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.kpi{border:1px solid var(--line);border-radius:16px;padding:18px 20px}
+.kpi p{margin:0;font-size:14px;color:var(--mute)}
+.kpi b{display:block;font:600 40px/1.15 var(--head);letter-spacing:-.03em}
+.bar{height:6px;border-radius:9px;background:var(--soft);margin-top:10px;overflow:hidden}.bar i{display:block;height:100%;width:var(--w,0%);background:var(--ok);border-radius:9px;transition:width 1.4s var(--ease)}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chips button{font:600 14px var(--body);min-height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--ink);cursor:pointer}
+.chips button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.tbl{width:100%;border-collapse:collapse;font-size:15px}
+.tbl th{text-align:left;font-size:13px;font-weight:600;color:var(--mute);padding:10px 12px;border-bottom:1px solid var(--line)}
+.tbl td{padding:14px 12px;border-bottom:1px solid var(--line)}
+.tbl tr:last-child td{border-bottom:0}
+.tbl code{font-size:13px;color:var(--mute)}
+.tbl tr.enter{animation:rin .5s var(--ease) both}
+@keyframes rin{from{opacity:0;transform:translateY(8px)}}
+@media(max-width:900px){.app{grid-template-columns:minmax(0,1fr)}.side{display:none}.kpis{grid-template-columns:minmax(0,1fr)}.tbl .hs{display:none}}
+</style>
+<section class="band center" id="dashboard">
+  <div class="wrap">
+    <h2 class="reveal">Un tableau de bord, zéro bruit.</h2>
+    <p class="lede reveal">Pour chaque PR : les parcours réussis, ce qui a été corrigé, et ce qui attend une décision humaine.</p>
+    <div class="app reveal" id="app">
+      <nav class="side" aria-label="Exemple de navigation"><span class="logo"><svg aria-hidden="true"><use href="#mark"/></svg>Qally</span><a href="#dashboard" aria-current="page">Pull requests</a><a href="#dashboard">Rapports</a><a href="#dashboard">Déclarations</a><a href="#dashboard">Réglages</a></nav>
+      <div class="main">
+        <div class="mh"><div><small>tunipay/web</small><h3>PR #2 · Inscription 2027</h3></div><a class="btn btn-acc" href="#dashboard" style="min-height:44px;padding:10px 20px;font-size:15px">Ouvrir la PR</a></div>
+        <div class="kpis">
+          <div class="kpi"><p>Parcours réussis</p><b><span data-count="8">8</span>/8</b><div class="bar"><i id="bar1"></i></div></div>
+          <div class="kpi"><p>Correctifs vérifiés</p><b data-count="13">13</b><p>sur 14 proposés</p></div>
+          <div class="kpi"><p>À décider</p><b data-count="1">1</b><p>gêne de lecture</p></div>
+        </div>
+        <div class="chips" role="group" aria-label="Filtrer les barrières"><button type="button" aria-pressed="true" data-f="all">Toutes · 5</button><button type="button" aria-pressed="false" data-f="ok">Corrigées · 4</button><button type="button" aria-pressed="false" data-f="open">À décider · 1</button></div>
+        <table class="tbl"><caption class="sr">Barrières détectées sur la PR #2</caption>
+          <thead><tr><th scope="col">Barrière</th><th scope="col" class="hs">Critère</th><th scope="col" class="hs">Fichier</th><th scope="col">Statut</th></tr></thead>
+          <tbody id="rows">
+            <tr data-s="ok"><td>« Valider » hors du parcours Tab</td><td class="hs"><code>2.1.1</code></td><td class="hs"><code>Inscription.tsx:58</code></td><td><span class="pill p-ok"><svg aria-hidden="true"><use href="#i-ok"/></svg>Corrigé</span></td></tr>
+            <tr data-s="ok"><td>Champ CIN sans nom accessible</td><td class="hs"><code>1.3.1</code></td><td class="hs"><code>Inscription.tsx:42</code></td><td><span class="pill p-ok"><svg aria-hidden="true"><use href="#i-ok"/></svg>Corrigé</span></td></tr>
+            <tr data-s="ok"><td>Piège clavier, fenêtre de paiement</td><td class="hs"><code>2.1.2</code></td><td class="hs"><code>Facture.tsx:18</code></td><td><span class="pill p-ok"><svg aria-hidden="true"><use href="#i-ok"/></svg>Corrigé</span></td></tr>
+            <tr data-s="ok"><td>Indication CIN à 2,3:1</td><td class="hs"><code>1.4.3</code></td><td class="hs"><code>form.css:12</code></td><td><span class="pill p-ok"><svg aria-hidden="true"><use href="#i-ok"/></svg>Corrigé</span></td></tr>
+            <tr data-s="open"><td>Avertissement juridique trop dense</td><td class="hs"><code>3.1.5</code></td><td class="hs"><code>Inscription.tsx:71</code></td><td><span class="pill p-gray">À décider</span></td></tr>
+          </tbody></table>
+        <p class="sr" aria-live="polite" id="flive"></p>
+      </div>
+    </div>
+    <p class="small" style="margin-top:14px">Interface d'exemple, données de l'application de démonstration.</p>
+  </div>
+</section>
+
+<!-- TARIFS -->
+<style>
+.plans{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;margin-top:56px;text-align:left;align-items:stretch}
+.plan{border:1px solid var(--line);border-radius:24px;padding:32px;display:flex;flex-direction:column;background:var(--card);transition:transform .35s var(--ease),box-shadow .35s}
+@media (hover:hover){.plan:hover{transform:translateY(-6px);box-shadow:var(--shadow)}}
+.plan.best{background:#0b0b0f;color:#f5f5f7;border-color:#0b0b0f}
+:root[data-theme=dark] .plan.best{background:#1d1833;border-color:#5b34e0}@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .plan.best{background:#1d1833;border-color:#5b34e0}}
+.plan.best .muted,.plan.best .price small{color:#a1a1aa}
+.plan h3{font-size:20px;display:flex;justify-content:space-between;align-items:center}
+.price{font:600 48px/1 var(--head);letter-spacing:-.04em;margin:16px 0 4px}.price small{font:400 15px var(--body);letter-spacing:0;color:var(--mute)}
+.muted{color:var(--mute);font-size:15px;margin:0}
+.plan ul{list-style:none;padding:0;margin:24px 0 28px;display:grid;gap:12px;flex:1;align-content:start}
+.plan li{display:flex;gap:10px;align-items:flex-start;font-size:16px}
+.plan li svg{width:18px;height:18px;flex:none;margin-top:3px;color:var(--acc)}
+.plan.best li svg{color:#c3b6ff}
+.plan .btn{width:100%}
+.plan.best .btn-acc{background:#fff;color:#0b0b0f;box-shadow:none}
+@media(max-width:900px){.plans{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band center" id="pricing" style="padding-top:0">
+  <div class="wrap">
+    <h2 class="reveal">Simple et transparent.</h2>
+    <p class="lede reveal">Scanner open source, gratuit sur un dépôt. Team pour les correctifs vérifiés.</p>
+    <div class="plans">
+      <div class="plan reveal"><h3>Gratuit</h3><p class="price">0 €</p><p class="muted">pour toujours</p>
+        <ul><li><svg aria-hidden="true"><use href="#i-ok"/></svg>4 personas sur chaque PR</li><li><svg aria-hidden="true"><use href="#i-ok"/></svg>Barrières localisées dans le code</li><li><svg aria-hidden="true"><use href="#i-ok"/></svg>Rapport en commentaire de PR</li><li><svg aria-hidden="true"><use href="#i-ok"/></svg>2 pages testées</li></ul>
+        <a class="btn btn-line" href="#trial">Installer</a></div>
+      <div class="plan best reveal"><h3>Team <span class="pill" style="background:#5b34e0;color:#fff">Populaire</span></h3><p class="price">99 € <small>/ mois</small></p><p class="muted">par organisation</p>
+        <ul><li><svg aria-hidden="true"><use href="#i-ok"/></svg>Tout le plan Gratuit</li><li><svg aria-hidden="true"><use href="#i-ok"/></svg>PR brouillon de correctifs vérifiés</li><li><svg aria-hidden="true"><use href="#i-ok"/></svg>Auditeur visuel : alt, focus, ordre RTL</li><li><svg aria-hidden="true"><use href="#i-ok"/></svg>Brouillon de déclaration RGAA</li><li><svg aria-hidden="true"><use href="#i-ok"/></svg>20 pages, dépôts illimités</li></ul>
+        <button class="btn btn-acc" type="button" id="buy-team">Acheter Team</button></div>
+      <div class="plan reveal"><h3>Enterprise</h3><p class="price">Sur devis</p><p class="muted">selon vos dépôts</p>
+        <ul><li><svg aria-hidden="true"><use href="#i-ok"/></svg>Tout le plan Team</li><li><svg aria-hidden="true"><use href="#i-ok"/></svg>Pages illimitées</li><li><svg aria-hidden="true"><use href="#i-ok"/></svg>Sur site, votre clé de modèle IA</li><li><svg aria-hidden="true"><use href="#i-ok"/></svg>Pilote de 4 semaines</li></ul>
+        <a class="btn btn-line" href="#quote">Demander un devis</a></div>
+    </div>
+    <p class="small" style="margin-top:18px">Prix hors taxes. Carte bancaire (Team) ou devis et bon de commande. Aujourd'hui les correctifs tournent dans votre CI ; notre moteur de correctifs hébergé pour Team est en préparation.</p>
+  </div>
+</section>
+
+<!-- ESSAI + DEVIS -->
+<style>
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(32px,5vw,80px);align-items:start}
+.card{background:var(--card);border:1px solid var(--line);border-radius:24px;padding:32px;display:grid;gap:18px;box-shadow:var(--shadow)}
+.card h3{margin:0}
+.fld{display:grid;gap:6px}
+.fld label{font-weight:600;font-size:15px}
+.fld .hint{font-size:14px;color:var(--mute);margin:0}
+.in{font:16px var(--body);min-height:48px;padding:10px 14px;border:1.5px solid #8e8e96;border-radius:12px;background:var(--card);color:var(--ink);width:100%;transition:border-color .2s,box-shadow .2s}
+.in:focus{border-color:var(--acc);box-shadow:0 0 0 4px var(--acc-soft)}
+.in[aria-invalid=true]{border-color:var(--bad)}
+.err{color:var(--bad);font-size:14px;font-weight:600;margin:0}
+.sum{border:1.5px solid var(--bad);background:var(--bad-soft);color:var(--bad);border-radius:12px;padding:12px 14px;font-weight:600;font-size:15px}
+.sum a{color:inherit}
+.out{border-radius:12px;padding:14px;background:var(--soft);font-size:15px}
+pre.code{font:14px/1.7 var(--mono);background:#0b0b0f;color:#e8e8ee;padding:20px;border-radius:16px;overflow-x:auto;margin:24px 0 0}
+@media(max-width:900px){.two{grid-template-columns:minmax(0,1fr)}}
+</style>
 <section class="band" id="trial" style="background:var(--soft)">
   <div class="wrap two">
-    <div>
-      <p class="eyebrow">Essai Team, 14 jours</p>
-      <h2>Votre clé en dix secondes</h2>
-      <p class="sub">Indiquez votre organisation GitHub, ajoutez la clé comme secret <code>A11Y_LICENSE</code>. À l'expiration, l'agent repasse au plan Gratuit et le rapport l'indique.</p>
-<pre class="diff" tabindex="0" aria-label="Exemple de workflow"># .github/workflows/a11y.yml
+    <div class="reveal"><h2>Votre clé d'essai en dix secondes.</h2><p class="lede" style="margin:0">14 jours de Team. Ajoutez la clé comme secret <code>A11Y_LICENSE</code> ; à l'expiration, l'agent repasse au plan Gratuit.</p>
+<pre class="code" tabindex="0" role="region" aria-label="Exemple de workflow"># .github/workflows/a11y.yml
 on: pull_request
 jobs:
   a11y:
@@ -414,180 +473,227 @@ jobs:
       - uses: actions/checkout@v4
       - uses: ai-forinclusion/enable@v1
         with:
-          license: ${{ secrets.A11Y_LICENSE }}</pre>
-      <p class="small" style="margin-top:10px">Sans clé, l'action tourne sur le plan Gratuit : parcours et rapport.</p>
-    </div>
-    <form id="trial-form" novalidate>
-      <h3>Créer votre clé d'essai</h3>
-      <p class="small" style="text-align:center;margin:0">Valable sur les dépôts de votre organisation.</p>
-      <div><label for="org">Organisation GitHub</label><input id="org" name="org" autocomplete="organization" required placeholder="acme" pattern="[A-Za-z0-9][A-Za-z0-9-]{0,38}">
-        <p class="hint">La clé sera valable pour <span id="pattern">acme/*</span>.</p></div>
-      <div><label for="email">E-mail professionnel</label><input id="email" name="email" type="email" autocomplete="email" required></div>
-      <button class="btn dark" type="submit">Continuer ▸</button>
+          license: ${{ secrets.A11Y_LICENSE }}</pre></div>
+    <form class="card reveal" id="trial-form" novalidate>
+      <h3>Créer votre clé</h3>
+      <div id="trial-sum" tabindex="-1"></div>
+      <div class="fld"><label for="org">Organisation GitHub</label><p class="hint" id="org-h">Valable pour <span id="pattern">acme/*</span></p><input class="in" id="org" name="org" autocomplete="organization" required pattern="[A-Za-z0-9][A-Za-z0-9-]{0,38}" aria-describedby="org-h org-e"><p class="err" id="org-e" hidden>Indiquez le nom de l'organisation, par exemple « acme ».</p></div>
+      <div class="fld"><label for="email">E-mail professionnel</label><input class="in" id="email" type="email" name="email" autocomplete="email" required aria-describedby="email-e"><p class="err" id="email-e" hidden>Indiquez un e-mail au format nom@societe.tn.</p></div>
+      <button class="btn btn-acc" type="submit">Continuer</button>
       <div id="trial-out" role="status" aria-live="polite"></div>
     </form>
   </div>
 </section>
-
 <section class="band" id="quote">
   <div class="wrap two">
-    <div><p class="eyebrow">ESN, banques, organismes publics</p><h2>Pilote de 4 semaines, sur devis</h2>
-      <p class="sub" data-simple="On teste un vrai projet pendant 4 semaines. On fixe le but ensemble avant de commencer. Vous recevez une facture.">Un projet réel, un objectif mesuré convenu à l'avance, une facture et un bon de commande. Aussi pour l'audit humain et le programme partenaires.</p></div>
-    <form id="quote-form" novalidate>
+    <div class="reveal"><h2>Un pilote de 4 semaines, sur devis.</h2><p class="lede" style="margin:0">Pour les ESN, banques et organismes publics : un projet réel, un objectif mesuré convenu à l'avance, une facture et un bon de commande.</p></div>
+    <form class="card reveal" id="quote-form" novalidate>
       <h3>Demander un devis</h3>
-      <div><label for="q-name">Nom et société</label><input id="q-name" name="name" autocomplete="name" required></div>
-      <div><label for="q-email">E-mail</label><input id="q-email" name="email" type="email" autocomplete="email" required></div>
-      <div><label for="q-plan">Offre</label><select id="q-plan" name="plan"><option>Team</option><option>Enterprise</option><option>Pilote 4 semaines</option><option>Audit humain</option><option>Programme partenaires</option></select></div>
-      <div><label for="q-msg">Votre projet</label><textarea id="q-msg" name="message" rows="3"></textarea></div>
-      <button class="btn dark" type="submit">Envoyer la demande ▸</button>
+      <div id="quote-sum" tabindex="-1"></div>
+      <div class="fld"><label for="q-name">Nom et société</label><input class="in" id="q-name" name="name" autocomplete="name" required aria-describedby="q-name-e"><p class="err" id="q-name-e" hidden>Indiquez votre nom et votre société.</p></div>
+      <div class="fld"><label for="q-email">E-mail</label><input class="in" id="q-email" type="email" name="email" autocomplete="email" required aria-describedby="q-email-e"><p class="err" id="q-email-e" hidden>Indiquez un e-mail au format nom@societe.tn.</p></div>
+      <div class="fld"><label for="q-plan">Offre</label><select class="in" id="q-plan" name="plan"><option>Team</option><option>Enterprise</option><option>Pilote 4 semaines</option></select></div>
+      <div class="fld"><label for="q-msg">Votre projet</label><textarea class="in" id="q-msg" name="message" rows="3"></textarea></div>
+      <button class="btn btn-ink" type="submit">Envoyer la demande</button>
       <div id="quote-out" role="status" aria-live="polite"></div>
     </form>
   </div>
 </section>
 
+<!-- FAQ -->
+<style>
+.faq{max-width:820px;margin:48px auto 0}
+.faq details{border-bottom:1px solid var(--line)}
+.faq summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center;gap:20px;min-height:44px;padding:22px 0;font:600 19px var(--head);letter-spacing:-.01em}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:"+";flex:none;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:var(--soft);font:400 22px/1 var(--body);transition:transform .35s var(--ease),background-color .2s}
+.faq details[open] summary::after{transform:rotate(45deg);background:var(--ink);color:var(--bg)}
+.faq p{color:var(--mute);margin:0 0 22px;max-width:68ch;animation:pin .4s var(--ease)}
+</style>
 <section class="band" id="faq" style="padding-top:0">
   <div class="wrap">
     <h2 class="center">Questions fréquentes</h2>
     <div class="faq">
-      <details><summary>Mon site sera-t-il en règle avec les WCAG ?</summary><p data-simple="Nous ne promettons pas que votre site sera en règle. Notre agent répare une partie des problèmes. Ensuite, un audit humain est plus rapide et coûte moins cher.">Nous ne promettons jamais la conformité. Les tests automatiques couvrent une partie des critères WCAG. A11y Agent supprime les barrières qu'il sait prouver et rend l'audit humain plus court et moins cher.</p></details>
-      <details><summary>Mon code est-il envoyé chez vous ?</summary><p data-simple="Le scanner reste chez vous. Avec Team, quelques petits morceaux de code passent par notre service pour être corrigés. Avec Enterprise, rien ne sort de chez vous.">Le scanner, non : il tourne dans votre CI et la licence se vérifie hors ligne. En Team, les extraits de code à corriger (une balise, une règle CSS) passent par notre moteur hébergé, puis la PR revient chez vous. En Enterprise, le moteur est installé chez vous : rien ne sort. Les textes alternatifs passent par le fournisseur d'IA que vous choisissez.</p></details>
-      <details><summary>L'IA modifie-t-elle mon code toute seule ?</summary><p data-simple="Non. L&#x27;IA propose seulement. Des règles l&#x27;empêchent de toucher au fonctionnement. Un deuxième agent vérifie tout. À la fin, c&#x27;est une personne qui décide.">Elle propose. Des garde-fous refusent toute modification de logique, d'appel réseau ou de gestionnaire d'événement, un vérificateur séparé reconstruit et reteste l'application, et tout arrive en PR brouillon : un humain fusionne.</p></details>
+      <details><summary>Mon site sera-t-il en règle avec les WCAG ?</summary><p>Nous ne promettons jamais la conformité. Les tests automatiques couvrent une partie des critères WCAG. Qally supprime les barrières qu'il sait prouver et rend l'audit humain plus court et moins cher.</p></details>
+      <details><summary>Mon code est-il envoyé chez vous ?</summary><p>Non. L'agent tourne dans votre CI et la licence est vérifiée hors ligne par signature. Seuls les extraits nécessaires aux textes alternatifs partent vers le fournisseur d'IA que vous choisissez, avec votre clé. En Enterprise, tout reste chez vous.</p></details>
+      <details><summary>L'IA modifie-t-elle mon code toute seule ?</summary><p>Elle propose. Des garde-fous refusent toute modification de logique, d'appel réseau ou de gestionnaire d'événement, un vérificateur séparé reconstruit et reteste l'application, et tout arrive en PR brouillon : un humain fusionne.</p></details>
       <details><summary>Quelles technologies sont prises en charge ?</summary><p>Les correctifs couvrent React (JSX) et CSS. Toute application web est testée et reçoit le rapport par persona. GitLab CI et d'autres frameworks arrivent ensuite.</p></details>
+      <details><summary>Le scanner est ouvert : qu'est-ce qui empêche de le copier ?</summary><p>Rien, et c'est voulu : le scanner gratuit doit être vérifiable par tous. Ce que l'on paie, c'est le service autour : correctifs vérifiés, mises à jour des règles, support, audit humain sur demande et, en Enterprise, une installation chez vous sous contrat.</p></details>
       <details><summary>Pourquoi maintenant ?</summary><p>Depuis juin 2025, l'European Accessibility Act s'applique à de nombreux services numériques vendus dans l'Union européenne. Les clients européens l'inscrivent dans leurs contrats, y compris avec leurs prestataires au Maghreb.</p></details>
-      <details><summary>Le code est ouvert : qu'est-ce qui empêche de le copier ?</summary><p>Rien, pour le scanner, et c'est voulu : une banque peut lire exactement ce qui tourne dans sa CI. Ce que nous vendons n'est pas dans le dépôt public : le moteur de correction vérifiée, l'audit humain et le réseau de partenaires.</p></details>
-      <details><summary>Le menu « Lecture » rend-il ce site accessible ?</summary><p>Non. Il permet seulement à chacun d'ajuster l'affichage à son confort. Un tel menu ne remplace jamais un code corrigé : c'est précisément ce que fait A11y Agent, dans votre dépôt.</p></details>
     </div>
   </div>
 </section>
+
+<!-- CTA FINAL -->
+<style>
+.final{contain:paint;margin:0 max(2vw,12px) max(2vw,12px);border-radius:32px;background:#5b34e0;color:#fff;text-align:center;padding:clamp(64px,9vw,120px) 24px;position:relative;overflow:hidden;isolation:isolate}
+.final h2{max-width:18ch;margin-inline:auto}
+.final p{color:#e6e0ff;font-size:20px;max-width:50ch;margin:0 auto 36px}
+.final .btn{background:#fff;color:#0b0b0f}
+.final .btn:focus-visible{outline-color:#fff}
+.final svg.bg{position:absolute;width:520px;height:520px;right:-120px;bottom:-200px;color:#fff;opacity:.08;z-index:-1;transition:transform 1.2s var(--ease)}
+.final.shown svg.bg{transform:rotate(-12deg) scale(1.05)}
+</style>
+<section class="final reveal" aria-labelledby="final-t">
+  <svg class="bg" aria-hidden="true"><use href="#mark"/></svg>
+  <h2 id="final-t">Votre prochaine PR, testée par tout le monde.</h2>
+  <p>Une ligne dans votre workflow. La première PR corrigée en quelques minutes.</p>
+  <a class="btn" href="#trial">Commencer gratuitement</a>
+</section>
+
 </main>
 
+<style>
+footer p a{display:inline-block;padding:12px 4px}
+footer .wrap{display:flex;justify-content:space-between;align-items:center;gap:20px;flex-wrap:wrap;padding-block:32px}
+footer .logo{font-size:18px}footer .logo svg{width:24px;height:24px}
+</style>
 <footer>
-  <div class="wrap">
-    <p class="small" style="margin:0">A11y Agent · AI for Inclusion Hackathon, Tunis, 2026</p>
-    <p class="small" style="margin:0"><a href="https://github.com/ai-forinclusion/enable">Code source</a> · <a href="#faq">FAQ</a> · <a href="#quote">Contact</a></p>
-  </div>
+  <div class="wrap"><a class="logo" href="#top"><svg aria-hidden="true"><use href="#mark"/></svg>Qally</a>
+    <p class="small" style="margin:0">AI for Inclusion Hackathon, Tunis, 2026 · <a href="https://github.com/ai-forinclusion/enable">Code source</a> · <a href="#faq">FAQ</a> · <a href="#quote">Contact</a></p></div>
 </footer>
 
 <script>
 {
-  const CFG = { stripeTeamLink: "", api: "/api" };   // set stripeTeamLink to your Stripe Payment Link
   const $ = (id) => document.getElementById(id);
+  const RM = matchMedia("(prefers-reduced-motion: reduce)");
+  const reduced = () => RM.matches;
+  const wait = (ms) => new Promise((r) => setTimeout(r, ms));
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-  const offline = location.protocol === "file:" || !/netlify|a11y-agent|localhost/.test(location.hostname);
-  const smooth = matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth";
+  const offline = location.protocol === "file:" || !/netlify|qally|a11y-agent|localhost/.test(location.hostname);
 
-  async function copy(text, btn, done) {
-    try { await navigator.clipboard.writeText(text); btn.textContent = done; }
-    catch { btn.textContent = "Sélectionnez le texte"; }
-  }
-  $("copy-cmd").addEventListener("click", (e) => copy($("cmd-text").textContent, e.currentTarget, "Copié"));
+  /* Mode clair / sombre : suit le système, puis le choix de la personne */
+  const root = document.documentElement, th = $("theme"), sysDark = matchMedia("(prefers-color-scheme: dark)");
+  let saved = null; try { saved = localStorage.getItem("qally-theme"); } catch (e) {}
+  const isDark = () => root.dataset.theme ? root.dataset.theme === "dark" : sysDark.matches;
+  const paint = () => { const d = isDark(); root.classList.toggle("dark-on", d); th.setAttribute("aria-pressed", String(d)); };
+  if (saved) root.dataset.theme = saved;
+  paint(); sysDark.addEventListener("change", paint);
+  th.addEventListener("click", () => { const t = isDark() ? "light" : "dark"; root.dataset.theme = t; try { localStorage.setItem("qally-theme", t); } catch (e) {} paint(); });
+  new MutationObserver(paint).observe(root, { attributes: true, attributeFilter: ["data-theme"] });
 
-  const tabs = [...document.querySelectorAll('[role="tab"]')];
-  function select(t, focus) {
-    for (const x of tabs) {
-      const on = x === t;
-      x.setAttribute("aria-selected", on); x.tabIndex = on ? 0 : -1;
-      $(x.getAttribute("aria-controls")).hidden = !on;
+  const mb = $("menu-btn"), mn = $("mnav");
+  const closeMenu = () => { mn.hidden = true; mb.setAttribute("aria-expanded", "false"); };
+  mb.addEventListener("click", () => { const o = mn.hidden; mn.hidden = !o; mb.setAttribute("aria-expanded", String(o)); if (o) mn.querySelector("a").focus(); });
+  mn.addEventListener("click", (e) => { if (e.target.closest("a")) closeMenu(); });
+  addEventListener("keydown", (e) => { if (e.key === "Escape" && !mn.hidden) { closeMenu(); mb.focus(); } });
+
+  /* Loupe : sort du logo, agrandit le slogan, rentre dans le logo */
+  (() => {
+    const hero = document.querySelector(".hero"), h1 = hero.querySelector("h1"), lens = $("lens"), copy = $("lens-copy"), logo = document.querySelector(".top .logo");
+    const Z = 1.7, R = 75; let busy = false;
+    copy.innerHTML = h1.innerHTML;
+    const syncStyle = () => { const cs = getComputedStyle(h1); ["fontFamily","fontSize","fontWeight","lineHeight","letterSpacing","color"].forEach((k) => copy.style[k] = cs[k]); copy.style.width = h1.getBoundingClientRect().width + "px"; };
+    const rel = (el, fx = .5, fy = .5) => { const hr = hero.getBoundingClientRect(), r = el.getBoundingClientRect(); return [r.left - hr.left + r.width * fx, r.top - hr.top + r.height * fy]; };
+    const place = (x, y, sc, op) => {
+      lens.style.transform = `translate(${x - R}px,${y - R}px) scale(${sc})`; lens.style.opacity = op;
+      const [hx, hy] = rel(h1, 0, 0);
+      copy.style.transform = `translate(${R - (x - hx) * Z}px,${R - (y - hy) * Z}px) scale(${Z})`;
+    };
+    const ease = (t) => t < .5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2;
+    function play() {
+      if (busy || matchMedia("(prefers-reduced-motion: reduce)").matches || innerWidth < 640 || scrollY > 200) return;
+      busy = true; syncStyle(); logo.classList.add("emit");
+      const em = h1.querySelector("em"), rects = [...em.getClientRects()], hr = hero.getBoundingClientRect();
+      const pts = [rel(logo.querySelector("svg"))];
+      const first = h1.getClientRects()[0];
+      pts.push([first.left - hr.left + first.width * .25, first.top - hr.top + first.height * .5]);
+      rects.forEach((r) => { pts.push([r.left - hr.left + 30, r.top - hr.top + r.height / 2]); pts.push([r.right - hr.left - 30, r.top - hr.top + r.height / 2]); });
+      pts.push(pts[0]);
+      const seg = [700, ...pts.slice(2, -1).map((_, i) => i % 2 ? 450 : 900), 900];
+      let i = 0, t0 = performance.now();
+      const step = (now) => {
+        const [ax, ay] = pts[i], [bx, by] = pts[i + 1], k = Math.min(1, (now - t0) / seg[i]), e = ease(k);
+        const x = ax + (bx - ax) * e, y = ay + (by - ay) * e;
+        let sc = 1, op = 1;
+        if (i === 0) { sc = .2 + .8 * e; op = Math.min(1, k * 3); }
+        if (i === pts.length - 2) { sc = 1 - .8 * e; op = 1 - Math.max(0, (k - .6) / .4); }
+        place(x, y, sc, op);
+        if (k >= 1) { i++; t0 = now; if (i === 1) logo.classList.remove("emit"); }
+        if (i < pts.length - 1) requestAnimationFrame(step);
+        else { lens.style.opacity = 0; logo.classList.add("emit"); setTimeout(() => { logo.classList.remove("emit"); busy = false; }, 400); }
+      };
+      requestAnimationFrame(step);
     }
-    if (focus) t.focus();
-  }
-  for (const t of tabs) {
-    t.addEventListener("click", () => select(t));
-    t.addEventListener("keydown", (e) => {
-      const i = tabs.indexOf(t), n = tabs.length;
-      const j = { ArrowRight: i + 1, ArrowLeft: i - 1 + n, Home: 0, End: n - 1 }[e.key];
-      if (j !== undefined) { e.preventDefault(); select(tabs[j % n], true); }
-    });
-  }
+    document.fonts.ready.then(() => setTimeout(play, 700));
+    logo.addEventListener("mouseenter", play);
+  })();
 
+  addEventListener("scroll", () => $("top-bar").classList.toggle("scrolled", scrollY > 8), { passive: true });
+  $("copy-cmd").addEventListener("click", async (e) => { const b = e.currentTarget; try { await navigator.clipboard.writeText($("cmd-text").textContent); b.textContent = "Copié"; } catch { b.textContent = "Sélectionnez"; } setTimeout(() => (b.textContent = "Copier"), 2000); });
+
+  /* Démo PR : curseur, clic, personas qui passent au vert, toast */
+  const stage = document.querySelector(".stage"), cur = $("cursor"), run = $("run"), toast = $("toast"), prev = $("preview");
+  const ps = [...document.querySelectorAll(".persona")];
+  let playing = !reduced(), gen = 0;
+  const tog = $("demo-toggle");
+  const setTog = () => { tog.setAttribute("aria-pressed", String(!playing)); tog.querySelector("span").textContent = playing ? "Pause" : "Lecture"; tog.querySelector("use").setAttribute("href", playing ? "#i-pause" : "#i-play"); };
+  const point = (el, dx = 0.5, dy = 0.6) => { const s = stage.getBoundingClientRect(), r = el.getBoundingClientRect(); cur.style.setProperty("--cx", r.left - s.left + r.width * dx + "px"); cur.style.setProperty("--cy", r.top - s.top + r.height * dy + "px"); };
+  const reset = () => { ps.forEach((p) => p.classList.remove("done", "scan")); prev.classList.remove("fixed"); toast.classList.remove("show"); };
+  const final = () => { ps.forEach((p) => p.classList.add("done")); prev.classList.add("fixed"); };
+  async function loop(g) {
+    while (playing && g === gen) {
+      reset(); point(prev, 0.6, 0.9); await wait(1200); if (g !== gen) return;
+      point(run); await wait(1100); if (g !== gen) return;
+      run.classList.add("press"); await wait(220); run.classList.remove("press");
+      for (const p of ps) { if (g !== gen) return; p.classList.add("scan"); await wait(650); p.classList.add("done"); }
+      prev.classList.add("fixed"); point(prev, 0.7, 0.85); await wait(700); if (g !== gen) return;
+      toast.classList.add("show"); await wait(3200);
+    }
+  }
+  tog.addEventListener("click", () => { playing = !playing; setTog(); if (playing) loop(++gen); else gen++; });
+  setTog(); if (playing) requestAnimationFrame(() => loop(++gen)); else final();
+
+  /* Apparition, compteurs, étapes, barre */
+  const count = (el) => { const to = +el.dataset.count; if (reduced() || !to) { el.textContent = to; return; } const t0 = performance.now(); const f = (t) => { const k = Math.min(1, (t - t0) / 1200); el.textContent = Math.round(to * (1 - (1 - k) ** 3)); if (k < 1) requestAnimationFrame(f); }; requestAnimationFrame(f); };
+  const lightSteps = async () => { const st = $("steps"), li = [...st.children]; st.style.setProperty("--p", 1); for (const l of li) { l.classList.add("on"); if (!reduced()) await wait(480); } };
+  const io = new IntersectionObserver((es) => es.forEach((e) => {
+    if (!e.isIntersecting) return; const t = e.target; t.classList.add("shown");
+    t.querySelectorAll("[data-count]").forEach(count);
+    if (t.id === "steps") lightSteps();
+    if (t.id === "app") { $("bar1").style.setProperty("--w", "100%"); stagger(); }
+    io.unobserve(t);
+  }), { threshold: 0.2 });
+  document.querySelectorAll(".reveal").forEach((el) => io.observe(el));
+
+  /* Onglets à indicateur glissant */
+  const tabs = [...document.querySelectorAll('[role=tab]')], ink = $("seg-ink"); let kt = 0;
+  const place = (t) => { ink.style.width = t.offsetWidth + "px"; ink.style.transform = `translate(${t.offsetLeft}px,${t.offsetTop - 5}px)`; ink.style.height = t.offsetHeight + "px"; };
+  const select = (t, f) => { tabs.forEach((x) => { const on = x === t; x.setAttribute("aria-selected", on); x.tabIndex = on ? 0 : -1; $(x.getAttribute("aria-controls")).hidden = !on; }); place(t); if (f) t.focus(); clearInterval(kt); if (t.id === "t2" && !reduced()) keys(); };
+  tabs.forEach((t) => { t.addEventListener("click", () => select(t)); t.addEventListener("keydown", (e) => { const i = tabs.indexOf(t), n = tabs.length, j = { ArrowRight: i + 1, ArrowLeft: i - 1 + n, Home: 0, End: n - 1 }[e.key]; if (j !== undefined) { e.preventDefault(); select(tabs[j % n], true); } }); });
+  addEventListener("resize", () => place(tabs.find((t) => t.getAttribute("aria-selected") === "true")));
+  document.fonts.ready.then(() => place(tabs[0])); place(tabs[0]);
+  function keys() { const k = [...$("kseq").children]; let i = 0; kt = setInterval(() => { k.forEach((x) => x.classList.remove("press")); if (i >= k.length * 2) return clearInterval(kt); k[i++ % k.length].classList.add("press"); }, 600); }
+  const baf = $("baf"), alt = { avant: "Formulaire avant correctif : indication gris clair peu lisible, avertissement justifié à l'interligne serré.", apres: "Formulaire après correctif : indication plus foncée, avertissement aligné à gauche et aéré." };
+  document.querySelectorAll("[data-ba]").forEach((b) => b.addEventListener("click", () => { document.querySelectorAll("[data-ba]").forEach((x) => x.setAttribute("aria-pressed", String(x === b))); baf.dataset.s = b.dataset.ba; baf.setAttribute("aria-label", alt[b.dataset.ba]); }));
+
+  /* Carte clavier : le focus avance au survol */
+  const kb = [...$("kb").children]; let kbt = 0, kbi = 1;
+  $("kb-card").addEventListener("mouseenter", () => { if (reduced() || kbt) return; kbt = setInterval(() => { kb.forEach((x) => x.classList.remove("on")); kb[++kbi % kb.length].classList.add("on"); }, 550); });
+  $("kb-card").addEventListener("mouseleave", () => { clearInterval(kbt); kbt = 0; });
+
+  /* Tableau de bord : filtres */
+  const rows = [...$("rows").children];
+  function stagger() { if (reduced()) return; rows.filter((r) => !r.hidden).forEach((r, i) => { r.classList.remove("enter"); void r.offsetWidth; r.style.animationDelay = i * 60 + "ms"; r.classList.add("enter"); }); }
+  document.querySelectorAll("[data-f]").forEach((b) => b.addEventListener("click", () => { document.querySelectorAll("[data-f]").forEach((x) => x.setAttribute("aria-pressed", String(x === b))); rows.forEach((r) => (r.hidden = b.dataset.f !== "all" && r.dataset.s !== b.dataset.f)); $("flive").textContent = rows.filter((r) => !r.hidden).length + " barrières affichées."; stagger(); }));
+
+  $("buy-team").addEventListener("click", () => { $("q-plan").value = "Team"; $("quote").scrollIntoView({ behavior: reduced() ? "auto" : "smooth" }); $("q-name").focus({ preventScroll: true }); });
+
+  /* Formulaires */
   $("org").addEventListener("input", (e) => { $("pattern").textContent = (e.target.value.trim() || "acme") + "/*"; });
-  $("buy-team").addEventListener("click", () => {
-    if (CFG.stripeTeamLink) { location.href = CFG.stripeTeamLink; return; }
-    $("q-plan").value = "Team";
-    $("quote").scrollIntoView({ behavior: smooth });
-    $("q-name").focus({ preventScroll: true });
-  });
-
-  async function post(path, data) {
-    const r = await fetch(CFG.api + path, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(data) });
-    const j = await r.json().catch(() => ({}));
-    if (!r.ok) throw new Error(j.error || "Erreur " + r.status);
-    return j;
+  function check(form, sid) {
+    const bad = []; form.querySelectorAll("input[required]").forEach((i) => { const ok = i.checkValidity(); i.setAttribute("aria-invalid", String(!ok)); $(i.id + "-e").hidden = ok; if (!ok) bad.push(i); });
+    const s = $(sid); if (!bad.length) { s.innerHTML = ""; return true; }
+    s.innerHTML = '<div class="sum">' + (bad.length > 1 ? bad.length + " champs à corriger : " : "1 champ à corriger : ") + bad.map((i) => '<a href="#' + i.id + '">' + esc(form.querySelector('label[for="' + i.id + '"]').textContent) + "</a>").join(", ") + "</div>"; s.focus(); return false;
   }
-  function invalid(form) {
-    const bad = [...form.querySelectorAll("input[required]")].find((i) => !i.checkValidity());
-    if (bad) { bad.setAttribute("aria-invalid", "true"); bad.focus(); return true; }
-    return false;
-  }
-
-  $("trial-form").addEventListener("submit", async (e) => {
-    e.preventDefault();
-    const out = $("trial-out");
-    if (invalid(e.target)) { out.innerHTML = '<p class="err">Vérifiez l\'organisation et l\'e-mail.</p>'; return; }
-    if (offline) { out.innerHTML = '<p class="err">Cet aperçu n\'a pas de serveur : la clé est délivrée sur le site déployé.</p>'; return; }
-    out.textContent = "Signature de votre clé…";
-    try {
-      const j = await post("/trial", { org: $("org").value.trim(), email: $("email").value.trim() });
-      out.innerHTML = '<div class="out"><b>Clé Team valable jusqu\'au ' + esc(j.expires) + ' sur ' + esc(j.repos.join(", ")) + '</b><code>' + esc(j.key) +
-        '</code><button class="btn line" type="button" id="copy-key">Copier la clé</button></div>';
-      $("copy-key").addEventListener("click", (ev) => copy(j.key, ev.currentTarget, "Clé copiée"));
-    } catch (err) { out.innerHTML = '<p class="err">' + esc(err.message) + "</p>"; }
-  });
-
-  $("quote-form").addEventListener("submit", async (e) => {
-    e.preventDefault();
-    const out = $("quote-out");
-    if (invalid(e.target)) { out.innerHTML = '<p class="err">Indiquez votre nom et votre e-mail.</p>'; return; }
-    if (offline) { out.innerHTML = '<p class="err">Cet aperçu n\'a pas de serveur : la demande n\'a pas été envoyée.</p>'; return; }
-    try {
-      await post("/quote", Object.fromEntries(new FormData(e.target)));
-      out.innerHTML = "<p>Demande reçue. Nous revenons vers vous par e-mail.</p>";
-      e.target.reset();
-    } catch (err) { out.innerHTML = '<p class="err">' + esc(err.message) + "</p>"; }
-  });
+  async function post(p, d) { const r = await fetch("/api" + p, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(d) }); const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(j.error || "Erreur " + r.status); return j; }
+  $("trial-form").addEventListener("submit", async (e) => { e.preventDefault(); const o = $("trial-out"); if (!check(e.target, "trial-sum")) { o.textContent = ""; return; }
+    if (offline) { o.innerHTML = '<div class="out">Cet aperçu n\'a pas de serveur : la clé est délivrée sur le site déployé.</div>'; return; }
+    o.textContent = "Signature de votre clé…"; try { const j = await post("/trial", { org: $("org").value.trim(), email: $("email").value.trim() }); o.innerHTML = '<div class="out"><b>Clé Team valable jusqu\'au ' + esc(j.expires) + '</b><code style="display:block;overflow-wrap:anywhere;margin-top:8px">' + esc(j.key) + "</code></div>"; } catch (err) { o.innerHTML = '<p class="err">' + esc(err.message) + "</p>"; } });
+  $("quote-form").addEventListener("submit", async (e) => { e.preventDefault(); const o = $("quote-out"); if (!check(e.target, "quote-sum")) { o.textContent = ""; return; }
+    if (offline) { o.innerHTML = '<div class="out">Cet aperçu n\'a pas de serveur : la demande n\'a pas été envoyée.</div>'; return; }
+    try { await post("/quote", Object.fromEntries(new FormData(e.target))); o.innerHTML = '<div class="out">Demande reçue. Nous revenons vers vous par e-mail.</div>'; e.target.reset(); } catch (err) { o.innerHTML = '<p class="err">' + esc(err.message) + "</p>"; } });
 }
-
-// Pricing spotlight: follow the pointer inside each card.
-document.querySelectorAll('.plan').forEach(c => c.addEventListener('pointermove', e => {
-  const r = c.getBoundingClientRect();
-  c.style.setProperty('--mx', (e.clientX - r.left) + 'px'); c.style.setProperty('--my', (e.clientY - r.top) + 'px');
-}));
-
-  (() => {
-    const alt = {
-      avant: "Formulaire d'inscription avant correctif : indication grise peu lisible sous le champ CIN, paragraphe justifié à l'interligne serré. Zones 1 et 2 encadrées en rouge.",
-      apres: "Formulaire d'inscription après correctif : indication sous le champ CIN plus foncée, paragraphe aligné à gauche et aéré. Zones 1 et 2 encadrées en vert."
-    };
-    const img = document.getElementById("ba-img");
-    document.querySelectorAll(".ba-b").forEach(b => b.addEventListener("click", () => {
-      document.querySelectorAll(".ba-b").forEach(x => x.setAttribute("aria-pressed", String(x === b)));
-      img.src = "img/" + b.dataset.ba + "-inscription.webp"; img.alt = alt[b.dataset.ba];
-    }));
-  })();
-
-  (() => {
-    const btn = document.getElementById("prefs-btn"), pop = document.getElementById("prefs-pop");
-    const KEY = "a11y-reading-prefs";
-    const saved = (() => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch { return {}; } })();
-    const boxes = pop.querySelectorAll("input[data-pref]");
-    const apply = () => {
-      const st = {};
-      boxes.forEach(b => { st[b.dataset.pref] = b.checked; document.documentElement.classList.toggle("pref-" + b.dataset.pref, b.checked); });
-      document.querySelectorAll("[data-simple]").forEach(el => {
-        if (!("orig" in el.dataset)) el.dataset.orig = el.innerHTML;
-        if (st.simple) el.textContent = el.dataset.simple; else el.innerHTML = el.dataset.orig;
-      });
-      try { localStorage.setItem(KEY, JSON.stringify(st)); } catch {}
-    };
-    boxes.forEach(b => { b.checked = !!saved[b.dataset.pref]; b.addEventListener("change", apply); });
-    apply();
-    const close = (back) => { pop.hidden = true; btn.setAttribute("aria-expanded", "false"); if (back) btn.focus(); };
-    btn.addEventListener("click", () => { const open = pop.hidden; pop.hidden = !open; btn.setAttribute("aria-expanded", String(open)); if (open) boxes[0].focus(); });
-    pop.addEventListener("keydown", e => { if (e.key === "Escape") close(true); });
-    document.addEventListener("click", e => { if (!pop.hidden && !e.target.closest(".prefs")) close(false); });
-    document.getElementById("prefs-reset").addEventListener("click", () => { boxes.forEach(b => b.checked = false); apply(); });
-    document.querySelectorAll("a[data-plan]").forEach(a => a.addEventListener("click", () => { const sel = document.getElementById("q-plan"); if (sel) sel.value = a.dataset.plan; }));
-  })();
 </script>
 </body>
 </html>

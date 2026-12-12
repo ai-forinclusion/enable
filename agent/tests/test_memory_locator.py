@@ -50,3 +50,12 @@ def test_fix_all_one_fixer_per_file(tmp_path, monkeypatch):
     files = {f.file for f in fs if f.file}
     assert sorted(started) == sorted({o.file for o in out}) and len(started) == len(set(started)) == len(files) >= 4
     assert all(o.guardrails["final"]["ok"] for o in out if o.diff)
+
+
+def test_fallback_finds_jsx_attribute_from_lowercased_dom(tmp_path, monkeypatch):
+    from a11y_agent import locator
+    monkeypatch.setattr(locator, "ROOT", tmp_path)
+    (tmp_path / "app").mkdir()
+    (tmp_path / "app" / "page.tsx").write_text('<form>\n  <input value={cin} inputMode="numeric" maxLength={8} />\n</form>\n', encoding="utf-8")
+    loc, how = locator._fallback('<input inputmode="numeric" maxlength="8" value="" data-a11y-id="x">', tmp_path / "app")
+    assert loc == ("app/page.tsx", 2) and how == "found by attribute inputmode"
