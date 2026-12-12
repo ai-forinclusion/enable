@@ -35,5 +35,5 @@ jobs:
         run: make lint PY=$(which python)
       - name: Build the demo app (with data-src)
         run: make build-scan
-      - name: Tests (Babel plugin, perceiver smoke, 46 Python tests)
+      - name: Tests (Babel plugin, perceiver smoke, Python tests)
         run: make test PY=$(which python)

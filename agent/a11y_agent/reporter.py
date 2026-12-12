@@ -58,13 +58,14 @@ def _short(t: str, n: int = 110) -> str:
     return t if len(t) <= n else t[:n].rsplit(" ", 1)[0] + "…"
 
 
-def persona_table(before: dict[str, Any], after: dict[str, Any]) -> list[str]:
+def persona_table(before: dict[str, Any], after: dict[str, Any] | None) -> list[str]:
     bw = {(w["page"], w["persona"]): w for w in before.get("walks", [])}
-    aw = {(w["page"], w["persona"]): w for w in after.get("walks", [])}
+    aw = {(w["page"], w["persona"]): w for w in (after or {}).get("walks", [])}
     if not bw:
         return ["_Parcours par persona : non exécuté._", ""]
     L = ["### 🧑‍🦯 La vraie tâche, par persona (clavier seul)", "",
-         "| Page | Persona | Avant | Après |", "|---|---|---|---|"]
+         *(["| Page | Persona | Avant | Après |", "|---|---|---|---|"] if after is not None else
+           ["| Page | Persona | Résultat |", "|---|---|---|"])]
     def cell(w):
         if not w:
             return "non exécuté"
@@ -75,7 +76,7 @@ def persona_table(before: dict[str, Any], after: dict[str, Any]) -> list[str]:
         block = "" if w["success"] or not w["findings"] else f" — {_short(w['findings'][0]['message'])}"
         return f"{ok} ({w['steps']} touches{', ' + w['driver'] if w['driver'] != 'scripted' else ''}){extra}{block}"
     for k, w in bw.items():
-        L.append(f"| `{k[0]}` | {PERSONA_FR.get(k[1], k[1])} | {cell(w)} | {cell(aw.get(k))} |")
+        L.append(f"| `{k[0]}` | {PERSONA_FR.get(k[1], k[1])} | {cell(w)} |" + (f" {cell(aw.get(k))} |" if after is not None else ""))
     drivers = {w["driver"] for w in bw.values()}
     L += ["", f"_Pilote des parcours : {', '.join(sorted(drivers))} "
               f"({'agent LLM qui choisit chaque touche' if 'llm' in drivers else 'rejeu déterministe des étapes, sans LLM'}). "
@@ -116,7 +117,10 @@ for(const t of D[p][k]){{const u=new SpeechSynthesisUtterance(t||'…');u.lang=L
 
 
 def pr_body(before: dict[str, Any], verification: dict[str, Any], findings: list[Finding],
-            log_path=REPORTS / "agent-log.jsonl", model: str | None = None, pass2: list[str] | None = None) -> str:
+            log_path=REPORTS / "agent-log.jsonl", model: str | None = None, pass2: list[str] | None = None,
+            license_note: str | None = None, statement: bool = True) -> str:
+    if verification.get("mode") == "report_only":
+        return report_only_body(before, findings, log_path, license_note)
     after = verification.get("after_scan") or before
     fx = {f.id: f for f in findings}
     cb, ca = counts(before), counts(after)
@@ -177,7 +181,8 @@ def pr_body(before: dict[str, Any], verification: dict[str, Any], findings: list
         L.append(f"- [ ] `{f.rule}` · `{f.file}:{f.line}` · WCAG {', '.join(f.wcag)} — {why}")
     ev = os.environ.get("A11Y_EVIDENCE_URL", "").rstrip("/")   # set by CI: where reports/ is committed on the fix branch
     link = (lambda f, t: f"[{t}]({ev}/{f})") if ev else (lambda f, t: f"{t} : `reports/{f}`")
-    stmt = link("statement.md", "Brouillon de déclaration d'accessibilité (RGAA + tableau ACR)")
+    stmt = (link("statement.md", "Brouillon de déclaration d'accessibilité (RGAA + tableau ACR)") if statement
+            else "Brouillon de déclaration : licence Team")
     L += ["", f"📄 {stmt} · "
           f"🔊 {link('voice-preview.html', 'aperçu vocal (à télécharger et ouvrir)')} · "
           f"🖼️ captures {link('facture.png', 'avant')} / {link('after-facture.png', 'après')}", "",
@@ -191,5 +196,29 @@ def pr_body(before: dict[str, Any], verification: dict[str, Any], findings: list
             L.append(f"{r['agent']:<12} {r['event']:<18} {json.dumps(extra, ensure_ascii=False)[:160]}")
     L += ["```", "</details>", "",
           f"<sub>A11y Agent · Playwright + axe-core · garde-fous Babel · vérificateur séparé"
-          f"{f' · {model}' if model else ' · sans LLM (règles déterministes)'}. Rien n'est fusionné automatiquement.</sub>"]
+          f"{f' · {model}' if model else ' · sans LLM (règles déterministes)'}. Rien n'est fusionné automatiquement."
+          f"{f' · {license_note}' if license_note else ''}</sub>"]
+    return "\n".join(L)
+
+
+def report_only_body(before: dict[str, Any], findings: list[Finding], log_path, license_note: str | None) -> str:
+    """Free plan: what blocks each persona and where in the code, no code proposed."""
+    cb = counts(before)
+    L = ["## ♿ A11y Agent — rapport des barrières", "",
+         f"**{len(findings)} problème(s) détecté(s) automatiquement**, localisés dans le code quand c'est possible. "
+         "Aucun correctif proposé dans ce plan.", "",
+         f"> {license_note or 'Plan gratuit.'}", "",
+         "> Ces chiffres ne mesurent que ce que les outils automatiques savent tester. Conformité : **non déterminée, audit complet requis.**", "",
+         "### Mesures", "", "| Page | Erreurs axe | dont critiques | Langue / sens | Cliquables hors clavier | Arrêts Tab |",
+         "|---|---|---|---|---|---|"]
+    for pid, b in cb.items():
+        L.append(f"| `{pid}` | {b['axe']} | {b['critical']} | {b['lang']} | {b['clickables']} | {b['tabs']} |")
+    L += [""] + persona_table(before, None)
+    L += [f"### 📍 Barrières et emplacement ({len(findings)})", ""]
+    for f in findings:
+        where = f"`{f.file}:{f.line}`" if f.file else "emplacement non trouvé"
+        L.append(f"- **{f.rule}** · WCAG {', '.join(f.wcag)} · {where} — {WHO.get(f.rule, f.help or '')}")
+    L += ["", "### 🔍 Non vérifié automatiquement", ""]
+    L += [f"- **{c}** — {t}" for c, t in NOT_AUTOMATED]
+    L += ["", "<sub>A11y Agent · Playwright + axe-core · parcours clavier par persona. Rien n'est modifié dans votre code.</sub>"]
     return "\n".join(L)

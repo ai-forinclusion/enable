@@ -25,6 +25,8 @@ jobs:
       GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
       GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+      # License: secret A11Y_LICENSE, else the file .a11y/license, else the free plan (report only)
+      A11Y_LICENSE: ${{ secrets.A11Y_LICENSE }}
       A11Y_MODEL: ${{ vars.A11Y_MODEL }}
       A11Y_DATA_SRC: "1"
       CHROME_PATH: /usr/bin/google-chrome
@@ -119,6 +121,8 @@ jobs:
             else
               echo "### ♿ A11y Agent : aucun correctif vérifié à proposer"
             fi
+            echo
+            grep -m1 -oE "(Plan gratuit|Licence [a-z]+)[^<]*" reports/pr-body.md | sed 's/^/> /' || true
             echo
             echo "Durée de l'agent : ${{ steps.run.outputs.agent_seconds }} s · [rapports complets](https://github.com/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID})"
             echo
