@@ -16,7 +16,7 @@ from typing import Any
 from playwright.async_api import async_playwright
 
 from . import REPORTS
-from .browser import launch
+from .browser import SRC_HELPER, launch
 from .perceiver import perceive_page
 from .reporter import READING_FR
 
@@ -32,6 +32,7 @@ async def scan(urls: list[str]) -> list[dict[str, Any]]:
         try:
             # bypass_csp: sites with a strict Content-Security-Policy (facebook.com…) refuse the injected axe-core script
             ctx = await b.new_context(viewport={"width": 1280, "height": 900}, locale="fr-FR", bypass_csp=True)
+            await ctx.add_init_script(SRC_HELPER)
             for url in urls:
                 page = await ctx.new_page()
                 page.set_default_timeout(45_000)
