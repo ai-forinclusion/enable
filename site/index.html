@@ -94,6 +94,29 @@ nav .right{display:flex;gap:14px;align-items:center}
 }
 @keyframes tabstop{0%,16%{border-color:var(--acc);box-shadow:0 0 0 3px rgba(155,140,255,.35);transform:translateY(-4px)}22%,100%{border-color:#2c2c33;box-shadow:inset 0 1px 0 #2f2f36;transform:none}}
 @keyframes keypress{0%{transform:translateY(2px);border-bottom-width:1px}30%,100%{transform:none;border-bottom-width:3px}}
+/* Every bento card plays its own short animation on hover. Off when the visitor asks for reduced motion. */
+.ring,.sw span,.flow span,.rtl{transition:transform .3s,box-shadow .3s,border-color .3s}
+@media (hover:hover) and (prefers-reduced-motion:no-preference){
+.cell{transition:border-color .3s,transform .3s}.cell:hover{border-color:#3a3a46;transform:translateY(-3px)}
+.cell.vox:hover .wave i{animation:bar .9s ease-in-out infinite;transform-origin:center}
+.cell.vox:hover .wave i:nth-child(2n){animation-delay:.15s}.cell.vox:hover .wave i:nth-child(3n){animation-delay:.3s}.cell.vox:hover .wave i:nth-child(5n){animation-delay:.45s}
+.cell.rtlc:hover .rtl{animation:rtlreveal 1.6s ease-out infinite}
+.cell.flowc:hover .flow span{animation:flowstep 3s linear infinite}
+.cell.flowc:hover .flow span:nth-of-type(2){animation-delay:.5s}.cell.flowc:hover .flow span:nth-of-type(3){animation-delay:1s}
+.cell.flowc:hover .flow span:nth-of-type(4){animation-delay:1.5s}.cell.flowc:hover .flow span:nth-of-type(5){animation-delay:2s}.cell.flowc:hover .flow span:nth-of-type(6){animation-delay:2.5s}
+.cell.swc:hover .sw span:first-child{transform:scale(.88) rotate(-4deg);opacity:.6}
+.cell.swc:hover .sw span:last-child{transform:scale(1.12);animation:glow 1.2s ease-in-out infinite}
+.cell.guard:hover .ring,.cell.lockc:hover .ring,.cell.docc:hover .ring{transform:scale(1.06);box-shadow:0 0 0 14px rgba(155,140,255,.08),0 10px 30px rgba(0,0,0,.5)}
+.cell.guard:hover .tick{stroke-dasharray:20;animation:draw 1.2s ease-out infinite}
+.cell.lockc:hover .shackle{animation:lock 1.4s ease-in-out infinite}
+.cell.docc:hover .lines{stroke-dasharray:10;animation:draw 1.4s ease-out infinite}
+}
+@keyframes bar{0%,100%{transform:scaleY(1)}50%{transform:scaleY(.35)}}
+@keyframes rtlreveal{0%{clip-path:inset(0 0 0 100%)}55%,100%{clip-path:inset(0 0 0 0)}}
+@keyframes flowstep{0%,14%{border-color:var(--acc);box-shadow:0 0 0 3px rgba(155,140,255,.3);color:#fff}20%,100%{border-color:#2c2c33;box-shadow:none}}
+@keyframes glow{0%,100%{box-shadow:0 0 0 0 rgba(155,140,255,.5)}50%{box-shadow:0 0 0 10px rgba(155,140,255,0)}}
+@keyframes draw{0%{stroke-dashoffset:20}60%,100%{stroke-dashoffset:0}}
+@keyframes lock{0%,100%{transform:translateY(-4px)}40%,70%{transform:translateY(0)}}
 .wave{display:flex;gap:4px;align-items:center;height:60px}.wave i{width:6px;border-radius:3px;background:#3a3a44}
 .wave i.l{background:var(--acc)}
 .sw{display:flex;gap:10px}.sw span{width:64px;height:64px;border-radius:12px;display:grid;place-items:end center;padding-bottom:6px;font:600 12px var(--sans)}
@@ -201,19 +224,19 @@ footer .wrap{display:flex;gap:20px;flex-wrap:wrap;justify-content:space-between;
     <div class="bento">
       <div class="cell kb"><div class="art" aria-hidden="true"><div class="kbwrap"><div class="boxes"><i></i><i></i><i class="on"></i><i></i><i></i></div><span class="tabkey">Tab ⇥</span></div></div>
         <h3>Parcours au clavier</h3><p>Chaque arrêt Tab est relevé : focus visible, ordre, éléments cliquables inatteignables.</p></div>
-      <div class="cell"><div class="art" aria-hidden="true"><div class="wave"><i style="height:18px"></i><i style="height:34px"></i><i class="l" style="height:52px"></i><i class="l" style="height:40px"></i><i style="height:24px"></i><i class="l" style="height:58px"></i><i style="height:30px"></i><i style="height:16px"></i><i class="l" style="height:44px"></i><i style="height:22px"></i></div></div>
+      <div class="cell vox"><div class="art" aria-hidden="true"><div class="wave"><i style="height:18px"></i><i style="height:34px"></i><i class="l" style="height:52px"></i><i class="l" style="height:40px"></i><i style="height:24px"></i><i class="l" style="height:58px"></i><i style="height:30px"></i><i style="height:16px"></i><i class="l" style="height:44px"></i><i style="height:22px"></i></div></div>
         <h3>Aperçu vocal</h3><p>Écoutez ce qu'entend une personne aveugle, avant et après, dans la langue de la page.</p></div>
-      <div class="cell"><div class="art" aria-hidden="true"><div class="rtl">ادفع الفاتورة<small>lang="ar" dir="rtl"</small></div></div>
+      <div class="cell rtlc"><div class="art" aria-hidden="true"><div class="rtl">ادفع الفاتورة<small>lang="ar" dir="rtl"</small></div></div>
         <h3>Arabe et RTL</h3><p>Langue et sens de lecture vérifiés, pour que le lecteur d'écran change de voix.</p></div>
-      <div class="cell wide"><div class="art" aria-hidden="true"><div class="flow"><span>PR #2</span><em>→</em><span>3 personas</span><em>→</em><span>file:line</span><em>→</em><span>correctif</span><em>→</em><span>vérification</span><em>→</em><span>PR brouillon</span></div></div>
+      <div class="cell wide flowc"><div class="art" aria-hidden="true"><div class="flow"><span>PR #2</span><em>→</em><span>3 personas</span><em>→</em><span>file:line</span><em>→</em><span>correctif</span><em>→</em><span>vérification</span><em>→</em><span>PR brouillon</span></div></div>
         <h3>De la barrière à la ligne de code</h3><p>Un plugin de build ajoute fichier et ligne à chaque élément : la barrière vue par le persona devient un diff précis.</p></div>
-      <div class="cell"><div class="art" aria-hidden="true"><div class="sw"><span style="background:#ffffff"><svg width="40" height="14" viewBox="0 0 40 14"><text x="20" y="11" text-anchor="middle" font-family="var(--sans)" font-size="12" font-weight="600" fill="#b4bcc2">2,1:1</text></svg></span><span style="background:#ffffff;color:#4a6572;outline:2px solid #9b8cff">5,9:1</span></div></div>
+      <div class="cell swc"><div class="art" aria-hidden="true"><div class="sw"><span style="background:#ffffff"><svg width="40" height="14" viewBox="0 0 40 14"><text x="20" y="11" text-anchor="middle" font-family="var(--sans)" font-size="12" font-weight="600" fill="#b4bcc2">2,1:1</text></svg></span><span style="background:#ffffff;color:#4a6572;outline:2px solid #9b8cff">5,9:1</span></div></div>
         <h3>Contraste à vos couleurs</h3><p>La couleur suffisamment contrastée la plus proche est prise dans votre charte, pas inventée.</p></div>
-      <div class="cell"><div class="art" aria-hidden="true"><div class="ring"><svg width="40" height="40" viewBox="0 0 40 40"><path d="M20 4l13 5v10c0 8-5.6 14.6-13 17C12.6 33.6 7 27 7 19V9z" fill="none" stroke="#9b8cff" stroke-width="2.4"/><path d="M14 20l4.5 4.5L27 16" fill="none" stroke="#9b8cff" stroke-width="2.4" stroke-linecap="round"/></svg></div></div>
+      <div class="cell guard"><div class="art" aria-hidden="true"><div class="ring"><svg width="40" height="40" viewBox="0 0 40 40"><path d="M20 4l13 5v10c0 8-5.6 14.6-13 17C12.6 33.6 7 27 7 19V9z" fill="none" stroke="#9b8cff" stroke-width="2.4"/><path class="tick" d="M14 20l4.5 4.5L27 16" fill="none" stroke="#9b8cff" stroke-width="2.4" stroke-linecap="round"/></svg></div></div>
         <h3>Garde-fous codés</h3><p>Pas de aria-hidden sur un élément actif, pas de logique modifiée. Refus explicite, motif à l'appui.</p></div>
-      <div class="cell"><div class="art" aria-hidden="true"><div class="ring"><svg width="40" height="40" viewBox="0 0 40 40"><rect x="9" y="17" width="22" height="16" rx="3" fill="none" stroke="#9b8cff" stroke-width="2.4"/><path d="M14 17v-4a6 6 0 0112 0v4" fill="none" stroke="#9b8cff" stroke-width="2.4"/></svg></div></div>
+      <div class="cell lockc"><div class="art" aria-hidden="true"><div class="ring"><svg width="40" height="40" viewBox="0 0 40 40"><rect x="9" y="17" width="22" height="16" rx="3" fill="none" stroke="#9b8cff" stroke-width="2.4"/><path class="shackle" d="M14 17v-4a6 6 0 0112 0v4" fill="none" stroke="#9b8cff" stroke-width="2.4"/></svg></div></div>
         <h3>Votre code reste chez vous</h3><p>L'agent tourne dans votre CI. La licence est vérifiée hors ligne, par signature.</p></div>
-      <div class="cell"><div class="art" aria-hidden="true"><div class="ring"><svg width="40" height="40" viewBox="0 0 40 40"><path d="M12 8h12l6 6v18H12z" fill="none" stroke="#9b8cff" stroke-width="2.4"/><path d="M16 20h10M16 25h10" stroke="#9b8cff" stroke-width="2.4"/></svg></div></div>
+      <div class="cell docc"><div class="art" aria-hidden="true"><div class="ring"><svg width="40" height="40" viewBox="0 0 40 40"><path d="M12 8h12l6 6v18H12z" fill="none" stroke="#9b8cff" stroke-width="2.4"/><path class="lines" d="M16 20h10M16 25h10" stroke="#9b8cff" stroke-width="2.4"/></svg></div></div>
         <h3>Brouillon de déclaration</h3><p>Structure RGAA et tableau WCAG. Conformité marquée « non déterminée » tant qu'un auditeur n'a pas tout évalué.</p></div>
     </div>
     <p class="small" style="margin-top:28px">Scan en lecture seule de la page d'accueil de mes.tn (12 décembre 2026) : 40 arrêts Tab sur 40 sans focus visible, 13 liens sans nom accessible, langue non déclarée.</p>
