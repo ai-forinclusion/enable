@@ -1,0 +1,1447 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Regard par Qally · lecteur à suivi du regard · قارئ بتتبّع النظر</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono&family=IBM+Plex+Sans+Arabic:wght@400;600&display=swap">
+<style>
+  /* OpenDyslexic (SIL Open Font License), from the official repository. Loaded only when used. */
+  @font-face { font-family: "OpenDyslexic"; font-weight: 400; font-display: swap;
+    src: url("https://cdn.jsdelivr.net/gh/antijingoist/opendyslexic@master/compiled/OpenDyslexic-Regular.woff2") format("woff2"); }
+  @font-face { font-family: "OpenDyslexic"; font-weight: 700; font-display: swap;
+    src: url("https://cdn.jsdelivr.net/gh/antijingoist/opendyslexic@master/compiled/OpenDyslexic-Bold.woff2") format("woff2"); }
+
+  /* ---------- Qally chart v2: tokens ---------- */
+  :root {
+    color-scheme: light;
+    --violet: #5B34E0; --violet-2: #4F2BD1; --violet-soft: #F1EDFF; --on-violet: #fff;
+    --ink: #0B0B0F; --white: #FFFFFF; --grey: #55565F; --soft: #F5F5F7; --line: #E7E7EA;
+    --ok: #157347; --ok-soft: #E6F4EC; --bad: #C4271B; --bad-soft: #FCEBE9;
+    --bg: var(--white); --surface: var(--white); --section: var(--soft); --text-1: var(--ink); --text-2: var(--grey);
+    --gaze: var(--violet); --type: var(--ink); --voice: var(--ok);
+    --paper: #FFFFFF; --text: #0B0B0F;
+    --head: "Poppins", "IBM Plex Sans Arabic", system-ui, sans-serif;
+    --body: "Inter", "IBM Plex Sans Arabic", system-ui, "Segoe UI", Arial, sans-serif;
+    --mono: "JetBrains Mono", ui-monospace, Consolas, monospace;
+    --read-font: var(--body);
+    --fs: 21px; --lh: 1.6; --ls: 0; --ws: 0;
+    --r-card: 24px; --r-field: 12px; --r-pill: 999px; --target: 44px;
+  }
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+    --violet: #A996FF; --violet-2: #BBACFF; --violet-soft: #1D1833; --on-violet: #0B0B0F;
+    --bg: #0B0B0F; --surface: #141419; --section: #1A1A21; --line: #2A2A33; --text-1: #F5F5F7; --text-2: #B4B5BE;
+    --ok: #4CC38A; --ok-soft: #12261C; --bad: #FF8A80; --bad-soft: #2C1513; --type: #F5F5F7;
+    --paper: #141419; --text: #F5F5F7;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme]) {
+      color-scheme: dark;
+      --violet: #A996FF; --violet-2: #BBACFF; --violet-soft: #1D1833; --on-violet: #0B0B0F;
+      --bg: #0B0B0F; --surface: #141419; --section: #1A1A21; --line: #2A2A33; --text-1: #F5F5F7; --text-2: #B4B5BE;
+      --ok: #4CC38A; --ok-soft: #12261C; --bad: #FF8A80; --bad-soft: #2C1513; --type: #F5F5F7;
+      --paper: #141419; --text: #F5F5F7;
+    }
+  }
+  :root[data-theme="sepia"] { --paper: #F7EFDC; --text: #3D3020; }
+  :root.comfort { --lh: 1.9; --ls: .04em; --ws: .16em; }
+  :root.dyslexic { --read-font: "OpenDyslexic", "IBM Plex Sans Arabic", var(--body); --lh: 1.9; --ls: .03em; --ws: .14em; }
+
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  html, body { margin: 0; }
+  body { font-family: var(--body); font-size: 17px; line-height: 1.6; background: var(--bg); color: var(--text-1); min-height: 100vh; }
+  h1, h2, h3 { font-family: var(--head); font-weight: 600; letter-spacing: -0.025em; }
+  button, select, input, .btn { font: inherit; }
+  kbd, code { font-family: var(--mono); font-size: 14px; }
+  :focus-visible { outline: 3px solid var(--violet); outline-offset: 3px; }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+  /* ---------- Buttons: pill, 44 px, one violet per screen ---------- */
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: var(--target); padding: 0 18px;
+    border-radius: var(--r-pill); border: 1.5px solid var(--line); background: var(--surface); color: var(--text-1);
+    cursor: pointer; font-size: 15px; font-weight: 500; white-space: nowrap; text-decoration: none; transition: background .15s, border-color .15s, color .15s; }
+  .btn:hover { border-color: var(--text-1); }
+  .btn svg { width: 18px; height: 18px; flex: none; }
+  .btn.ink { background: var(--text-1); color: var(--bg); border-color: var(--text-1); }
+  .btn.ink:hover { background: var(--grey); border-color: var(--grey); }
+  .btn.primary { background: var(--violet); color: var(--on-violet); border-color: var(--violet); font-weight: 600; }
+  .btn.primary:hover { background: var(--violet-2); border-color: var(--violet-2); }
+  .btn[aria-pressed="true"] { background: var(--violet-soft); color: var(--text-1); border-color: var(--violet); font-weight: 600; }
+  .btn.primary[aria-pressed="true"] { background: var(--text-1); color: var(--bg); border-color: var(--text-1); }
+  .btn.danger { color: var(--bad); border-color: color-mix(in srgb, var(--bad) 45%, var(--line)); }
+  .btn.danger:hover { background: var(--bad-soft); border-color: var(--bad); }
+  .btn:disabled { opacity: .55; cursor: not-allowed; }
+  .btn.icon { width: var(--target); padding: 0; }
+  .btn.file input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+  .btn.file:focus-within { outline: 3px solid var(--violet); outline-offset: 3px; }
+  select.field { min-height: var(--target); border-radius: var(--r-field); border: 1.5px solid var(--line); background: var(--surface); color: var(--text-1); padding: 0 12px; font-size: 15px; width: 100%; }
+  .sep { width: 1px; height: 28px; background: var(--line); margin: 0 4px; }
+
+  /* ---------- Top bar ---------- */
+  .bar { position: sticky; top: 0; z-index: 30; display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 12px 24px;
+    background: color-mix(in srgb, var(--bg) 92%, transparent); backdrop-filter: blur(10px); border-bottom: 1px solid var(--line); }
+  .brand { display: flex; align-items: center; gap: 10px; margin-inline-end: auto; text-decoration: none; color: inherit; }
+  .brand svg { width: 36px; height: 36px; flex: none; }
+  .brand b { display: block; font-family: var(--head); font-weight: 700; font-size: 22px; letter-spacing: -0.03em; line-height: 1.1; }
+  .brand small { color: var(--text-2); font-size: 14px; }
+  .tools { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+  #status { margin: 0; padding: 8px 24px; font-size: 15px; color: var(--text-2); min-height: 2.4em; }
+
+  /* ---------- Layout ---------- */
+  .layout { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 24px; padding: 4px 24px 64px; align-items: start; }
+  @media (max-width: 1040px) { .layout { grid-template-columns: 1fr; } }
+
+  /* ---------- Document ---------- */
+  #doc { justify-self: center; width: 100%; max-width: 880px; background: var(--paper); color: var(--text); border: 1px solid var(--line); border-radius: var(--r-card);
+    padding: 40px 52px; font-family: var(--read-font); font-size: var(--fs); line-height: var(--lh); letter-spacing: var(--ls); word-spacing: var(--ws);
+    min-height: 70vh; outline: none; text-align: start; transition: background .3s, color .3s; }
+  #doc:focus-visible { outline: 3px solid var(--violet); outline-offset: 3px; }
+  #doc p { position: relative; max-width: 70ch; margin: 0 0 .9em; padding: 6px 14px; border-radius: var(--r-field); border-inline-start: 4px solid transparent;
+    transition: opacity .35s, filter .35s, background .25s, border-color .25s, box-shadow .25s; }
+  #doc p.h { font-family: var(--head); font-weight: 600; font-size: 1.22em; letter-spacing: -0.02em; line-height: 1.3; margin-top: .6em; }
+  :root.dyslexic #doc p.h { font-family: var(--read-font); font-weight: 700; }
+  #doc p.low { text-decoration: underline dotted color-mix(in srgb, var(--bad) 70%, transparent) 2px; text-underline-offset: 5px; }
+  #doc p.read { border-inline-start-color: color-mix(in srgb, var(--voice) 45%, transparent); }
+  #doc p.focus { background: var(--violet-soft); border-inline-start-color: var(--gaze); box-shadow: 0 0 0 2px var(--gaze); }
+  #doc p.typing { background: color-mix(in srgb, var(--type) 6%, transparent); border-inline-start-color: var(--type); box-shadow: 0 0 0 2px var(--type); }
+  #doc p.voice { background: var(--ok-soft); border-inline-start-color: var(--voice); box-shadow: 0 0 0 2px var(--voice); }
+  #doc p.focus::before, #doc p.typing::before, #doc p.voice::before { position: absolute; inset-inline-start: -38px; top: 8px; width: 22px; height: 22px; content: "";
+    background: currentColor; -webkit-mask: var(--ico) center / contain no-repeat; mask: var(--ico) center / contain no-repeat; }
+  #doc p.focus::before { color: var(--gaze); --ico: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 5C6 5 2 12 2 12s4 7 10 7 10-7 10-7-4-7-10-7zm0 11a4 4 0 110-8 4 4 0 010 8z'/%3E%3C/svg%3E"); }
+  #doc p.typing::before { color: var(--type); --ico: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M3 17.2V21h3.8L17.8 9.9l-3.7-3.7L3 17.2zM20.7 7a1 1 0 000-1.4l-2.3-2.3a1 1 0 00-1.4 0l-1.8 1.8 3.7 3.7L20.7 7z'/%3E%3C/svg%3E"); }
+  #doc p.voice::before { color: var(--voice); --ico: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M3 9v6h4l5 5V4L7 9H3zm13.5 3A4.5 4.5 0 0014 8v8a4.5 4.5 0 002.5-4zM14 3.2v2.1a7 7 0 010 13.4v2.1a9 9 0 000-17.6z'/%3E%3C/svg%3E"); }
+  #doc.focusing p:not(.focus):not(.typing):not(.voice) { opacity: .3; }
+  #doc.focusing.blur p:not(.focus):not(.typing):not(.voice) { filter: blur(1.8px); }
+  ::highlight(word) { background-color: color-mix(in srgb, var(--ok) 35%, transparent); color: inherit; }
+  ::highlight(hard) { background-color: color-mix(in srgb, var(--bad) 16%, transparent); text-decoration: underline wavy var(--bad); }
+
+  /* ---------- Side panel ---------- */
+  .panel { position: sticky; top: 84px; display: grid; gap: 16px; }
+  .card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-card); padding: 18px 20px; }
+  .card h2 { margin: 0 0 12px; font-size: 17px; display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+  .card h2 small { font-family: var(--mono); font-size: 14px; font-weight: 400; color: var(--text-2); letter-spacing: 0; }
+  .eyebrow { display: block; font-family: var(--body); font-size: 14px; font-weight: 600; color: var(--violet); letter-spacing: 0; margin-bottom: 2px; }
+  #mini { width: 100%; aspect-ratio: 16 / 9; border-radius: var(--r-field); background: #0B0B0F; display: block; }
+  .meters { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 10px; }
+  .meter { display: flex; align-items: center; gap: 6px; font-size: 14px; padding: 6px 10px; border-radius: var(--r-pill); background: var(--section); border: 1.5px solid transparent; }
+  .meter b { margin-inline-start: auto; font-weight: 600; font-variant-numeric: tabular-nums; }
+  .meter.ok { border-color: color-mix(in srgb, var(--ok) 45%, transparent); } .meter.ok b { color: var(--ok); }
+  .meter.bad { border-color: color-mix(in srgb, var(--bad) 45%, transparent); } .meter.bad b { color: var(--bad); }
+  .meter.na b { color: var(--text-2); }
+  #precision, #mapSummary { margin: 10px 0 0; font-size: 14px; color: var(--text-2); }
+  #map { display: flex; flex-direction: column; gap: 4px; max-height: 300px; overflow: auto; padding: 3px; }
+  .mbar { --r: 0; position: relative; display: block; width: 100%; min-height: 8px; border-radius: 6px; border: 0; padding: 0; cursor: pointer;
+    background: linear-gradient(90deg, color-mix(in srgb, var(--ok) calc(var(--r) * 100%), var(--violet)) calc(var(--r) * 100%), var(--line) calc(var(--r) * 100%)); }
+  .mbar.h { min-height: 24px; text-align: start; padding: 0 10px; font-size: 14px; font-weight: 600; color: var(--text-1); overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+  .mbar.cur { outline: 3px solid var(--violet); outline-offset: 1px; }
+  .mbar.read::after { content: "✓"; position: absolute; inset-inline-end: 6px; top: 50%; transform: translateY(-50%); font-size: 12px; color: var(--bg); font-weight: 800; }
+  .gest { list-style: none; margin: 0 0 10px; padding: 0; display: grid; gap: 8px; font-size: 14px; }
+  .gest li { display: flex; gap: 8px; align-items: baseline; }
+  .gest kbd { padding: 1px 6px; border-radius: 6px; background: var(--section); border: 1px solid var(--line); }
+  .opt { display: flex; align-items: center; gap: 10px; font-size: 15px; min-height: var(--target); cursor: pointer; }
+  .opt input { width: 20px; height: 20px; accent-color: var(--violet); flex: none; }
+  .rng { display: grid; grid-template-columns: 96px 1fr 48px; align-items: center; gap: 8px; font-size: 15px; min-height: var(--target); }
+  .rng input { accent-color: var(--violet); width: 100%; min-height: 24px; } .rng output { text-align: end; font-family: var(--mono); font-size: 14px; color: var(--violet); }
+  .card .cap { margin: 0 0 8px; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .grid2 label { display: grid; gap: 4px; font-size: 14px; color: var(--text-2); }
+  .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .row.mt { margin-top: 10px; }
+
+  /* Chips (Réussi / Bloqué) */
+  .chip { display: inline-flex; align-items: center; gap: 4px; padding: 3px 10px; border-radius: var(--r-pill); font-size: 14px; font-weight: 500; }
+  .chip.ok { background: var(--ok-soft); color: var(--ok); } .chip.bad { background: var(--bad-soft); color: var(--bad); }
+  .chip.info { background: var(--violet-soft); color: var(--violet); } .chip.mute { background: var(--section); color: var(--text-2); }
+
+  /* Readability scanner */
+  #scanScore { display: flex; align-items: baseline; gap: 10px; margin: 0 0 8px; }
+  #scanScore b { font-family: var(--head); font-size: 34px; letter-spacing: -0.03em; color: var(--violet); line-height: 1; }
+  #scanList { list-style: none; margin: 0 0 6px; padding: 0; display: grid; gap: 6px; font-size: 14px; }
+  #scanList li { display: grid; grid-template-columns: auto 1fr; gap: 8px; align-items: baseline; }
+
+  /* OCR source with clickable blocks */
+  #ocrCard[hidden] { display: none; }
+  #ocrWrap { position: relative; border-radius: var(--r-field); overflow: hidden; border: 1px solid var(--line); background: var(--section); }
+  #ocrImg { display: block; width: 100%; height: auto; }
+  #ocrBoxes { position: absolute; inset: 0; }
+  .obox { position: absolute; border: 2px solid color-mix(in srgb, var(--violet) 55%, transparent); border-radius: 4px; background: transparent; padding: 0; cursor: pointer; }
+  .obox:hover, .obox:focus-visible { background: color-mix(in srgb, var(--violet) 14%, transparent); }
+  .obox.cur { border-color: var(--violet); border-width: 3px; background: color-mix(in srgb, var(--violet) 20%, transparent); }
+  .obox.low { border-style: dashed; border-color: var(--bad); }
+  .prog { height: 8px; border-radius: var(--r-pill); background: var(--line); overflow: hidden; margin: 8px 0 0; }
+  .prog i { display: block; height: 100%; width: 0; background: var(--violet); transition: width .2s; }
+
+  /* ---------- Overlays on the page ---------- */
+  #band { position: fixed; z-index: 25; pointer-events: none; display: none; border-radius: var(--r-field); border: 3px solid var(--gaze); transition: top .12s, height .12s; }
+  #gdot { position: fixed; z-index: 26; width: 26px; height: 26px; margin: -13px 0 0 -13px; border-radius: 50%; pointer-events: none; display: none;
+    background: radial-gradient(circle, color-mix(in srgb, var(--violet) 85%, transparent) 0 30%, color-mix(in srgb, var(--violet) 25%, transparent) 55%, transparent 70%); }
+  #toast { position: fixed; z-index: 60; left: 50%; bottom: 28px; transform: translate(-50%, 30px); opacity: 0; pointer-events: none; display: flex; align-items: center; gap: 14px;
+    background: var(--text-1); color: var(--bg); padding: 12px 14px 12px 20px; border-radius: var(--r-pill); font-size: 15px;
+    box-shadow: 0 12px 40px rgba(0,0,0,.25); transition: opacity .25s, transform .25s; max-width: 92vw; min-height: 52px; }
+  #toast.on { opacity: 1; transform: translate(-50%, 0); pointer-events: auto; }
+  #toast .btn { min-height: 36px; background: var(--bg); color: var(--text-1); border-color: var(--bg); padding: 0 14px; }
+  #toast:not(:has(.btn)) { padding-inline-end: 20px; }
+  #video { position: fixed; width: 2px; height: 2px; opacity: 0; pointer-events: none; left: 0; top: 0; }
+
+  /* ---------- Full-screen screens ---------- */
+  .screen { position: fixed; inset: 0; z-index: 50; display: none; place-items: center; padding: 24px; background: color-mix(in srgb, var(--ink) 55%, transparent); backdrop-filter: blur(6px); }
+  .screen.on { display: grid; }
+  .sheet { width: min(980px, 100%); max-height: 100%; overflow: auto; background: var(--surface); color: var(--text-1); border: 1px solid var(--line); border-radius: var(--r-card); padding: 32px 36px; box-shadow: 0 30px 90px rgba(0,0,0,.3); }
+  .sheet h2 { margin: 0 0 8px; font-size: 30px; line-height: 1.15; }
+  .sheet .lead { margin: 0 0 22px; color: var(--text-2); font-size: 17px; max-width: 62ch; }
+  .hero { display: grid; grid-template-columns: 1.15fr 1fr; gap: 28px; align-items: center; }
+  @media (max-width: 800px) { .hero, .pf { grid-template-columns: 1fr !important; } }
+  .hero h2 { font-size: 40px; line-height: 1.08; } .hero h2 span { color: var(--violet); }
+  .feat { list-style: none; padding: 0; margin: 0 0 24px; display: grid; gap: 14px; }
+  .feat li { display: flex; gap: 12px; align-items: flex-start; font-size: 15px; color: var(--text-2); }
+  .feat li i { flex: none; display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: var(--violet); color: var(--on-violet); font-style: normal; font-weight: 600; font-size: 15px; }
+  .feat li b { display: block; color: var(--text-1); }
+  .big { min-height: 52px; padding: 0 24px; font-size: 16px; }
+  .demo-eye { position: relative; aspect-ratio: 1; border-radius: var(--r-card); background: var(--violet); display: grid; place-items: center; overflow: hidden; }
+  .demo-eye svg { width: 58%; height: auto; animation: look 6s ease-in-out infinite; }
+  @keyframes look { 0%,100% { transform: translate(0,0); } 20% { transform: translate(-14%, -4%); } 45% { transform: translate(14%, -4%); } 70% { transform: translate(-10%, 10%); } }
+  .note { font-size: 14px; color: var(--text-2); margin: 14px 0 0; }
+  .pf { display: grid; grid-template-columns: 1.25fr 1fr; gap: 22px; }
+  .pf canvas { width: 100%; border-radius: var(--r-field); background: #0B0B0F; display: block; }
+  #eyes { margin-top: 10px; aspect-ratio: 4 / 1; }
+  .cap { font-size: 14px; color: var(--text-2); margin: 6px 0 0; }
+  #checklist { list-style: none; margin: 0 0 18px; padding: 0; display: grid; gap: 8px; }
+  #checklist li { display: grid; grid-template-columns: 26px 1fr auto; gap: 4px 10px; align-items: center; padding: 10px 14px; border-radius: var(--r-field); background: var(--section); border: 1.5px solid transparent; font-size: 15px; }
+  #checklist li.ok { border-color: color-mix(in srgb, var(--ok) 45%, transparent); } #checklist li.bad { border-color: color-mix(in srgb, var(--bad) 45%, transparent); }
+  #checklist li b { font-variant-numeric: tabular-nums; font-size: 14px; } #checklist li.ok b { color: var(--ok); } #checklist li.bad b { color: var(--bad); }
+  #checklist li small { grid-column: 2 / 4; color: var(--bad); font-size: 14px; }
+  #goCalib.ready { animation: glow 1.2s ease-in-out infinite alternate; }
+  @keyframes glow { to { box-shadow: 0 0 0 6px color-mix(in srgb, var(--violet) 30%, transparent); } }
+  #calib { background: #0B0B0F; backdrop-filter: none; place-items: initial; }
+  #target { position: absolute; width: 0; height: 0; transition: left .5s cubic-bezier(.3,.7,.2,1), top .5s cubic-bezier(.3,.7,.2,1); }
+  #target::before { content: ""; position: absolute; width: 18px; height: 18px; margin: -9px; border-radius: 50%; background: #fff; box-shadow: 0 0 18px #fff; }
+  #target i { position: absolute; width: 70px; height: 70px; margin: -35px; border-radius: 50%; border: 3px solid #A996FF; opacity: .9; }
+  #target.collect i { animation: shrink 1s linear forwards; }
+  #target.pursuit { transition: none; } #target.pursuit i { transform: scale(.45); opacity: .6; }
+  @keyframes shrink { from { transform: scale(1); opacity: .9; } to { transform: scale(.22); opacity: .2; } }
+  #calibMsg { position: absolute; left: 50%; top: 50%; transform: translate(-50%, 64px); width: min(720px, 86vw); text-align: center; font-size: 19px; margin: 0; color: #F5F5F7; }
+  #calibMsg small { display: block; color: #B4B5BE; font-size: 15px; margin-top: 6px; }
+  .progress { position: absolute; left: 50%; bottom: 34px; transform: translateX(-50%); width: min(520px, 80vw); height: 8px; border-radius: var(--r-pill); background: #2A2A33; overflow: hidden; }
+  .progress i { display: block; height: 100%; width: 0; background: #A996FF; transition: width .4s; }
+  #resSvg { width: 100%; max-height: 48vh; border-radius: var(--r-field); display: block; margin: 8px 0 18px; }
+  .grade { display: inline-block; font-family: var(--body); font-size: 15px; padding: 4px 12px; border-radius: var(--r-pill); font-weight: 600; margin-inline-start: 10px; vertical-align: middle; letter-spacing: 0; }
+  .tips { margin: 0 0 16px; padding-inline-start: 20px; color: var(--bad); font-size: 15px; }
+  @media (prefers-reduced-motion: reduce) { *, *::before { animation: none !important; transition: none !important; scroll-behavior: auto !important; } }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <!-- Qally mark: magnifier lens that opens a speech bubble -->
+  <symbol id="mark" viewBox="0 0 48 48"><path fill="currentColor" d="M24 3a21 21 0 0 0-21 21 21 21 0 0 0 21 21h18.5a2.5 2.5 0 0 0 1.8-4.3l-3.2-3.2A21 21 0 0 0 24 3Zm0 8a13 13 0 1 1 0 26 13 13 0 0 1 0-26Z"/><path fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" d="M17.5 21a7 7 0 0 1 6-5.8"/><path fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" d="m33 33 8 8"/></symbol>
+  <symbol id="i-open" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/></symbol>
+  <symbol id="i-scan" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M8 9h8M8 12h8M8 15h5"/></symbol>
+  <symbol id="i-save" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" d="M12 4v11m0 0-4-4m4 4 4-4M5 19h14"/></symbol>
+  <symbol id="i-cam" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" d="M3 8a2 2 0 0 1 2-2h2l1.5-2h7L17 6h2a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/><circle cx="12" cy="12.5" r="3.5" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
+  <symbol id="i-mouse" viewBox="0 0 24 24"><rect x="6" y="3" width="12" height="18" rx="6" fill="none" stroke="currentColor" stroke-width="2"/><path stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M12 7v3"/></symbol>
+  <symbol id="i-speak" viewBox="0 0 24 24"><path fill="currentColor" d="M3 9v6h4l5 5V4L7 9H3zm13.5 3A4.5 4.5 0 0014 8v8a4.5 4.5 0 002.5-4z"/></symbol>
+  <symbol id="i-stop" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2" fill="currentColor"/></symbol>
+  <symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="3" fill="currentColor"/></symbol>
+  <symbol id="i-reset" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M4 12a8 8 0 1 0 2.4-5.7M4 4v4h4"/></symbol>
+  <symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6v.6"/><circle cx="12" cy="17" r="1.2" fill="currentColor"/></symbol>
+</svg>
+
+<header class="bar">
+  <a class="brand" href="#doc" aria-label="Regard par Qally, aller au texte">
+    <svg aria-hidden="true" style="color:var(--violet)"><use href="#mark"/></svg>
+    <div><b>Regard</b><small>par Qally · lecteur à suivi du regard · <span lang="ar" dir="rtl">قارئ بتتبّع النظر</span></small></div></a>
+  <div class="tools" role="toolbar" aria-label="Commandes du lecteur">
+    <label class="btn file"><svg aria-hidden="true"><use href="#i-open"/></svg>Ouvrir<input type="file" id="file" accept=".txt,.md,text/plain"></label>
+    <label class="btn file" title="Photo, scan ou capture d'écran : le texte est reconnu sur votre ordinateur"><svg aria-hidden="true"><use href="#i-scan"/></svg>Image (OCR)<input type="file" id="ocrFile" accept="image/*"></label>
+    <button class="btn icon" id="save" aria-label="Enregistrer le texte" title="Enregistrer le texte"><svg aria-hidden="true"><use href="#i-save"/></svg></button>
+    <span class="sep" aria-hidden="true"></span>
+    <button class="btn primary" id="cam" aria-pressed="false"><svg aria-hidden="true"><use href="#i-cam"/></svg><span>Activer la caméra</span></button>
+    <button class="btn" id="recal" hidden><svg aria-hidden="true"><use href="#i-target"/></svg>Recalibrer</button>
+    <button class="btn" id="mouse" aria-pressed="false"><svg aria-hidden="true"><use href="#i-mouse"/></svg>Souris</button>
+    <button class="btn ink" id="speak" aria-pressed="false"><svg aria-hidden="true"><use href="#i-speak"/></svg><span>Lire</span></button>
+    <span class="sep" aria-hidden="true"></span>
+    <button class="btn danger" id="reset" title="Remettre tous les réglages par défaut (Alt+R)"><svg aria-hidden="true"><use href="#i-reset"/></svg>Réinitialiser</button>
+    <button class="btn icon" id="help" aria-label="Aide" title="Aide"><svg aria-hidden="true"><use href="#i-help"/></svg></button>
+  </div>
+</header>
+<p id="status" role="status" aria-live="polite">Ouvrez un fichier ou une image, écrivez, ou activez la caméra.</p>
+
+<div class="layout">
+  <main style="display:contents">
+    <article id="doc" contenteditable="true" spellcheck="false" aria-label="Texte" aria-multiline="true" tabindex="0"></article>
+  </main>
+  <aside class="panel" aria-label="Tableau de bord">
+    <section class="card" aria-labelledby="hDisplay"><h2 id="hDisplay"><span><span class="eyebrow">01 · Affichage</span>Lecture confortable</span></h2>
+      <div class="grid2">
+        <label>Zone<select class="field" id="mode"><option value="para">Paragraphe</option><option value="band">Bande de lecture</option></select></label>
+        <label>Mise en évidence<select class="field" id="focusStyle"><option value="spot">Projecteur</option><option value="blur">Flou autour</option><option value="frame">Cadre seul</option></select></label>
+        <label>Thème<select class="field" id="theme"><option value="">Système</option><option value="light">Clair</option><option value="dark">Sombre</option><option value="sepia">Sépia</option></select></label>
+        <label>Taille<span class="row" style="flex-wrap:nowrap"><button class="btn icon" id="smaller" aria-label="Réduire le texte">A−</button><output id="fsOut" style="font-family:var(--mono);font-size:14px;min-width:3ch;text-align:center">21</output><button class="btn icon" id="bigger" aria-label="Agrandir le texte">A+</button></span></label>
+      </div>
+      <div class="row mt">
+        <button class="btn" id="comfort" aria-pressed="false" title="Interlignage et espacements élargis">Espacement confort</button>
+        <button class="btn" id="dyslexic" aria-pressed="false" title="Police OpenDyslexic" style="font-family:OpenDyslexic, var(--body)">OpenDyslexic</button>
+      </div>
+    </section>
+
+    <section class="card" aria-labelledby="hScan"><h2 id="hScan"><span><span class="eyebrow">02 · Scanner dyslexie</span>Lisibilité du texte</span></h2>
+      <p id="scanScore"><b id="scoreVal">—</b><span id="scoreText" class="cap" style="margin:0">Analyse en attente.</span></p>
+      <ul id="scanList" aria-live="polite"></ul>
+      <label class="opt"><input type="checkbox" id="autoDys" checked> Adapter automatiquement (OpenDyslexic + espacements)</label>
+      <label class="opt"><input type="checkbox" id="showHard"> Souligner les passages difficiles</label>
+    </section>
+
+    <section class="card" id="ocrCard" hidden aria-labelledby="hOcr"><h2 id="hOcr"><span><span class="eyebrow">03 · Navigation OCR</span>Image source</span><small id="ocrConf"></small></h2>
+      <div id="ocrWrap"><img id="ocrImg" alt=""><div id="ocrBoxes" role="group" aria-label="Blocs reconnus dans l'image"></div></div>
+      <div class="prog" id="ocrProg" hidden><i></i></div>
+      <p class="cap" id="ocrCap">Cliquez un bloc pour y aller. <kbd>Alt</kbd>+<kbd>↓</kbd>/<kbd>↑</kbd> bloc suivant/précédent, <kbd>Alt</kbd>+<kbd>T</kbd> titre suivant.</p>
+    </section>
+
+    <section class="card" aria-labelledby="hCam"><h2 id="hCam">Ce que voit la caméra <small id="fps"></small></h2>
+      <canvas id="mini" width="480" height="270" aria-hidden="true"></canvas>
+      <div class="meters" id="meters"></div>
+      <p id="precision">Caméra éteinte.</p></section>
+    <section class="card" aria-labelledby="hTune"><h2 id="hTune">Réglage du suivi</h2>
+      <label class="rng"><span>Sensibilité</span><input type="range" id="gain" min="0.6" max="2" step="0.1" value="1"><output id="gainOut"></output></label>
+      <p class="cap">Faut-il bouger beaucoup les yeux ? Augmentez. Le surlignage dépasse ? Baissez.</p>
+      <label class="rng"><span>Stabilité</span><input type="range" id="stab" min="1" max="5" step="1" value="3"><output id="stabOut"></output></label>
+      <p class="cap">Ça sautille ? Augmentez. Trop lent à suivre ? Baissez.</p>
+    </section>
+    <section class="card" aria-labelledby="hMap"><h2 id="hMap">Carte de lecture</h2><div id="map" role="list"></div><p id="mapSummary"></p></section>
+    <section class="card" aria-labelledby="hGest"><h2 id="hGest">Gestes et raccourcis</h2>
+      <ul class="gest">
+        <li><span><b>Fermez les yeux ½ seconde</b> : lire le paragraphe à voix haute / arrêter</span></li>
+        <li><span><b>Regardez en bas</b> de l'écran : la page défile</span></li>
+        <li><span><b>Cliquez en regardant</b> : le suivi devient plus précis</span></li>
+        <li><span><kbd>Alt</kbd>+<kbd>L</kbd> lire · <kbd>Échap</kbd> arrêter</span></li>
+        <li><span><kbd>Alt</kbd>+<kbd>↓</kbd>/<kbd>↑</kbd> paragraphe suivant/précédent · <kbd>Alt</kbd>+<kbd>T</kbd> titre suivant</span></li>
+        <li><span><kbd>Alt</kbd>+<kbd>R</kbd> réinitialiser les réglages · <kbd>Ctrl</kbd>+<kbd>V</kbd> coller une image</span></li>
+      </ul>
+      <label class="opt"><input type="checkbox" id="blinkGesture" checked> Clignement long = lecture</label>
+      <label class="opt"><input type="checkbox" id="autoscroll" checked> Défilement par le regard</label>
+      <label class="opt"><input type="checkbox" id="continuous" checked> Lecture continue</label>
+      <label class="opt"><input type="checkbox" id="dot"> Montrer le point du regard</label>
+    </section>
+  </aside>
+</div>
+
+<div id="band" aria-hidden="true"></div>
+<div id="gdot" aria-hidden="true"></div>
+<div id="toast" role="status" aria-live="polite"></div>
+<video id="video" playsinline muted aria-hidden="true"></video>
+
+<!-- Welcome -->
+<div class="screen" id="welcome" role="dialog" aria-modal="true" aria-labelledby="wTitle">
+  <div class="sheet hero">
+    <div>
+      <span class="eyebrow">Regard par Qally</span>
+      <h2 id="wTitle">Lisez avec <span>vos yeux</span>.</h2>
+      <p class="lead">Votre webcam suit votre regard : le passage que vous lisez s'éclaire, le reste s'efface. Fermez les yeux un instant et il vous est lu à voix haute, en français ou en arabe.</p>
+      <ul class="feat">
+        <li><i aria-hidden="true">1</i><div><b>Concentration</b>Le paragraphe regardé reste net, les distractions disparaissent.</div></li>
+        <li><i aria-hidden="true">2</i><div><b>Lecture mains libres</b>Un clignement long lance la voix, mot par mot.</div></li>
+        <li><i aria-hidden="true">3</i><div><b>Image vers texte</b>Une photo, un scan ou une capture devient un texte navigable, bloc par bloc.</div></li>
+        <li><i aria-hidden="true">4</i><div><b>Scanner dyslexie</b>Le texte est analysé ; si besoin, OpenDyslexic et des espacements larges s'activent seuls.</div></li>
+      </ul>
+      <div class="row">
+        <button class="btn primary big" id="wCam"><svg aria-hidden="true"><use href="#i-cam"/></svg>Commencer avec la caméra</button>
+        <button class="btn ink big" id="wMouse">Essayer avec la souris</button>
+        <button class="btn big" id="wSkip">Juste lire</button>
+      </div>
+      <p class="note">Les images de la caméra et des documents sont analysées sur votre ordinateur et ne sont jamais envoyées.</p>
+    </div>
+    <div class="demo-eye" aria-hidden="true"><svg viewBox="0 0 48 48" style="color:#fff"><use href="#mark"/></svg></div>
+  </div>
+</div>
+
+<!-- Pre-flight check -->
+<div class="screen" id="preflight" role="dialog" aria-modal="true" aria-labelledby="pfTitle">
+  <div class="sheet">
+    <h2 id="pfTitle">Vérification avant calibration</h2>
+    <p class="lead">Tout doit passer au vert. Les points colorés montrent ce que le modèle détecte : contour des yeux et iris.</p>
+    <div class="pf">
+      <div><canvas id="big" width="960" height="540" aria-hidden="true"></canvas>
+        <canvas id="eyes" width="960" height="240" aria-hidden="true"></canvas>
+        <p class="cap">Zoom sur vos yeux : les cercles doivent rester collés à vos iris quand vous regardez à gauche, à droite, en haut, en bas.</p></div>
+      <div><ul id="checklist"></ul>
+        <div class="row"><button class="btn primary big" id="goCalib" disabled>Lancer la calibration</button><button class="btn big" id="pfCancel">Annuler</button></div></div>
+    </div>
+  </div>
+</div>
+
+<!-- Calibration -->
+<div class="screen" id="calib" aria-hidden="true">
+  <div id="target"><i></i></div>
+  <p id="calibMsg"></p>
+  <div class="progress"><i id="calibBar"></i></div>
+</div>
+
+<!-- Results -->
+<div class="screen" id="results" role="dialog" aria-modal="true" aria-labelledby="rTitle">
+  <div class="sheet">
+    <h2 id="rTitle">Calibration terminée <span class="grade" id="grade"></span></h2>
+    <p class="lead" id="gradeText"></p>
+    <svg id="resSvg" role="img" aria-label="Points visés et positions estimées du regard"></svg>
+    <ul class="tips" id="tips"></ul>
+    <div class="row"><button class="btn primary big" id="startReading">Commencer la lecture</button><button class="btn big" id="redo">Recommencer</button></div>
+  </div>
+</div>
+
+<script type="module">
+// =====================================================================================
+// Settings
+// =====================================================================================
+const MP = 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.4.0';
+const MODEL = 'https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task';
+const FAKE = new URLSearchParams(location.search).has('fake'); // demo without a camera: a simulated face follows the mouse
+const DWELL_MS = 300, TYPING_HOLD_MS = 1500;
+const $ = id => document.getElementById(id);
+const doc = $('doc'), video = $('video');
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const say = msg => { $('status').textContent = msg; };
+let toastTimer = 0;
+function toast(msg, ms = 2600, action = null) {
+  const t = $('toast'); t.replaceChildren(Object.assign(document.createElement('span'), { textContent: msg }));
+  if (action) { const b = Object.assign(document.createElement('button'), { className: 'btn', textContent: action.label });
+    b.onclick = () => { t.classList.remove('on'); action.run(); }; t.append(b); }
+  t.classList.add('on'); clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove('on'), ms);
+}
+const btnLabel = (id, icon, text) => { $(id).innerHTML = `<svg aria-hidden="true"><use href="#${icon}"/></svg><span>${text}</span>`; };
+const median = a => { const s = [...a].sort((x, y) => x - y); return s[s.length >> 1]; };
+const show = id => { $(id).classList.add('on'); const b = $(id).querySelector('.btn.primary:not([disabled])'); b?.focus(); };
+const hide = id => $(id).classList.remove('on');
+
+// =====================================================================================
+// Gaze math: eye + head pose -> screen point, fitted by calibration
+// =====================================================================================
+// MediaPipe face-mesh indices. Eye A: corners 33/133, lids 159/145, iris 468. Eye B: 362/263, 386/374, iris 473.
+const EYES = [{ c1: 33, c2: 133, top: 159, bottom: 145, iris: 468 }, { c1: 362, c2: 263, top: 386, bottom: 374, iris: 473 }];
+function eye(lm, e) {
+  const a = lm[e.c1], b = lm[e.c2], i = lm[e.iris], t = lm[e.top], d = lm[e.bottom];
+  const ax = b.x - a.x, ay = b.y - a.y, len2 = ax * ax + ay * ay, len = Math.sqrt(len2);
+  if (len2 < 1e-8) return null;
+  const px = i.x - a.x, py = i.y - a.y, mx = (t.x + d.x) / 2 - a.x, my = (t.y + d.y) / 2 - a.y;
+  return {
+    h: (px * ax + py * ay) / len2,                                  // iris along the eye: left / right
+    v: ((py * ax - px * ay) - (my * ax - mx * ay)) / len2,          // iris vs lid centre, in the eye's own frame: up / down
+    open: Math.hypot(d.x - t.x, d.y - t.y) / len,                   // eye opening: follows up / down, drops on blinks
+  };
+}
+function measure(res) {
+  const lm = res.faceLandmarks?.[0];
+  if (!lm || lm.length < 478) return null;
+  const A = eye(lm, EYES[0]), B = eye(lm, EYES[1]);
+  if (!A || !B) return null;
+  const m = res.facialTransformationMatrixes?.[0]?.data;             // head pose: rotation terms + translation
+  let head = [0, 0, 0, 0, 0, 0, 0];
+  if (m) {
+    const colMajor = Math.abs(m[14]) > Math.abs(m[11]);
+    const t = colMajor ? [m[12], m[13], m[14]] : [m[3], m[7], m[11]];
+    head = [m[2], m[6], m[8], m[9], t[0] / 10, t[1] / 10, t[2] / 10];
+  }
+  // MediaPipe blendshapes: gaze directions learned by the model itself. Much steadier than raw iris
+  // position for up/down, the weakest axis of webcam eye tracking. Also a reliable blink signal.
+  const bs = {};
+  for (const c of res.faceBlendshapes?.[0]?.categories || []) bs[c.categoryName] = c.score;
+  const g = k => bs[k] ?? 0;
+  return { h: (A.h + B.h) / 2, v: (A.v + B.v) / 2, open: (A.open + B.open) / 2, head,
+    hA: A.h, vA: A.v, hB: B.h, vB: B.v,
+    bsH: g('eyeLookInLeft') + g('eyeLookOutRight') - g('eyeLookOutLeft') - g('eyeLookInRight'),
+    bsV: g('eyeLookUpLeft') + g('eyeLookUpRight') - g('eyeLookDownLeft') - g('eyeLookDownRight'),
+    blink: (g('eyeBlinkLeft') + g('eyeBlinkRight')) / 2, hasBs: 'eyeBlinkLeft' in bs,
+    nose: [lm[1].x, lm[1].y], iod: Math.hypot(lm[33].x - lm[263].x, lm[33].y - lm[263].y) };
+}
+const isBlink = (r, refOpen) => (r.hasBs ? r.blink > 0.45 : !!refOpen && r.open < 0.55 * refOpen);
+function features(r) {
+  const { h, v, open, head, bsH, bsV } = r;
+  return [1, r.hA, r.vA, r.hB, r.vB, open, bsH, bsV, bsH * bsH, bsV * bsV, bsH * bsV,
+    h * h, v * v, h * v, h * head[2], v * head[3], ...head, ...r.nose, r.iod];
+}
+function solve(A, b) {
+  const n = b.length, M = A.map((r, i) => [...r, b[i]]);
+  for (let c = 0; c < n; c++) {
+    let p = c; for (let r = c + 1; r < n; r++) if (Math.abs(M[r][c]) > Math.abs(M[p][c])) p = r;
+    [M[c], M[p]] = [M[p], M[c]];
+    if (Math.abs(M[c][c]) < 1e-12) continue;
+    for (let r = 0; r < n; r++) { if (r === c) continue; const k = M[r][c] / M[c][c]; for (let j = c; j <= n; j++) M[r][j] -= k * M[c][j]; }
+  }
+  return M.map((r, i) => (Math.abs(r[i]) < 1e-12 ? 0 : r[n] / r[i]));
+}
+/** Standardised ridge regression for screen x and y at once (bias not penalised). */
+function fitModel(samples, lambda = 0.02) {
+  const X = samples.map(s => features(s.r)), n = X.length, d = X[0].length, mean = Array(d).fill(0), sd = Array(d).fill(1);
+  for (let j = 1; j < d; j++) {
+    let s = 0; for (const r of X) s += r[j]; mean[j] = s / n;
+    let q = 0; for (const r of X) q += (r[j] - mean[j]) ** 2; sd[j] = Math.max(1e-4, Math.sqrt(q / n));
+  }
+  const A = Array.from({ length: d }, () => Array(d).fill(0)), bx = Array(d).fill(0), by = Array(d).fill(0);
+  const z = Array(d);
+  X.forEach((r, k) => {
+    for (let j = 0; j < d; j++) z[j] = j ? (r[j] - mean[j]) / sd[j] : 1;
+    for (let i = 0; i < d; i++) { bx[i] += z[i] * samples[k].x; by[i] += z[i] * samples[k].y; for (let j = i; j < d; j++) A[i][j] += z[i] * z[j]; }
+  });
+  for (let i = 0; i < d; i++) { for (let j = 0; j < i; j++) A[i][j] = A[j][i]; if (i) A[i][i] += lambda * n; }
+  const wx = solve(A, bx), wy = solve(A, by);
+  return r => {
+    const f = features(r); let x = 0, y = 0;
+    for (let j = 0; j < d; j++) { const v = j ? (f[j] - mean[j]) / sd[j] : 1; x += wx[j] * v; y += wy[j] * v; }
+    return { x, y };
+  };
+}
+/**
+ * Pick the regularisation by cross-validation: hide one calibration dot at a time, fit on the rest,
+ * measure how far the prediction lands from the hidden dot. Keeps the setting that predicts best.
+ */
+function cvFit(samples) {
+  const groups = [...new Set(samples.filter(s => s.g >= 0).map(s => s.g))];
+  let best = { lambda: 0.02, err: null, oof: [] };
+  if (groups.length >= 5) for (const lambda of [0.002, 0.007, 0.02, 0.06, 0.2]) {
+    const errs = [], oof = [];
+    for (const g of groups) {
+      const test = samples.filter(s => s.g === g), m = fitModel(samples.filter(s => s.g !== g), lambda), pr = test.map(s => m(s.r));
+      const px = median(pr.map(p => p.x)), py = median(pr.map(p => p.y));
+      oof.push({ px, py, x: test[0].x, y: test[0].y });
+      errs.push(Math.hypot(px - test[0].x, py - test[0].y));
+    }
+    const e = median(errs);
+    if (best.err === null || e < best.err) best = { lambda, err: e, oof };
+  }
+  const raw = fitModel(samples, best.lambda), stretch = gainCorrection(best.oof);
+  return { model: r => stretch(raw(r)), ...best, gain: stretch.gain };
+}
+/**
+ * Noisy eye measurements make any regression "shrink" its answers towards the centre of the screen:
+ * small eye movements barely move the cursor and the edges are hard to reach. On dots the model did
+ * not train on, we measure that shrinkage (predicted spread vs real spread) and stretch it back.
+ */
+function gainCorrection(oof) {
+  const id = p => p; id.gain = [1, 1];
+  if (oof.length < 5) return id;
+  const axis = (a, b) => {
+    const ma = a.reduce((s, v) => s + v, 0) / a.length, mb = b.reduce((s, v) => s + v, 0) / b.length;
+    let cov = 0, va = 0; a.forEach((v, i) => { cov += (v - ma) * (b[i] - mb); va += (v - ma) ** 2; });
+    const s = va > 1e-6 ? cov / va : 1, k = Math.max(0.9, Math.min(2.2, 1 + 0.85 * (s - 1)));   // damped and bounded
+    return { k, ma, mb };
+  };
+  const X = axis(oof.map(o => o.px), oof.map(o => o.x)), Y = axis(oof.map(o => o.py), oof.map(o => o.y));
+  const f = p => ({ x: X.mb + X.k * (p.x - X.ma), y: Y.mb + Y.k * (p.y - Y.ma) });
+  f.gain = [X.k, Y.k];
+  return f;
+}
+/**
+ * Fixation filter: eyes rest (fixations) then jump (saccades). While the gaze stays inside a circle
+ * we average it, which removes the jitter. A jump is accepted only after `confirm` consistent frames
+ * outside, so one or two noisy frames no longer make the highlight leap.
+ */
+function fixationFilter(radius = 70, maxN = 14, confirm = 3) {
+  let c = null, n = 0, pend = [];
+  return p => {
+    if (!c) { c = { ...p }; n = 1; return c; }
+    if (Math.hypot(p.x - c.x, p.y - c.y) < radius) {
+      n = Math.min(n + 1, maxN); c = { x: c.x + (p.x - c.x) / n, y: c.y + (p.y - c.y) / n }; pend = []; return c;
+    }
+    pend.push(p);
+    const m = { x: pend.reduce((s, q) => s + q.x, 0) / pend.length, y: pend.reduce((s, q) => s + q.y, 0) / pend.length };
+    if (pend.some(q => Math.hypot(q.x - m.x, q.y - m.y) > radius)) pend = [p];        // scattered: noise, not a real jump
+    else if (pend.length >= confirm) { c = m; n = pend.length; pend = []; }
+    return c;
+  };
+}
+function cleanPoint(list, checkEyes = true) {              // drop blinks and outliers (median / MAD rule)
+  if (list.length < 5) return list;
+  const openMed = median(list.map(r => r.open));
+  let out = list.filter(r => r.open > 0.6 * openMed && !(r.hasBs && r.blink > 0.45));
+  if (checkEyes) for (const k of ['h', 'v']) {
+    const m = median(out.map(r => r[k])), mad = Math.max(1e-4, median(out.map(r => Math.abs(r[k] - m))));
+    out = out.filter(r => Math.abs(r[k] - m) < 3 * mad);
+  }
+  return out;
+}
+function oneEuro(minCutoff = 0.6, beta = 0.004, dCutoff = 1) { // steady on a line, quick on jumps
+  let x = null, dx = 0, last = 0;
+  const alpha = (c, dt) => 1 / (1 + 1 / (2 * Math.PI * c * dt));
+  return (v, now) => {
+    if (x === null) { x = v; last = now; return v; }
+    const dt = Math.max(1e-3, (now - last) / 1000); last = now;
+    dx += alpha(dCutoff, dt) * ((v - x) / dt - dx);
+    x += alpha(minCutoff + beta * Math.abs(dx), dt) * (v - x);
+    return x;
+  };
+}
+function smoother(minCutoff = 0.6) { const fx = oneEuro(minCutoff), fy = oneEuro(minCutoff); return (p, now) => ({ x: fx(p.x, now), y: fy(p.y, now) }); }
+
+// =====================================================================================
+// Text: open, edit, save, display comfort
+// =====================================================================================
+let fileName = 'texte.txt', fontPx = 21;
+/** Text, or OCR blocks [{ text, heading, conf, bbox }], becomes one <p> per block. */
+function render(input) {
+  const blocks = typeof input === 'string'
+    ? input.replace(/\r\n?/g, '\n').split(/\n\s*\n/).filter(b => b.trim()).map(text => ({ text }))
+    : input;
+  if (typeof input === 'string') clearOcr();
+  doc.replaceChildren(...blocks.map(b => {
+    const p = document.createElement('p');
+    p.dir = 'auto';
+    b.text.split('\n').forEach((line, i) => { if (i) p.append(document.createElement('br')); p.append(line); });
+    if (b.heading) { p.classList.add('h'); p.setAttribute('role', 'heading'); p.setAttribute('aria-level', '2'); }
+    if (b.conf !== undefined && b.conf < 60) { p.classList.add('low'); p.title = `Reconnaissance incertaine (${Math.round(b.conf)} %) : vérifiez ce passage.`; }
+    if (b.bbox) p._bbox = b.bbox;
+    return p;
+  }));
+  attn.clear(); renderMap(); scanText();
+}
+const plainText = () => [...doc.children].map(p => p.innerText.replace(/\n$/, '')).join('\n\n');
+async function openFile(file) {
+  if (!file) return;
+  if (file.type.startsWith('image/')) return ocrImage(file);
+  fileName = file.name; render(await file.text());
+  say(`« ${file.name} » ouvert : ${doc.children.length} paragraphes.`); toast(`Ouvert : ${file.name}`);
+}
+$('file').onchange = e => openFile(e.target.files[0]);
+doc.addEventListener('dragover', e => e.preventDefault());
+doc.addEventListener('drop', e => { if (e.dataTransfer.files[0]) { e.preventDefault(); openFile(e.dataTransfer.files[0]); } });
+$('save').onclick = () => {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([plainText()], { type: 'text/plain;charset=utf-8' }));
+  a.download = fileName; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  toast(`Enregistré : ${fileName}`);
+};
+document.execCommand('defaultParagraphSeparator', false, 'p');
+const root = document.documentElement, store = (k, v) => { try { v === null ? localStorage.removeItem('regard-' + k) : localStorage.setItem('regard-' + k, v); } catch {} };
+const setFont = px => { fontPx = Math.max(17, Math.min(40, px)); root.style.setProperty('--fs', fontPx + 'px'); $('fsOut').textContent = fontPx; store('fs', fontPx); };
+$('bigger').onclick = () => setFont(fontPx + 2);
+$('smaller').onclick = () => setFont(fontPx - 2);
+function setTheme(v) { $('theme').value = v; if (v) root.dataset.theme = v; else delete root.dataset.theme; store('theme', v || null); }
+$('theme').onchange = e => setTheme(e.target.value);
+function setComfort(on) { root.classList.toggle('comfort', on); $('comfort').setAttribute('aria-pressed', on); store('comfort', on ? '1' : null); }
+$('comfort').onclick = () => setComfort(!root.classList.contains('comfort'));
+const langOf = p => { const t = p.textContent; return (t.match(/[؀-ۿ]/g) || []).length * 2 > (t.match(/[A-Za-zÀ-ÿ]/g) || []).length ? 'ar' : 'fr'; };
+
+// =====================================================================================
+// Focus engine: which paragraph is looked at / typed in
+// =====================================================================================
+let active = false, source = null;           // source: 'cam' | 'mouse' | null
+let gaze = null, candidate = null, since = 0, typingUntil = 0, bandY = null;
+let focusP = null, focusKind = null;
+const mode = () => $('mode').value, focusStyle = () => $('focusStyle').value;
+
+function paragraphAt(x, y) {                  // forgiving: webcam gaze is imprecise, take the nearest paragraph vertically
+  const r = doc.getBoundingClientRect();
+  if (x < r.left - 200 || x > r.right + 200 || y < r.top - 60 || y > r.bottom + 60) return null;
+  let best = null, bestD = Infinity;
+  for (const p of doc.children) {
+    const b = p.getBoundingClientRect();
+    const d = y < b.top ? b.top - y : y > b.bottom ? y - b.bottom : 0;
+    if (d < bestD) { bestD = d; best = p; }
+  }
+  return bestD < 90 ? best : null;
+}
+function caretParagraph() {
+  const s = getSelection(); let n = s.rangeCount ? s.anchorNode : null;
+  while (n && n.parentNode !== doc) n = n.parentNode;
+  return n && n.nodeType === 1 ? n : null;
+}
+function caretY() {
+  const s = getSelection();
+  if (!s.rangeCount || !doc.contains(s.anchorNode)) return null;
+  const range = s.getRangeAt(0).cloneRange(); range.collapse(true);
+  const rect = range.getClientRects()[0] || (s.anchorNode.nodeType === 1 ? s.anchorNode : s.anchorNode.parentElement).getBoundingClientRect();
+  return rect.top + rect.height / 2;
+}
+function setFocus(p, kind) {
+  if (p === focusP && kind === focusKind) return;
+  doc.querySelectorAll('p.focus, p.typing').forEach(x => x.classList.remove('focus', 'typing'));
+  focusP = p; focusKind = p ? kind : null;
+  if (p) p.classList.add(kind === 'typing' ? 'typing' : 'focus');
+}
+function onGaze(p) {
+  gaze = p;
+  if (performance.now() < typingUntil) return;
+  if (mode() === 'band') { bandY = p.y; setFocus(null); return; }
+  if (focusP && focusKind === 'gaze') {        // hysteresis: stay while the gaze is still near
+    const b = focusP.getBoundingClientRect();
+    if (p.y > b.top - 28 && p.y < b.bottom + 28 && p.x > b.left - 200 && p.x < b.right + 200) { candidate = null; return; }
+  }
+  const z = paragraphAt(p.x, p.y);
+  if (z !== candidate) { candidate = z; since = performance.now(); return; }
+  if (z && performance.now() - since >= DWELL_MS) setFocus(z, 'gaze');
+}
+function onTyping() {
+  typingUntil = performance.now() + TYPING_HOLD_MS;
+  if (mode() === 'band') { const y = caretY(); if (y !== null) bandY = y; }
+  else { const p = caretParagraph(); if (p) setFocus(p, 'typing'); }
+}
+doc.addEventListener('keyup', e => { if (!e.altKey && e.key !== 'Alt') onTyping(); });
+doc.addEventListener('input', onTyping);
+doc.addEventListener('click', onTyping);
+$('mode').onchange = () => { setFocus(null); bandY = null; };
+
+// =====================================================================================
+// Reading map: time spent on each paragraph
+// =====================================================================================
+const attn = new Map();
+const words = p => Math.max(1, (p.textContent.match(/\S+/g) || []).length);
+function renderMap() {
+  $('map').replaceChildren(...[...doc.children].map((p, i) => {
+    const b = document.createElement('button');
+    b.className = 'mbar'; b.setAttribute('role', 'listitem'); b._p = p;
+    if (p.classList.contains('h')) { b.classList.add('h'); b.textContent = p.textContent.trim().slice(0, 60); }
+    b.setAttribute('aria-label', p.classList.contains('h') ? `Aller au titre : ${p.textContent.trim().slice(0, 80)}` : `Aller au paragraphe ${i + 1}`);
+    b.onclick = () => goTo(p);
+    return b;
+  }));
+  updateMap();
+}
+new MutationObserver(() => renderMap()).observe(doc, { childList: true });
+function updateMap() {
+  const ps = [...doc.children], total = ps.reduce((s, p) => s + p.offsetHeight, 0) || 1;
+  let read = 0, ms = 0;
+  for (const b of $('map').children) {
+    const p = b._p; if (!p) continue;
+    const t = attn.get(p) || 0, ratio = Math.min(1, t / (words(p) * 220));
+    ms += t;
+    b.style.setProperty('--r', ratio.toFixed(3));
+    b.style.height = Math.max(7, Math.min(42, p.offsetHeight / total * 280)) + 'px';
+    b.classList.toggle('cur', p === focusP || (mode() === 'band' && p === paragraphAt(doc.getBoundingClientRect().left + 40, bandY ?? -999)));
+    const isRead = ratio >= 0.45; b.classList.toggle('read', isRead); p.classList.toggle('read', isRead);
+    if (isRead) read++;
+    b.title = `${words(p)} mots · ${(t / 1000).toFixed(1)} s de regard`;
+  }
+  const min = Math.floor(ms / 60000), sec = Math.round(ms / 1000) % 60;
+  $('mapSummary').textContent = ps.length ? `${read}/${ps.length} paragraphes lus · ${min ? min + ' min ' : ''}${sec} s de lecture` : '';
+}
+
+// =====================================================================================
+// Read aloud, word by word (CSS Custom Highlight API: no change to the text)
+// =====================================================================================
+let speechOn = false, speaking = null;
+function textMap(p) {
+  let text = ''; const map = [];
+  (function walk(n) { for (const c of n.childNodes) {
+    if (c.nodeType === 3) { map.push({ node: c, start: text.length }); text += c.data; }
+    else if (c.nodeName === 'BR') text += '\n'; else walk(c);
+  } })(p);
+  return { text, map };
+}
+function markWord(map, text, idx, len) {
+  if (!window.CSS?.highlights) return;
+  if (!len) len = (text.slice(idx).match(/^\S+/) || [' '])[0].length;
+  const e = [...map].reverse().find(m => m.start <= idx);
+  if (!e || idx - e.start >= e.node.data.length) return;
+  const r = new Range(); r.setStart(e.node, idx - e.start); r.setEnd(e.node, Math.min(e.node.data.length, idx - e.start + len));
+  CSS.highlights.set('word', new Highlight(r));
+}
+const clearWord = () => window.CSS?.highlights?.delete('word');
+function voiceFor(lang) {
+  const vs = speechSynthesis.getVoices().filter(v => v.lang.toLowerCase().startsWith(lang));
+  return vs.find(v => /natural|online|neural|google/i.test(v.name)) || vs[0] || null;
+}
+function speakP(p) {
+  const { text, map } = textMap(p);
+  if (!text.trim()) { const n = p.nextElementSibling; return n && speechOn ? speakP(n) : stopSpeech(); }
+  const u = new SpeechSynthesisUtterance(text), lang = langOf(p), v = voiceFor(lang);
+  u.lang = lang === 'ar' ? 'ar-SA' : 'fr-FR'; if (v) u.voice = v;
+  if (!v && lang === 'ar') toast('Aucune voix arabe installée sur cet ordinateur (Paramètres Windows → Heure et langue → Voix).', 5000);
+  u.onboundary = e => { if (!e.name || e.name === 'word') markWord(map, text, e.charIndex, e.charLength); };
+  u.onend = u.onerror = () => {
+    if (speaking !== p) return;
+    p.classList.remove('voice'); speaking = null; clearWord();
+    const n = p.nextElementSibling;
+    if (speechOn && $('continuous').checked && n) speakP(n); else stopSpeech();
+  };
+  speaking = p; p.classList.add('voice');
+  const b = p.getBoundingClientRect(); if (b.top < 80 || b.bottom > innerHeight) p.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  speechSynthesis.speak(u);
+}
+function startSpeech() {
+  const p = focusP || (bandY !== null && paragraphAt(doc.getBoundingClientRect().left + 40, bandY)) || caretParagraph()
+    || [...doc.children].find(x => x.getBoundingClientRect().bottom > 90);
+  if (!p) return toast('Rien à lire.');
+  speechOn = true; $('speak').setAttribute('aria-pressed', 'true'); btnLabel('speak', 'i-stop', 'Arrêter');
+  speechSynthesis.cancel(); speakP(p);
+}
+function stopSpeech() {
+  speechOn = false; $('speak').setAttribute('aria-pressed', 'false'); btnLabel('speak', 'i-speak', 'Lire');
+  const s = speaking; speaking = null; s?.classList.remove('voice'); speechSynthesis.cancel(); clearWord();
+}
+const toggleSpeech = () => (speechOn ? stopSpeech() : startSpeech());
+$('speak').onclick = toggleSpeech;
+speechSynthesis.getVoices(); speechSynthesis.onvoiceschanged = () => speechSynthesis.getVoices();
+
+// =====================================================================================
+// Mouse simulation
+// =====================================================================================
+const onMouse = e => onGaze({ x: e.clientX, y: e.clientY });
+function setMouse(on) {
+  if (on) stopCamera();
+  $('mouse').setAttribute('aria-pressed', on);
+  removeEventListener('pointermove', onMouse);
+  if (on) { addEventListener('pointermove', onMouse); active = true; source = 'mouse'; say('Simulation : la souris joue le rôle du regard.'); }
+  else if (source === 'mouse') { active = false; source = null; gaze = null; setFocus(null); }
+}
+$('mouse').onclick = () => setMouse($('mouse').getAttribute('aria-pressed') !== 'true');
+
+// =====================================================================================
+// Camera, face landmarks, quality checks
+// =====================================================================================
+let pursuitBuf = null, fix = fixationFilter(), bestLambda = 0.02, precisionPx = 80;
+// Stability 1..5: bigger fixation circle, more frames to confirm a jump, heavier smoothing.
+const STAB = { radius: [0.6, 0.8, 1, 1.3, 1.7], confirm: [2, 2, 3, 4, 5], cutoff: [1.6, 1, 0.6, 0.4, 0.25] };
+function makeFilters() {
+  const s = +$('stab').value - 1;
+  fix = fixationFilter(Math.max(35, Math.min(200, precisionPx * 0.9 * STAB.radius[s])), 14, STAB.confirm[s]);
+  smooth = smoother(STAB.cutoff[s]);
+}
+for (const [id, out, fmt] of [['gain', 'gainOut', v => '×' + (+v).toFixed(1)], ['stab', 'stabOut', v => v]]) {
+  const el = $(id), saved = localStorage.getItem('regard-' + id);
+  if (saved) el.value = saved;
+  $(out).textContent = fmt(el.value);
+  el.oninput = () => { $(out).textContent = fmt(el.value); localStorage.setItem('regard-' + id, el.value); if (id === 'stab') makeFilters(); };
+}
+let landmarker = null, stream = null, model = null, smooth = smoother(), last = null, lastLm = null, lastFace = 0, warned = false;
+let collecting = null, calibSamples = [], clickSamples = [], camOn = false, ref = null, poseWarnAt = 0, calibrating = false;
+let cW = innerWidth, cH = innerHeight, targetPos = { x: 0, y: 0 }, closedAt = 0, fakeMouse = { x: innerWidth / 2, y: innerHeight / 2 }, lastFakeT = 0;
+const Q = { det: [], nose: [], times: [], lum: null, bg: null, iris: 0, n: 0 };
+
+async function startCamera() {
+  setMouse(false);
+  $('cam').disabled = true;
+  try {
+    if (!FAKE) {
+      if (!window.isSecureContext || !navigator.mediaDevices?.getUserMedia)
+        throw Object.assign(new Error(), { name: 'Insecure' });
+      say('Autorisez l\'accès à la caméra…');
+      stream = await navigator.mediaDevices.getUserMedia({ video: { width: { ideal: 1280 }, height: { ideal: 720 }, facingMode: 'user' } });
+      video.srcObject = stream; await video.play();
+      if (!landmarker) {
+        say('Chargement du modèle de visage (une seule fois, ~4 Mo)…'); toast('Chargement du modèle de visage…');
+        const { FaceLandmarker, FilesetResolver } = await import(MP + '/vision_bundle.mjs');
+        const files = await FilesetResolver.forVisionTasks(MP + '/wasm');
+        const opts = d => ({ baseOptions: { modelAssetPath: MODEL, delegate: d }, runningMode: 'VIDEO', numFaces: 1, outputFacialTransformationMatrixes: true, outputFaceBlendshapes: true });
+        try { landmarker = await FaceLandmarker.createFromOptions(files, opts('GPU')); }
+        catch { landmarker = await FaceLandmarker.createFromOptions(files, opts('CPU')); }
+      }
+    }
+    camOn = true; source = 'cam';
+    $('cam').setAttribute('aria-pressed', 'true'); btnLabel('cam', 'i-cam', 'Arrêter la caméra'); $('recal').hidden = false;
+    say(FAKE ? 'Mode démonstration : visage simulé (suit la souris).' : 'Caméra active. Vérifiez que tout passe au vert.');
+    openPreflight();
+  } catch (e) {
+    stopCamera();
+    say(e.name === 'Insecure' ? 'Caméra bloquée sur cette page : ouvrez http://localhost:5173 (lancez « npm run reader »).'
+      : e.name === 'NotAllowedError' ? 'Accès à la caméra refusé : autorisez-le (icône 🎥 dans la barre d\'adresse), ou essayez la souris.'
+      : e.name === 'NotFoundError' ? 'Aucune caméra trouvée. Essayez la simulation à la souris.'
+      : e.name === 'NotReadableError' ? 'La caméra est utilisée par une autre application (Teams, Zoom…). Fermez-la et réessayez.'
+      : `Impossible de démarrer le suivi : ${e.message}`);
+    toast($('status').textContent, 6000);
+  } finally { $('cam').disabled = false; }
+}
+function stopCamera() {
+  camOn = false; model = null; collecting = null; calibrating = false; lastLm = null;
+  if (source === 'cam') { active = false; source = null; gaze = null; setFocus(null); }
+  stream?.getTracks().forEach(t => t.stop()); stream = null;
+  ['preflight', 'calib', 'results'].forEach(hide);
+  $('cam').setAttribute('aria-pressed', 'false'); btnLabel('cam', 'i-cam', 'Activer la caméra'); $('recal').hidden = true;
+  $('precision').textContent = 'Caméra éteinte.';
+}
+$('cam').onclick = () => (camOn ? (stopCamera(), say('Caméra arrêtée.')) : startCamera());
+$('recal').onclick = () => openPreflight();
+
+function fakeFrame() {                       // a synthetic face whose eyes look at the target (calibration) or the mouse
+  const g = calibrating ? targetPos : fakeMouse, n = () => (Math.random() - 0.5) * 0.006;
+  const ex = g.x / innerWidth - 0.5, ey = g.y / innerHeight - 0.5;
+  const hA = 0.5 + 0.25 * ex + 0.05 * ex * ex + n(), hB = 0.5 + 0.25 * ex + 0.05 * ex * ex + n(), vA = 0.12 * ey + n(), vB = 0.12 * ey + n();
+  return { h: (hA + hB) / 2, v: (vA + vB) / 2, hA, hB, vA, vB, open: 0.3 - 0.05 * ey + n(),
+    bsH: 0.9 * ex + n() * 8, bsV: -1.1 * ey + n() * 8, blink: 0.05, hasBs: true,
+    head: [0, 0, 0, 0, n(), n(), -5], nose: [0.5 + n(), 0.5 + n()], iod: 0.11 };
+}
+addEventListener('pointermove', e => { fakeMouse = { x: e.clientX, y: e.clientY }; });
+
+let lastVideoTime = -1;
+function detect() {
+  if (!camOn) return;
+  const now = performance.now();
+  let r;
+  if (FAKE) { if (now - lastFakeT < 33) return; lastFakeT = now; r = fakeFrame(); lastLm = null; }
+  else {
+    if (!landmarker || video.readyState < 2 || video.currentTime === lastVideoTime) return;
+    lastVideoTime = video.currentTime;
+    const res = landmarker.detectForVideo(video, now);
+    lastLm = res.faceLandmarks?.[0] || null; r = measure(res);
+  }
+  trackQuality(now, r);
+  if ($('preflight').classList.contains('on')) { paint($('big')); paintEyes($('eyes')); } else if (!calibrating) paint($('mini'));
+  if (!r) {
+    if (now - lastFace > 1500 && !warned && active) { warned = true; say('Visage non détecté : placez-vous face à la caméra, bien éclairé.'); }
+    return;
+  }
+  if (warned) { warned = false; say('Visage retrouvé.'); }
+  lastFace = now; last = { r, t: now };
+  if (collecting) collecting.push(r);
+  if (pursuitBuf) pursuitBuf.push({ r, t: now });
+  if (!model || !active || calibrating) return;
+  // Long blink (eyes closed 0.35 – 1.5 s) = read aloud / stop. Normal blinks last ~0.15 s.
+  const closed = isBlink(r, ref?.open);
+  if (closed) { if (!closedAt) closedAt = now; return; }
+  if (closedAt) {
+    const d = now - closedAt; closedAt = 0;
+    if (d > 350 && d < 1500 && $('blinkGesture').checked) { toast(speechOn ? 'Clignement long : arrêt' : 'Clignement long : lecture à voix haute'); toggleSpeech(); }
+  }
+  if (ref && now > poseWarnAt && (Math.abs(r.iod - ref.iod) / ref.iod > 0.18 || Math.hypot(r.nose[0] - ref.nose[0], r.nose[1] - ref.nose[1]) > 0.12)) {
+    poseWarnAt = now + 9000; toast('Vous avez bougé : revenez à votre position, ou recalibrez.', 4000);
+  }
+  const p = model(r), sx = innerWidth / cW, sy = innerHeight / cH, g = +$('gain').value;
+  // User sensitivity: stretch around the screen centre (more = smaller eye movements move further).
+  const x = (cW / 2 + g * (p.x - cW / 2)) * sx, y = (cH / 2 + g * (p.y - cH / 2)) * sy;
+  onGaze(smooth(fix({ x: Math.max(-40, Math.min(innerWidth + 40, x)), y: Math.max(-40, Math.min(innerHeight + 40, y)) }), now));
+}
+
+// ---------- Quality ----------
+const off = document.createElement('canvas'); off.width = 96; off.height = 54;
+function trackQuality(now, r) {
+  Q.det.push([now, !!r]); while (Q.det.length && now - Q.det[0][0] > 1500) Q.det.shift();
+  Q.times.push(now); while (Q.times.length && now - Q.times[0] > 1000) Q.times.shift();
+  if (r) { Q.nose.push([now, r.nose]); } while (Q.nose.length && now - Q.nose[0][0] > 1000) Q.nose.shift();
+  Q.r = r;
+  const lm = lastLm;
+  if (lm && video.videoWidth) Q.iris = Math.hypot((lm[469].x - lm[471].x) * video.videoWidth, (lm[469].y - lm[471].y) * video.videoHeight);
+  if (lm && ++Q.n % 10 === 0) {
+    const c = off.getContext('2d', { willReadFrequently: true }); c.drawImage(video, 0, 0, 96, 54);
+    const d = c.getImageData(0, 0, 96, 54).data;
+    let x0 = 1, x1 = 0, y0 = 1, y1 = 0; for (const p of lm) { x0 = Math.min(x0, p.x); x1 = Math.max(x1, p.x); y0 = Math.min(y0, p.y); y1 = Math.max(y1, p.y); }
+    let fi = 0, fn = 0, bi = 0, bn = 0;
+    for (let y = 0; y < 54; y++) for (let x = 0; x < 96; x++) {
+      const k = (y * 96 + x) * 4, L = 0.299 * d[k] + 0.587 * d[k + 1] + 0.114 * d[k + 2];
+      if (x / 96 >= x0 && x / 96 <= x1 && y / 54 >= y0 && y / 54 <= y1) { fi += L; fn++; } else { bi += L; bn++; }
+    }
+    Q.lum = fn ? fi / fn : null; Q.bg = bn ? bi / bn : null;
+  }
+}
+function quality() {
+  if (FAKE) return [['face', '🙂', 'Visage', true, 'simulé'], ['light', '💡', 'Lumière', true, 'simulée'], ['dist', '📏', 'Distance', true, 'ok'],
+    ['center', '🎯', 'Centrage', true, 'ok'], ['iris', '👁', 'Iris', true, 'ok'], ['still', '🧘', 'Stabilité', true, 'ok'], ['fps', '⚡', 'Vitesse', true, '30 i/s']]
+    .map(([k, i, l, ok, v]) => ({ k, icon: i, label: l, ok, val: v }));
+  const rate = Q.det.length ? Q.det.filter(d => d[1]).length / Q.det.length : 0, r = Q.r, fps = Q.times.length;
+  const nx = Q.nose.map(n => n[1][0]), ny = Q.nose.map(n => n[1][1]);
+  const sd = a => { if (a.length < 5) return 1; const m = a.reduce((s, v) => s + v, 0) / a.length; return Math.sqrt(a.reduce((s, v) => s + (v - m) ** 2, 0) / a.length); };
+  const still = Math.max(sd(nx), sd(ny));
+  const L = [];
+  L.push({ k: 'face', icon: '🙂', label: 'Visage détecté', ok: rate > 0.85, val: Math.round(rate * 100) + ' %',
+    tip: 'Mettez-vous face à la caméra, rien devant les yeux (cheveux, main).' });
+  const back = Q.lum !== null && Q.bg !== null && Q.bg - Q.lum > 45;
+  L.push({ k: 'light', icon: '💡', label: 'Lumière sur le visage', ok: Q.lum !== null && Q.lum >= 70 && Q.lum <= 225 && !back,
+    val: Q.lum === null ? '—' : Math.round(Q.lum / 2.55) + ' %',
+    tip: Q.lum === null ? '' : back ? 'Contre-jour : la lumière est derrière vous. Tournez-vous vers la fenêtre ou allumez une lampe devant vous.'
+      : Q.lum < 70 ? 'Trop sombre : allumez une lampe face à vous (derrière l\'écran).' : 'Trop de lumière directe : baissez-la ou éloignez la lampe.' });
+  L.push({ k: 'dist', icon: '📏', label: 'Distance', ok: !!r && r.iod >= 0.065 && r.iod <= 0.21, val: r ? (r.iod < 0.065 ? 'trop loin' : r.iod > 0.21 ? 'trop près' : 'bonne') : '—',
+    tip: r && r.iod > 0.21 ? 'Reculez un peu (50–70 cm de l\'écran).' : 'Rapprochez-vous (50–70 cm de l\'écran).' });
+  L.push({ k: 'center', icon: '🎯', label: 'Visage centré', ok: !!r && Math.abs(r.nose[0] - 0.5) < 0.16 && Math.abs(r.nose[1] - 0.5) < 0.22, val: r ? 'ok' : '—',
+    tip: 'Placez votre visage au milieu de l\'image ; la caméra doit être à hauteur des yeux.' });
+  L.push({ k: 'iris', icon: '👁', label: 'Taille de l\'iris', ok: Q.iris >= 9, val: lastLm ? Math.round(Q.iris) + ' px' : '—',
+    tip: 'Iris trop petit à l\'image : rapprochez-vous, nettoyez l\'objectif, ou utilisez une caméra HD.' });
+  L.push({ k: 'still', icon: '🧘', label: 'Tête stable', ok: still < 0.006, val: Q.nose.length > 4 ? (still < 0.006 ? 'oui' : 'bouge') : '—',
+    tip: 'Gardez la tête immobile (appuyez-vous au dossier).' });
+  L.push({ k: 'fps', icon: '⚡', label: 'Vitesse', ok: fps >= 15, val: fps + ' i/s',
+    tip: 'Calcul trop lent : fermez des onglets, branchez le chargeur.' });
+  return L;
+}
+function renderQuality() {
+  const L = quality();
+  $('meters').replaceChildren(...L.map(q => { const d = document.createElement('div'); d.className = 'meter ' + (q.val === '—' ? 'na' : q.ok ? 'ok' : 'bad');
+    d.title = q.ok ? '' : q.tip; d.innerHTML = `<span>${q.icon}</span>${q.label.split(' ')[0]}<b>${q.val}</b>`; return d; }));
+  $('fps').textContent = camOn ? `${Q.times.length} i/s` : '';
+  return L;
+}
+
+// ---------- Drawing what the model sees ----------
+const EYE_A = [33, 7, 163, 144, 145, 153, 154, 155, 133, 173, 157, 158, 159, 160, 161, 246];
+const EYE_B = [362, 382, 381, 380, 374, 373, 390, 249, 263, 466, 388, 387, 386, 385, 384, 398];
+const OVAL = [10, 338, 297, 332, 284, 251, 389, 356, 454, 323, 361, 288, 397, 365, 379, 378, 400, 377, 152, 148, 176, 149, 150, 136, 172, 58, 132, 93, 234, 127, 162, 21, 54, 103, 67, 109];
+function paint(cv, crop = { x0: 0, x1: 1, y0: 0, y1: 1 }, mesh = true) {
+  const c = cv.getContext('2d'), w = cv.width, h = cv.height, vw = video.videoWidth, vh = video.videoHeight;
+  c.fillStyle = '#0B0B0F'; c.fillRect(0, 0, w, h);
+  if (FAKE || !vw) {
+    c.fillStyle = '#B4B5BE'; c.font = `600 ${Math.round(h / 11)}px system-ui`; c.textAlign = 'center';
+    c.fillText(FAKE ? 'Démonstration : visage simulé' : 'Caméra éteinte', w / 2, h / 2); return;
+  }
+  c.save(); c.translate(w, 0); c.scale(-1, 1);
+  c.drawImage(video, crop.x0 * vw, crop.y0 * vh, (crop.x1 - crop.x0) * vw, (crop.y1 - crop.y0) * vh, 0, 0, w, h);
+  c.restore();
+  const lm = lastLm;
+  if (!lm) {
+    c.fillStyle = 'rgba(239,68,68,.92)'; c.font = `700 ${Math.round(h / 10)}px system-ui`; c.textAlign = 'center';
+    c.fillText('Aucun visage détecté', w / 2, h / 2); return;
+  }
+  const X = p => (crop.x1 - p.x) / (crop.x1 - crop.x0) * w, Y = p => (p.y - crop.y0) / (crop.y1 - crop.y0) * h;
+  const good = quality().filter(q => ['face', 'iris', 'light'].includes(q.k)).every(q => q.ok);
+  const col = good ? '#4CC38A' : '#FF8A80';
+  const poly = idx => { c.beginPath(); idx.forEach((k, i) => (i ? c.lineTo(X(lm[k]), Y(lm[k])) : c.moveTo(X(lm[k]), Y(lm[k])))); c.closePath(); c.stroke(); };
+  if (mesh) { c.strokeStyle = 'rgba(255,255,255,.4)'; c.lineWidth = Math.max(1, w / 480); c.setLineDash([4, 5]); poly(OVAL); c.setLineDash([]); }
+  c.strokeStyle = col; c.lineWidth = Math.max(1.5, w / 300); poly(EYE_A); poly(EYE_B);
+  for (const [ci, ei] of [[468, 469], [473, 474]]) {
+    const cx = X(lm[ci]), cy = Y(lm[ci]), rr = Math.hypot(cx - X(lm[ei]), cy - Y(lm[ei]));
+    c.beginPath(); c.arc(cx, cy, rr, 0, 7); c.stroke();
+    c.fillStyle = col; c.beginPath(); c.arc(cx, cy, Math.max(2, rr / 4), 0, 7); c.fill();
+  }
+}
+function paintEyes(cv) {                         // zoom on both eyes
+  const lm = lastLm, vw = video.videoWidth, vh = video.videoHeight;
+  if (!lm || !vw) return paint(cv);
+  const pts = [...EYE_A, ...EYE_B].map(k => lm[k]);
+  let x0 = Math.min(...pts.map(p => p.x)), x1 = Math.max(...pts.map(p => p.x));
+  const pad = (x1 - x0) * 0.15; x0 -= pad; x1 += pad;
+  const cy = pts.reduce((s, p) => s + p.y, 0) / pts.length, hh = (x1 - x0) * vw * (cv.height / cv.width) / vh;
+  paint(cv, { x0, x1, y0: cy - hh / 2, y1: cy + hh / 2 }, false);
+}
+
+// =====================================================================================
+// Pre-flight, calibration, results
+// =====================================================================================
+let pfOpenedAt = 0;
+function openPreflight() {
+  if (!camOn) return;
+  hide('results'); active = false; setFocus(null); pfOpenedAt = performance.now(); allOkSince = 0; show('preflight');
+}
+let allOkSince = 0;
+function updatePreflight() {
+  const L = quality(), ok = L.every(q => q.ok), now = performance.now();
+  $('checklist').replaceChildren(...L.map(q => { const li = document.createElement('li'); li.className = q.val === '—' ? '' : q.ok ? 'ok' : 'bad';
+    li.innerHTML = `<span>${q.val === '—' ? '⏳' : q.ok ? '✅' : '⚠️'}</span><span>${q.icon} ${q.label}</span><b>${q.val}</b>${!q.ok && q.tip ? `<small>${q.tip}</small>` : ''}`; return li; }));
+  const btn = $('goCalib');
+  if (ok) { allOkSince ||= now; } else allOkSince = 0;
+  if (ok && now - allOkSince > 700) { btn.disabled = false; btn.classList.add('ready'); btn.textContent = 'Tout est prêt : lancer la calibration'; }
+  else if (now - pfOpenedAt > 6000) { btn.disabled = false; btn.classList.remove('ready'); btn.textContent = 'Continuer quand même'; }
+  else { btn.disabled = true; btn.classList.remove('ready'); btn.textContent = 'Lancer la calibration'; }
+}
+$('goCalib').onclick = () => { hide('preflight'); calibrate(); };
+$('pfCancel').onclick = () => { hide('preflight'); if (model) active = true; };
+
+async function lookAt(x, y, html, settle, ms) {
+  const t = $('target');
+  targetPos = { x, y }; t.style.left = x + 'px'; t.style.top = y + 'px'; t.classList.remove('collect');
+  $('calibMsg').innerHTML = html;
+  await sleep(settle);
+  void t.offsetWidth; t.classList.add('collect'); collecting = [];
+  await sleep(ms);
+  const got = collecting; collecting = null; return got;
+}
+/**
+ * Smooth pursuit: the dot glides along a Lissajous curve and the eyes follow it. Hundreds of distinct
+ * screen positions in 16 s (vs 13 with fixed dots), which lets the model fit the screen edges.
+ * The eyes trail a moving target by ~0.1 s, so each frame is paired with where the dot was 110 ms earlier.
+ */
+async function pursuit(W, H, run, ms = 22000) {
+  // Slow on purpose (~2 screen widths in 22 s): the eyes follow a slow target smoothly, a fast one in jerks.
+  const t = $('target'), LAG = 110;
+  const path = s => ({ x: (0.5 + 0.43 * Math.sin(2 * Math.PI * 2 * s + Math.PI / 2)) * W, y: (0.5 + 0.41 * Math.sin(2 * Math.PI * 1.5 * s)) * H });
+  const p0 = path(0);
+  t.classList.remove('collect', 'pursuit'); targetPos = p0; t.style.left = p0.x + 'px'; t.style.top = p0.y + 'px';
+  $('calibMsg').innerHTML = 'Suivez des yeux le point qui se déplace, sans bouger la tête <small>تابع النقطة المتحركة بعينيك دون تحريك رأسك</small>';
+  await sleep(900);
+  t.classList.add('pursuit'); pursuitBuf = [];
+  const t0 = performance.now();
+  while (run() && performance.now() - t0 < ms) {
+    const p = path((performance.now() - t0) / ms);
+    targetPos = p; t.style.left = p.x + 'px'; t.style.top = p.y + 'px';
+    await new Promise(r => requestAnimationFrame(r));
+  }
+  const buf = pursuitBuf || []; pursuitBuf = null; t.classList.remove('pursuit');
+  const openMed = buf.length ? median(buf.map(b => b.r.open)) : 0, out = [];
+  for (const { r, t: ft } of buf) {
+    const s = (ft - LAG - t0) / ms;
+    if (s < 1000 / ms || s > 1 || r.open < 0.6 * openMed || (r.hasBs && r.blink > 0.45)) continue; // 1st second: eyes catching up
+    const p = path(s); out.push({ r, x: p.x, y: p.y, g: -1 });
+  }
+  return out;
+}
+async function calibrate() {
+  calibrating = true; active = false; model = null; calibSamples = []; clickSamples = []; makeFilters(); ref = null;
+  cW = innerWidth; cH = innerHeight;
+  show('calib');
+  let cancelled = false;
+  const esc = e => { if (e.key === 'Escape') cancelled = true; };
+  addEventListener('keydown', esc);
+  const run = () => camOn && !cancelled, W = cW, H = cH, TOTAL = 21;
+  let step = 0; const bar = () => { $('calibBar').style.width = (++step / TOTAL * 100) + '%'; };
+  $('calibBar').style.width = '0';
+  const vres = [];
+  try {
+    const pts = [];
+    for (const fy of [0.07, 0.5, 0.93]) for (const fx of [0.06, 0.5, 0.94]) pts.push([fx, fy]);
+    pts.push([0.28, 0.28], [0.72, 0.28], [0.28, 0.72], [0.72, 0.72]);
+    pts.sort(() => Math.random() - 0.5);
+    for (let i = 0; i < pts.length && run(); i++) {
+      const [x, y] = [pts[i][0] * W, pts[i][1] * H];
+      say(`Calibration : point ${i + 1} sur ${pts.length}.`);
+      const got = await lookAt(x, y, `Fixez le point jusqu'à ce que le cercle se referme <small>${i + 1} / ${pts.length} · ثبّت نظرك على النقطة · Échap pour annuler</small>`, 650, 1000);
+      for (const r of cleanPoint(got)) calibSamples.push({ r, x, y, g: i }); bar();
+    }
+    if (run()) {
+      say('Calibration : suivez le point qui se déplace.');
+      calibSamples.push(...await pursuit(W, H, run)); bar();
+    }
+    for (const [fx, fy] of [[0.5, 0.5], [0.5, 0.15]]) {        // eyes fixed, head moving: teaches eyes vs head apart
+      if (!run()) break;
+      say('Calibration : gardez les yeux sur le point en bougeant doucement la tête.');
+      const got = await lookAt(fx * W, fy * H, 'Gardez les yeux sur le point et bougez <b>doucement</b> la tête ← → ↑ ↓ <small>حرّك رأسك ببطء مع إبقاء عينيك على النقطة</small>', 700, 2600);
+      for (const r of cleanPoint(got, false)) calibSamples.push({ r, x: fx * W, y: fy * H, g: -2 }); bar();
+    }
+    if (!run()) return;
+    if (calibSamples.filter(s => s.g >= 0).length < 80) { hide('calib'); say('Calibration échouée : visage trop peu détecté.'); toast('Visage trop peu détecté : vérifiez la lumière.', 5000); openPreflight(); return; }
+    $('calibMsg').innerHTML = 'Calcul du modèle… <small>جارٍ الحساب</small>'; await sleep(30);
+    let fit = cvFit(calibSamples); model = fit.model;
+    const vpts = [[0.5, 0.5], [0.25, 0.38], [0.75, 0.38], [0.33, 0.8], [0.67, 0.8]], extra = [];
+    for (let i = 0; i < vpts.length && run(); i++) {
+      const [x, y] = [vpts[i][0] * W, vpts[i][1] * H];
+      say(`Vérification : point ${i + 1} sur ${vpts.length}.`);
+      const got = cleanPoint(await lookAt(x, y, `Vérification de la précision <small>${i + 1} / ${vpts.length} · التحقق من الدقة</small>`, 650, 900));
+      bar();
+      if (got.length < 3) continue;
+      const pred = got.map(model);
+      vres.push({ x, y, px: median(pred.map(p => p.x)), py: median(pred.map(p => p.y)) });
+      for (const r of got) extra.push({ r, x, y, g: 100 + i });
+    }
+    if (!run()) { model = null; return; }
+    calibSamples.push(...extra);
+    fit = cvFit(calibSamples); model = fit.model; bestLambda = fit.lambda;
+    ref = { open: median(calibSamples.map(s => s.r.open)), iod: median(calibSamples.map(s => s.r.iod)),
+      nose: [median(calibSamples.map(s => s.r.nose[0])), median(calibSamples.map(s => s.r.nose[1]))] };
+  } finally {
+    removeEventListener('keydown', esc); collecting = null; calibrating = false; hide('calib');
+    if (cancelled) { say('Calibration annulée.'); openPreflight(); }
+  }
+  if (model) showResults(vres);
+}
+function showResults(vres) {
+  const errs = vres.map(v => Math.hypot(v.px - v.x, v.py - v.y)), err = errs.length ? Math.round(median(errs)) : null;
+  const lineH = fontPx * 1.75;
+  const g = err === null ? ['—', 'mute'] : err < 70 ? ['Excellent', 'ok'] : err < 110 ? ['Bon', 'ok'] : err < 170 ? ['Moyen', 'info'] : ['Faible', 'bad'];
+  $('grade').textContent = g[0]; $('grade').className = 'grade chip ' + g[1];
+  $('gradeText').textContent = err === null ? 'Précision non mesurée.'
+    : `Erreur médiane : ${err} px, soit environ ${(err / lineH).toFixed(1)} ligne(s) de texte. ` +
+      (err < 110 ? 'Le suivi par paragraphe va bien fonctionner.' : 'Le mode « Bande de lecture » est activé : il tolère mieux l\'imprécision.');
+  if (err !== null && err >= 110) { $('mode').value = 'band'; setFocus(null); }
+  precisionPx = err ?? 80; makeFilters();                                 // fixation circle sized to the measured precision
+  const sw = cW / 320;
+  $('resSvg').setAttribute('viewBox', `0 0 ${cW} ${cH}`);
+  $('resSvg').innerHTML = `<rect width="${cW}" height="${cH}" rx="${sw * 8}" fill="#0B0B0F"/>` +
+    `<text x="${cW / 2}" y="${cH - sw * 8}" fill="#B4B5BE" font-size="${sw * 7}" text-anchor="middle">○ point visé   ● regard estimé</text>` +
+    vres.map((v, i) => `<circle cx="${v.x}" cy="${v.y}" r="${Math.max(sw * 6, errs[i])}" fill="#A996FF1f" stroke="#A996FF77" stroke-width="${sw}"/>
+      <line x1="${v.x}" y1="${v.y}" x2="${v.px}" y2="${v.py}" stroke="#A996FF" stroke-width="${sw * 1.2}"/>
+      <circle cx="${v.x}" cy="${v.y}" r="${sw * 5}" fill="none" stroke="#fff" stroke-width="${sw * 1.4}"/>
+      <circle cx="${v.px}" cy="${v.py}" r="${sw * 4}" fill="#A996FF"/>
+      <text x="${v.x + sw * 8}" y="${v.y - sw * 7}" fill="#F5F5F7" font-size="${sw * 7}">${Math.round(errs[i])} px</text>`).join('');
+  const tips = err !== null && err >= 110 ? quality().filter(q => !q.ok && q.tip).map(q => q.tip) : [];
+  if (err !== null && err >= 110 && !tips.length) tips.push('Pendant la calibration, fixez bien chaque point jusqu\'à ce que le cercle se referme.', 'Éclairez votre visage de face et gardez la tête immobile.');
+  $('tips').replaceChildren(...tips.map(t => Object.assign(document.createElement('li'), { textContent: t })));
+  $('precision').textContent = err === null ? 'Calibré.' : `Précision : ≈ ${err} px (${g[0]})`;
+  say(err === null ? 'Calibration terminée.' : `Calibration terminée : précision ≈ ${err} px.`);
+  show('results');
+}
+$('startReading').onclick = () => { hide('results'); active = true; toast('Lisez ! Fermez les yeux ½ s pour écouter le paragraphe.', 4000); };
+$('redo').onclick = () => { hide('results'); openPreflight(); };
+
+// Every click is a free calibration point: we almost always look where we click.
+addEventListener('pointerdown', e => {
+  if (source !== 'cam' || !model || !active || !last || performance.now() - last.t > 150) return;
+  clickSamples.push({ r: last.r, x: e.clientX * cW / innerWidth, y: e.clientY * cH / innerHeight });
+  if (clickSamples.length > 40) clickSamples.shift();
+  model = fitModel([...calibSamples, ...clickSamples.flatMap(s => Array(10).fill(s))], bestLambda);
+});
+
+// =====================================================================================
+// Navigation: keyboard and OCR blocks share one "go to this paragraph" path
+// =====================================================================================
+const reduceMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+function speakFrom(p) {
+  if (speechOn) stopSpeech();
+  speechOn = true; $('speak').setAttribute('aria-pressed', 'true'); btnLabel('speak', 'i-stop', 'Arrêter'); speakP(p);
+}
+function goTo(p) {
+  if (!p) return;
+  p.scrollIntoView({ behavior: reduceMotion() ? 'auto' : 'smooth', block: 'center' });
+  typingUntil = 0; candidate = p; setFocus(p, 'gaze');
+  try { getSelection().collapse(p, 0); } catch {}
+  const ps = [...doc.children], kind = p.classList.contains('h') ? 'Titre' : 'Paragraphe';
+  say(`${kind} ${ps.indexOf(p) + 1} sur ${ps.length} : ${p.textContent.trim().slice(0, 90)}${p.textContent.length > 90 ? '…' : ''}`);
+  if (speechOn) speakFrom(p);
+}
+const currentP = () => speaking || focusP || caretParagraph() || [...doc.children].find(x => x.getBoundingClientRect().bottom > 90);
+function step(dir, headingsOnly = false) {
+  const ps = [...doc.children], cur = currentP(), i = cur ? ps.indexOf(cur) : -1;
+  for (let k = i + dir; k >= 0 && k < ps.length; k += dir) if (!headingsOnly || ps[k].classList.contains('h')) return goTo(ps[k]);
+  toast(headingsOnly ? (ps.some(p => p.classList.contains('h')) ? 'Plus de titre dans ce sens.' : 'Aucun titre détecté dans ce texte.') : dir > 0 ? 'Fin du texte.' : 'Début du texte.');
+}
+
+// =====================================================================================
+// OCR: an image (photo, scan, screenshot) becomes navigable text, on this computer
+// =====================================================================================
+const TESS = 'https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js';
+let ocrWorker = null, ocrBusy = false, ocrUrl = null;
+const loadScript = src => new Promise((ok, ko) => { const s = document.createElement('script'); s.src = src; s.onload = ok;
+  s.onerror = () => ko(new Error('bibliothèque OCR introuvable')); document.head.append(s); });
+function clearOcr() {
+  $('ocrCard').hidden = true; $('ocrBoxes').replaceChildren(); $('ocrConf').textContent = '';
+  if (ocrUrl) { URL.revokeObjectURL(ocrUrl); ocrUrl = null; $('ocrImg').removeAttribute('src'); }
+}
+/** Tesseract paragraphs -> blocks. Lines clearly taller than the page's usual line are headings. */
+function ocrBlocks(data) {
+  const lineH = median((data.lines || []).map(l => l.bbox.y1 - l.bbox.y0)) || 1;
+  // Tesseract sometimes merges paragraphs: split again wherever the gap between two lines is a blank line.
+  const groups = [], linesOf = p => (p.lines?.length ? p.lines : [{ text: p.text, bbox: p.bbox, confidence: p.confidence }]);
+  const gaps = (data.paragraphs || []).flatMap(p => linesOf(p).slice(1).map((l, i) => l.bbox.y0 - linesOf(p)[i].bbox.y1));
+  const splitGap = Math.max(lineH * 0.9, (gaps.length ? median(gaps) : lineH * 0.5) * 2.2);
+  for (const p of data.paragraphs || []) {
+    let cur = null, prev = null;
+    for (const l of linesOf(p)) {
+      if (!cur || (prev && l.bbox.y0 - prev.bbox.y1 > splitGap)) groups.push(cur = []);
+      cur.push(l); prev = l;
+    }
+  }
+  const blocks = groups.map(lines => {
+    const h = median(lines.map(l => l.bbox.y1 - l.bbox.y0));
+    const text = lines.map(l => l.text.trim()).join('\n').replace(/-\n(?=\p{Ll})/gu, '').replace(/\s*\n\s*/g, ' ').trim();
+    const caps = /\p{Lu}/u.test(text) && text === text.toUpperCase();
+    const heading = lines.length <= 2 && text.length < 90 && (h > lineH * 1.3 || (lines.length === 1 && (caps || (h > lineH * 1.12 && !/[.,;:!?]$/.test(text)))));
+    const bbox = { x0: Math.min(...lines.map(l => l.bbox.x0)), y0: Math.min(...lines.map(l => l.bbox.y0)), x1: Math.max(...lines.map(l => l.bbox.x1)), y1: Math.max(...lines.map(l => l.bbox.y1)) };
+    return { text, heading, conf: lines.reduce((s, l) => s + (l.confidence ?? 100), 0) / lines.length, bbox };
+  }).filter(b => b.text);
+  return blocks.length ? blocks : (data.text || '').split(/\n\s*\n/).map(t => ({ text: t.trim().replace(/\s*\n\s*/g, ' ') })).filter(b => b.text);
+}
+async function ocrImage(file) {
+  if (!file) return;
+  if (ocrBusy) return toast('Une image est déjà en cours de lecture.');
+  ocrBusy = true;
+  const img = $('ocrImg'), bar = $('ocrProg'), fill = bar.firstElementChild;
+  clearOcr(); ocrUrl = URL.createObjectURL(file);
+  img.src = ocrUrl; img.alt = `Image source : ${file.name || 'image collée'}`;
+  $('ocrCard').hidden = false; bar.hidden = false; fill.style.width = '0';
+  try {
+    say('Chargement de la reconnaissance de texte (français + arabe, une seule fois)…');
+    if (!window.Tesseract) await loadScript(TESS);
+    if (!ocrWorker) ocrWorker = await Tesseract.createWorker(['fra', 'ara'], 1, { logger: m => {
+      if (m.status !== 'recognizing text') return;
+      const pc = Math.round(m.progress * 100); $('ocrProg').firstElementChild.style.width = pc + '%';
+      if (pc % 20 === 0) say(`Lecture de l'image : ${pc} %`);
+    } });
+    say('Lecture de l\'image…');
+    const { data } = await ocrWorker.recognize(file);
+    await img.decode().catch(() => {});
+    const blocks = ocrBlocks(data);
+    if (!blocks.length) { say('Aucun texte trouvé dans cette image.'); toast('Aucun texte trouvé : essayez une photo plus nette, bien éclairée et droite.', 6000); return; }
+    render(blocks);
+    fileName = (file.name || 'image').replace(/\.\w+$/, '') + '.txt';
+    const W = img.naturalWidth || 1, H = img.naturalHeight || 1, ps = [...doc.children];
+    $('ocrBoxes').replaceChildren(...ps.filter(p => p._bbox).map(p => {
+      const b = p._bbox, el = document.createElement('button');
+      el.className = 'obox' + (p.classList.contains('low') ? ' low' : '');
+      Object.assign(el.style, { left: b.x0 / W * 100 + '%', top: b.y0 / H * 100 + '%', width: (b.x1 - b.x0) / W * 100 + '%', height: (b.y1 - b.y0) / H * 100 + '%' });
+      el.setAttribute('aria-label', `${p.classList.contains('h') ? 'Titre' : 'Bloc'} ${ps.indexOf(p) + 1} : ${p.textContent.trim().slice(0, 70)}`);
+      el.onclick = () => goTo(p); p._box = el; return el;
+    }));
+    const heads = ps.filter(p => p.classList.contains('h')).length, low = ps.filter(p => p.classList.contains('low')).length, conf = Math.round(data.confidence || 0);
+    $('ocrConf').textContent = `confiance ${conf} %`;
+    goTo(ps[0]);
+    say(`Image lue : ${ps.length} blocs, dont ${heads} titre${heads > 1 ? 's' : ''}. Confiance ${conf} %.${low ? ` ${low} passage${low > 1 ? 's' : ''} incertain${low > 1 ? 's' : ''}, soulignés en pointillés.` : ''} Alt+flèche bas pour avancer.`);
+    toast(conf < 50 ? 'Texte reconnu, mais l\'image est difficile : vérifiez les passages soulignés.' : `Image lue : ${ps.length} blocs.`, 5000);
+  } catch (e) {
+    clearOcr();
+    say(`Lecture de l'image impossible : ${e.message}. Une connexion est nécessaire la première fois.`);
+    toast('Lecture de l\'image impossible.', 5000);
+  } finally { ocrBusy = false; bar.hidden = true; }
+}
+$('ocrFile').onchange = e => { ocrImage(e.target.files[0]); e.target.value = ''; };
+addEventListener('paste', e => {
+  const f = [...(e.clipboardData?.files || [])].find(x => x.type.startsWith('image/'));
+  if (f) { e.preventDefault(); ocrImage(f); }
+});
+function syncOcrBox() {
+  const cur = speaking || focusP;
+  for (const b of $('ocrBoxes').children) b.classList.remove('cur');
+  cur?._box?.classList.add('cur');
+}
+
+// =====================================================================================
+// Dyslexia scanner: measures what makes a text hard, switches to OpenDyslexic if needed
+// =====================================================================================
+let dysAuto = false, dysManual = false, scanTimer = 0, lastScore = null;
+function setDyslexic(on, { auto = false } = {}) {
+  root.classList.toggle('dyslexic', on); $('dyslexic').setAttribute('aria-pressed', on);
+  dysAuto = on && auto;
+  if (!auto) store('dys', on ? '1' : null);
+}
+$('dyslexic').onclick = () => { dysManual = true; setDyslexic(!root.classList.contains('dyslexic')); say(root.classList.contains('dyslexic') ? 'Police OpenDyslexic activée.' : 'Police standard.'); };
+const LONG_WORD = 12, WORD = /[\p{L}’'-]+/gu;
+function updateHard() {
+  if (!window.CSS?.highlights) return;
+  if (!$('showHard').checked) return CSS.highlights.delete('hard');
+  const ranges = [], walk = document.createTreeWalker(doc, NodeFilter.SHOW_TEXT);
+  for (let n; (n = walk.nextNode());) for (const m of n.data.matchAll(WORD)) {
+    const w = m[0];
+    if (w.length > LONG_WORD || (w.length > 3 && /\p{Lu}/u.test(w) && w === w.toUpperCase())) {
+      const r = new Range(); r.setStart(n, m.index); r.setEnd(n, m.index + w.length); ranges.push(r);
+    }
+  }
+  CSS.highlights.set('hard', new Highlight(...ranges));
+}
+$('showHard').onchange = updateHard;
+function scanText({ auto = true } = {}) {
+  const ps = [...doc.children];
+  const latin = ps.map(p => p.textContent.replace(/[؀-ۿ]+/g, ' '));
+  const all = latin.join(' ').match(WORD) || [];
+  const list = $('scanList');
+  if (all.length < 15) { $('scoreVal').textContent = '—'; $('scoreText').textContent = 'Pas assez de texte latin à analyser.'; list.replaceChildren(); lastScore = null; updateHard(); return; }
+  const sentences = latin.join('\n').split(/(?<=[.!?…])\s+|\n+/).map(s => (s.match(WORD) || []).length).filter(Boolean);
+  const longW = all.filter(w => w.length > LONG_WORD).length / all.length;
+  const longS = sentences.filter(n => n > 25).length / sentences.length;
+  const caps = all.filter(w => w.length > 3 && /\p{Lu}/u.test(w) && w === w.toUpperCase()).length / all.length;
+  const dense = latin.filter(t => (t.match(WORD) || []).length > 120).length / Math.max(1, ps.length);
+  const avg = all.reduce((s, w) => s + w.length, 0) / all.length;
+  const pc = v => Math.round(v * 100) + ' %';
+  const checks = [
+    { ok: longW < 0.06, label: `Mots de plus de ${LONG_WORD} lettres`, val: pc(longW) },
+    { ok: longS < 0.2, label: 'Phrases de plus de 25 mots', val: pc(longS) },
+    { ok: caps < 0.03, label: 'Mots en majuscules', val: pc(caps) },
+    { ok: dense < 0.34, label: 'Paragraphes de plus de 120 mots', val: pc(dense) },
+    { ok: avg < 6.2, label: 'Longueur moyenne des mots', val: avg.toLocaleString('fr-FR', { maximumFractionDigits: 1 }) },
+    { ok: fontPx >= 18, label: 'Taille du texte', val: fontPx + ' px' },
+  ];
+  const score = Math.round(Math.max(0, Math.min(100, 100 - longW * 300 - longS * 70 - caps * 400 - dense * 40 - Math.max(0, avg - 5) * 15 - (fontPx < 18 ? 10 : 0))));
+  lastScore = score;
+  $('scoreVal').textContent = score;
+  $('scoreText').textContent = `/ 100 · ${score >= 75 ? 'facile à lire' : score >= 55 ? 'moyennement difficile' : 'difficile à lire'}`;
+  list.replaceChildren(...checks.map(c => {
+    const li = document.createElement('li');
+    li.innerHTML = `<span class="chip ${c.ok ? 'ok' : 'bad'}">${c.ok ? '✓ Réussi' : '× À revoir'}</span><span>${c.label} <b>${c.val}</b></span>`;
+    return li;
+  }));
+  updateHard();
+  if (!auto || !$('autoDys').checked || dysManual) return;
+  const hard = score < 70, on = root.classList.contains('dyslexic');
+  if (hard && !on) {
+    setDyslexic(true, { auto: true });
+    setTimeout(() => { say(`Texte difficile (${score}/100) : police OpenDyslexic et espacements larges activés automatiquement.`);
+    toast(`Texte difficile (${score}/100) : OpenDyslexic activé.`, 7000, { label: 'Désactiver', run: () => { dysManual = true; setDyslexic(false); say('Police standard.'); } }); }, 60);
+  } else if (!hard && on && dysAuto) { setDyslexic(false, { auto: true }); say(`Texte facile (${score}/100) : police standard.`); }
+}
+const scheduleScan = () => { clearTimeout(scanTimer); scanTimer = setTimeout(() => scanText(), 700); };
+doc.addEventListener('input', scheduleScan);
+$('autoDys').onchange = e => { if (e.target.checked) { dysManual = false; scanText(); } };
+
+// =====================================================================================
+// Reset: every reading setting back to default, in one press, with Undo
+// =====================================================================================
+const CHECKS = ['autoDys', 'showHard', 'blinkGesture', 'autoscroll', 'continuous', 'dot'];
+const DEFAULTS = { fs: 21, theme: '', comfort: false, dys: false, dysAuto: false, dysManual: false, mode: 'para', focusStyle: 'spot', gain: '1', stab: '3',
+  autoDys: true, showHard: false, blinkGesture: true, autoscroll: true, continuous: true, dot: false };
+function snapshot() {
+  const s = { fs: fontPx, theme: $('theme').value, comfort: root.classList.contains('comfort'), dys: root.classList.contains('dyslexic'), dysAuto, dysManual,
+    mode: $('mode').value, focusStyle: $('focusStyle').value, gain: $('gain').value, stab: $('stab').value, attn: new Map(attn) };
+  for (const id of CHECKS) s[id] = $(id).checked;
+  return s;
+}
+function applySettings(s) {
+  setFont(s.fs); setTheme(s.theme); setComfort(s.comfort);
+  setDyslexic(s.dys, { auto: s.dysAuto }); dysAuto = s.dysAuto; dysManual = s.dysManual;
+  if ($('mode').value !== s.mode) { $('mode').value = s.mode; $('mode').onchange(); }
+  $('focusStyle').value = s.focusStyle;
+  for (const id of ['gain', 'stab']) { $(id).value = s[id]; $(id).oninput(); }
+  for (const id of CHECKS) $(id).checked = s[id];
+  attn.clear(); s.attn?.forEach((v, k) => attn.set(k, v));
+  updateHard(); updateMap(); scanText({ auto: false });
+}
+function resetAll() {
+  const before = snapshot();
+  stopSpeech(); setFocus(null);
+  applySettings({ ...DEFAULTS, attn: new Map() });
+  for (const k of ['fs', 'theme', 'comfort', 'dys', 'gain', 'stab']) store(k, null);
+  say('Réglages par défaut : texte 21 px, thème du système, police standard, suivi ×1,0 et stabilité 3, carte de lecture vidée. Votre texte et la calibration sont conservés.');
+  toast('Réglages réinitialisés.', 8000, { label: 'Annuler', run: () => { applySettings(before); say('Réglages précédents restaurés.'); } });
+}
+$('reset').onclick = resetAll;
+
+// Saved display settings.
+{
+  const get = k => { try { return localStorage.getItem('regard-' + k); } catch { return null; } };
+  setFont(+get('fs') || DEFAULTS.fs); setTheme(get('theme') || ''); setComfort(get('comfort') === '1');
+  if (get('dys') === '1') { dysManual = true; setDyslexic(true); }
+}
+
+// =====================================================================================
+// Welcome, shortcuts, main loop
+// =====================================================================================
+const closeWelcome = () => { hide('welcome'); localStorage.setItem('regard-welcome', '1'); };
+$('wCam').onclick = () => { closeWelcome(); startCamera(); };
+$('wMouse').onclick = () => { closeWelcome(); setMouse(true); toast('Bougez la souris sur le texte : elle joue le rôle du regard.'); };
+$('wSkip').onclick = () => { closeWelcome(); doc.focus(); };
+$('help').onclick = () => show('welcome');
+addEventListener('keydown', e => {
+  const k = e.key.toLowerCase();
+  if (e.altKey && k === 'l') { e.preventDefault(); toggleSpeech(); }
+  else if (e.altKey && k === 'r') { e.preventDefault(); resetAll(); }
+  else if (e.altKey && (k === 'arrowdown' || k === 'arrowup')) { e.preventDefault(); step(k === 'arrowdown' ? 1 : -1); }
+  else if (e.altKey && k === 't') { e.preventDefault(); step(e.shiftKey ? -1 : 1, true); }
+  else if (e.key === 'Escape') { if (speechOn) stopSpeech(); else if ($('welcome').classList.contains('on')) closeWelcome();
+    else if ($('preflight').classList.contains('on')) $('pfCancel').click(); else if ($('results').classList.contains('on')) $('startReading').click();
+    else if (focusP && !active) setFocus(null); }
+});
+
+let lastDraw = performance.now(), lowSince = 0, highSince = 0, scrollCool = 0, slow = 0;
+function draw(now) {
+  const dt = now - lastDraw; lastDraw = now;
+  const typing = now < typingUntil;
+  if (!typing && focusKind === 'typing') setFocus(active ? candidate : null, 'gaze');
+  const band = $('band'), dim = focusStyle() !== 'frame';
+  const showBand = mode() === 'band' && bandY !== null && (active || typing);
+  if (showBand) {
+    const d = doc.getBoundingClientRect(), h = fontPx * 1.75 * 3.2;
+    const top = Math.max(d.top, Math.min(d.bottom - h, bandY - h / 2));
+    Object.assign(band.style, { display: 'block', left: d.left + 10 + 'px', width: d.width - 20 + 'px', top: top + 'px', height: h + 'px',
+      borderColor: typing ? 'var(--type)' : 'var(--gaze)', boxShadow: dim ? '0 0 0 100vmax rgba(5,10,20,.45)' : 'none' });
+  } else band.style.display = 'none';
+  doc.classList.toggle('focusing', mode() === 'para' && dim && !!(focusP || speaking));
+  doc.classList.toggle('blur', focusStyle() === 'blur');
+  const gd = $('gdot');
+  if (gaze && active && $('dot').checked) Object.assign(gd.style, { display: 'block', left: gaze.x + 'px', top: gaze.y + 'px' }); else gd.style.display = 'none';
+  // Reading time per paragraph.
+  if (active && !typing && dt < 200) {
+    const p = mode() === 'band' ? (bandY !== null ? paragraphAt(doc.getBoundingClientRect().left + 40, bandY) : null) : focusKind === 'gaze' ? focusP : null;
+    if (p) attn.set(p, (attn.get(p) || 0) + dt);
+  }
+  // Hands-free scrolling (camera only: a mouse near the toolbar would scroll by mistake).
+  if (source === 'cam' && active && $('autoscroll').checked && !typing && gaze && !speaking) {
+    if (gaze.y > innerHeight * 0.8) { lowSince ||= now; if (now - lowSince > 1100 && now > scrollCool) { scrollBy({ top: innerHeight * 0.42, behavior: 'smooth' }); scrollCool = now + 1500; lowSince = 0; } } else lowSince = 0;
+    if (gaze.y < 110 && scrollY > 0) { highSince ||= now; if (now - highSince > 1100 && now > scrollCool) { scrollBy({ top: -innerHeight * 0.42, behavior: 'smooth' }); scrollCool = now + 1500; highSince = 0; } } else highSince = 0;
+  }
+  if (now - slow > 300) {
+    slow = now; updateMap(); syncOcrBox();
+    if (camOn) renderQuality(); else { $('meters').replaceChildren(); paint($('mini')); }
+    if ($('preflight').classList.contains('on')) updatePreflight();
+  }
+}
+(function loop(now) { detect(); draw(now || performance.now()); requestAnimationFrame(loop); })();
+
+// =====================================================================================
+// Start
+// =====================================================================================
+render(`Bienvenue dans Regard. Ce lecteur suit vos yeux grâce à la webcam : le paragraphe que vous lisez s'éclaire, le reste s'efface doucement.
+
+Pour commencer, cliquez sur « Activer la caméra ». Un écran de vérification vous montre ce que voit le modèle : tout doit passer au vert. Suivez ensuite le point des yeux pendant la calibration, environ une minute.
+
+Fermez les yeux une demi-seconde : le paragraphe regardé vous est lu à voix haute, et chaque mot s'allume pendant qu'il est prononcé. Refermez-les pour arrêter.
+
+À droite, la carte de lecture montre les paragraphes que vous avez vraiment lus. Ceux que vous avez sautés restent gris.
+
+Vous pouvez aussi écrire : le paragraphe où se trouve le curseur s'éclaire en bleu. Ouvrez votre propre fichier texte avec « Ouvrir », puis enregistrez-le avec la disquette.
+
+مرحبا بكم في «نظرة». يتابع هذا القارئ عينيك عبر الكاميرا: تبرز الفقرة التي تقرؤها ويخفت الباقي.
+
+أغمض عينيك نصف ثانية لتُقرأ لك الفقرة بصوت عالٍ، كلمة بكلمة.`);
+if (!localStorage.getItem('regard-welcome') || FAKE) show('welcome');
+</script>
+</body>
+</html>
