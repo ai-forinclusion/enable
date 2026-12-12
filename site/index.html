@@ -353,19 +353,19 @@ html.pref-font body,html.pref-font :is(h1,h2,h3,button,input,select,textarea){fo
 <section class="band center" id="pricing">
   <div class="wrap">
     <p class="eyebrow">Tarifs</p>
-    <h2>Gratuit sur un dépôt. Team pour les correctifs.</h2>
+    <h2>Scanner open source. Correctifs vérifiés en service.</h2>
     <div class="plans">
       <div class="plan"><h3>Gratuit</h3><div class="price">0 € <small>pour toujours</small></div>
-        <ul><li>4 personas sur chaque PR</li><li>Barrières localisées dans le code</li><li>Rapport en commentaire de PR</li><li>2 pages testées</li></ul>
+        <ul><li>Scanner open source, dans votre CI</li><li>4 personas sur chaque PR</li><li>Barrières localisées dans le code</li><li>Rapport en commentaire de PR</li><li>2 pages testées</li></ul>
         <a class="btn line" href="#trial">Installer</a></div>
       <div class="plan best"><h3>Team</h3><div class="price">99 € <small>/ mois / organisation</small></div>
-        <ul><li>Tout le plan Gratuit</li><li>PR brouillon de correctifs vérifiés</li><li>Auditeur visuel : textes alternatifs, focus, ordre RTL</li><li>Brouillon de déclaration RGAA + tableau WCAG</li><li>20 pages, dépôts illimités</li></ul>
+        <ul><li>Tout le plan Gratuit</li><li>Correctifs vérifiés par notre moteur hébergé, en PR brouillon</li><li>Auditeur visuel : textes alternatifs, focus, ordre RTL</li><li>Brouillon de déclaration RGAA + tableau WCAG</li><li>20 pages, dépôts illimités</li></ul>
         <button class="btn acc" type="button" id="buy-team">Acheter Team</button></div>
       <div class="plan"><h3>Enterprise</h3><div class="price">Sur devis <small>selon vos dépôts</small></div>
-        <ul><li>Tout le plan Team</li><li>Pages illimitées</li><li>Sur site, votre propre clé de modèle IA</li><li>Pilote de 4 semaines, support prioritaire</li></ul>
+        <ul><li>Tout le plan Team</li><li>Pages illimitées</li><li>Moteur de correction installé chez vous, sous contrat : rien ne sort</li><li>Pilote de 4 semaines, support prioritaire</li></ul>
         <a class="btn line" href="#quote">Demander un devis</a></div>
     </div>
-    <p class="small" style="margin-top:16px">Prix hors taxes. Carte bancaire (Team) ou devis et bon de commande.</p>
+    <p class="small" style="margin-top:16px">Prix hors taxes. Carte bancaire (Team) ou devis et bon de commande. Le moteur hébergé est en préparation : d'ici là, avec la clé Team, les correctifs tournent dans votre CI.</p>
   </div>
 </section>
 
@@ -450,10 +450,11 @@ jobs:
     <h2 class="center">Questions fréquentes</h2>
     <div class="faq">
       <details><summary>Mon site sera-t-il en règle avec les WCAG ?</summary><p data-simple="Nous ne promettons pas que votre site sera en règle. Notre agent répare une partie des problèmes. Ensuite, un audit humain est plus rapide et coûte moins cher.">Nous ne promettons jamais la conformité. Les tests automatiques couvrent une partie des critères WCAG. A11y Agent supprime les barrières qu'il sait prouver et rend l'audit humain plus court et moins cher.</p></details>
-      <details><summary>Mon code est-il envoyé chez vous ?</summary><p data-simple="Non. L&#x27;agent travaille chez vous. Seuls quelques petits morceaux partent vers l&#x27;IA que vous choisissez. Avec l&#x27;offre Enterprise, rien ne sort de chez vous.">Non. L'agent tourne dans votre CI et la licence est vérifiée hors ligne par signature. Seuls les extraits nécessaires aux textes alternatifs partent vers le fournisseur d'IA que vous choisissez, avec votre clé. En Enterprise, tout reste chez vous.</p></details>
+      <details><summary>Mon code est-il envoyé chez vous ?</summary><p data-simple="Le scanner reste chez vous. Avec Team, quelques petits morceaux de code passent par notre service pour être corrigés. Avec Enterprise, rien ne sort de chez vous.">Le scanner, non : il tourne dans votre CI et la licence se vérifie hors ligne. En Team, les extraits de code à corriger (une balise, une règle CSS) passent par notre moteur hébergé, puis la PR revient chez vous. En Enterprise, le moteur est installé chez vous : rien ne sort. Les textes alternatifs passent par le fournisseur d'IA que vous choisissez.</p></details>
       <details><summary>L'IA modifie-t-elle mon code toute seule ?</summary><p data-simple="Non. L&#x27;IA propose seulement. Des règles l&#x27;empêchent de toucher au fonctionnement. Un deuxième agent vérifie tout. À la fin, c&#x27;est une personne qui décide.">Elle propose. Des garde-fous refusent toute modification de logique, d'appel réseau ou de gestionnaire d'événement, un vérificateur séparé reconstruit et reteste l'application, et tout arrive en PR brouillon : un humain fusionne.</p></details>
       <details><summary>Quelles technologies sont prises en charge ?</summary><p>Les correctifs couvrent React (JSX) et CSS. Toute application web est testée et reçoit le rapport par persona. GitLab CI et d'autres frameworks arrivent ensuite.</p></details>
       <details><summary>Pourquoi maintenant ?</summary><p>Depuis juin 2025, l'European Accessibility Act s'applique à de nombreux services numériques vendus dans l'Union européenne. Les clients européens l'inscrivent dans leurs contrats, y compris avec leurs prestataires au Maghreb.</p></details>
+      <details><summary>Le code est ouvert : qu'est-ce qui empêche de le copier ?</summary><p>Rien, pour le scanner, et c'est voulu : une banque peut lire exactement ce qui tourne dans sa CI. Ce que nous vendons n'est pas dans le dépôt public : le moteur de correction vérifiée, l'audit humain et le réseau de partenaires.</p></details>
       <details><summary>Le menu « Lecture » rend-il ce site accessible ?</summary><p>Non. Il permet seulement à chacun d'ajuster l'affichage à son confort. Un tel menu ne remplace jamais un code corrigé : c'est précisément ce que fait A11y Agent, dans votre dépôt.</p></details>
     </div>
   </div>
