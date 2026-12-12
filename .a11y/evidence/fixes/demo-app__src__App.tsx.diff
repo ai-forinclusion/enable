@@ -1,0 +1,11 @@
+--- a/demo-app/src/App.tsx
++++ b/demo-app/src/App.tsx
+@@ -9,7 +9,7 @@
+         <Link to="/inscription">Inscription universitaire</Link>
+         <Link to="/facture">دفع فاتورة</Link>
+         {/* PLANTED barrier: icon-only button with no accessible name */}
+-        <button type="button" className="icon-btn" onClick={() => alert('Aucune notification')}>
++        <button type="button" className="icon-btn" aria-label="Notifications" onClick={() => alert('Aucune notification')}>
+           <svg width="22" height="22" viewBox="0 0 24 24" fill="#fff"><path d="M12 22a2.5 2.5 0 0 0 2.5-2.5h-5A2.5 2.5 0 0 0 12 22Zm7-6V11a7 7 0 0 0-5.5-6.84V3a1.5 1.5 0 0 0-3 0v1.16A7 7 0 0 0 5 11v5l-2 2v1h18v-1Z"/></svg>
+         </button>
+       </nav>

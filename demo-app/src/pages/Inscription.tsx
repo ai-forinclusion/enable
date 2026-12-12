@@ -32,8 +32,8 @@ export default function Inscription() {
         <label htmlFor="nom">Nom et prénom</label>
         <input id="nom" value={nom} onChange={(e) => setNom(e.target.value)} autoComplete="name" />
 
-        <div className="lbl">Numéro de CIN</div>
-        <input value={cin} onChange={(e) => setCin(e.target.value)} inputMode="numeric" maxLength={8} />
+        <label className="lbl" htmlFor="numero-de-cin">Numéro de CIN</label>
+        <input id="numero-de-cin" value={cin} onChange={(e) => setCin(e.target.value)} inputMode="numeric" maxLength={8} />
         <p className="hint">8 chiffres, tels qu'ils figurent au recto de la carte.</p>
 
         <label htmlFor="faculte">Faculté</label>
@@ -48,10 +48,10 @@ export default function Inscription() {
             PLANTED (advice only): a 40-word administrative sentence the simplifier should flag, never rewrite in code */}
         <p className="notice">Conformément aux dispositions réglementaires en vigueur relatives à l'organisation des études universitaires, toute inscription dont les informations s'avéreraient inexactes ou incomplètes après vérification par les services compétents de l'établissement sera considérée comme nulle et non avenue, sans préjudice d'éventuelles poursuites. Les données sont traitées par l'université pour la seule gestion de votre dossier.</p>
 
-        <div className="btn" onClick={envoyer}>Valider l'inscription</div>
+        <button type="button" className="btn" onClick={envoyer}>Valider l'inscription</button>
       </form>
 
-      <p className="resultat">{message}</p>
+      <p role="status" className="resultat">{message}</p>
     </main>
   )
 }
