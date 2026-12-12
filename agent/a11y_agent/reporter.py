@@ -86,7 +86,7 @@ def persona_table(before: dict[str, Any], after: dict[str, Any] | None) -> list[
             kinds = sorted({READING_FR.get(d["rule"], d["rule"]) for d in w.get("distractions") or []})
             extra = f" · {n} gêne(s) : {', '.join(kinds)}" if n else " · aucune gêne mesurée"
         block = "" if w["success"] or not w["findings"] else f" — {_short(w['findings'][0]['message'])}"
-        return f"{ok} ({w['steps']} touches{', ' + w['driver'] if w['driver'] != 'scripted' else ''}){extra}{block}"
+        return f"{ok} ({w['steps']} touches{', ' + w['driver'] if w['driver'] != 'scripted' else ''}){extra}{block}" + (f" · _{w['note']}_" if w.get("note") else "")
     for k, w in bw.items():
         L.append(f"| `{k[0]}` | {PERSONA_FR.get(k[1], k[1])} | {cell(w)} |" + (f" {cell(aw.get(k))} |" if after is not None else ""))
     drivers = {w["driver"] for w in bw.values()}
