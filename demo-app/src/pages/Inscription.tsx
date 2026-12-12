@@ -20,7 +20,7 @@ export default function Inscription() {
       <header className="brand">
         <img src="/img/logo.svg" className="logo" />
         <div>
-          <h1>Inscription universitaire 2026-2027</h1>
+          <h1>Inscription universitaire 2027-2028</h1>
           <p className="sub">Université El Amal — site de démonstration</p>
         </div>
       </header>
