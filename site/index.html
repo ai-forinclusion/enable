@@ -388,8 +388,16 @@ html.pref-font{--body:"Atkinson Hyperlegible","IBM Plex Sans Arabic",system-ui,s
 .app{margin-top:56px;display:grid;grid-template-columns:230px minmax(0,1fr);border:1px solid var(--line);border-radius:24px;overflow:hidden;background:var(--card);box-shadow:0 40px 80px -40px rgba(11,11,15,.3);text-align:left}
 .side{border-right:1px solid var(--line);padding:22px 14px;display:grid;align-content:start;gap:2px}
 .side .logo{font-size:18px;padding:0 10px 18px}.side .logo svg{width:24px;height:24px}
-.side a{padding:10px 12px;border-radius:10px;text-decoration:none;font-size:15px;font-weight:500;color:var(--mute)}
-.side a[aria-current]{background:var(--soft);color:var(--ink);font-weight:600}
+.side button{all:unset;box-sizing:border-box;cursor:pointer;padding:10px 12px;min-height:44px;border-radius:10px;font:500 15px var(--body);color:var(--mute)}
+.side button:hover{color:var(--ink)}.side button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.side button[aria-current]{background:var(--soft);color:var(--ink);font-weight:600}
+.view[hidden]{display:none}
+.decl{display:grid;gap:4px;font-size:15px;line-height:1.6}.decl p{margin:0 0 10px}
+.sets{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.sets fieldset{border:1px solid var(--line);border-radius:16px;padding:14px 18px;margin:0;display:grid;gap:6px;font-size:15px}
+.sets legend{font-weight:600;padding:0 6px}.sets label{display:flex;gap:10px;align-items:center;min-height:32px}.sets input{accent-color:var(--acc);width:18px;height:18px}
+.sets p{margin:0}.sets .in{min-height:44px}
+@media(max-width:700px){.sets{grid-template-columns:minmax(0,1fr)}}
 .main{padding:28px;display:grid;gap:22px}
 .mh{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
 .mh small{font:13px var(--mono);color:var(--mute)}.mh h3{margin:2px 0 0}
@@ -415,8 +423,8 @@ html.pref-font{--body:"Atkinson Hyperlegible","IBM Plex Sans Arabic",system-ui,s
     <h2 class="reveal">Un tableau de bord, zéro bruit.</h2>
     <p class="lede reveal" data-simple="Pour chaque changement de code, vous voyez ce qui marche, ce qui est réparé, et ce qu&#x27;un humain doit décider.">Pour chaque PR : les parcours réussis, ce qui a été corrigé, et ce qui attend une décision humaine.</p>
     <div class="app reveal" id="app">
-      <nav class="side" aria-label="Exemple de navigation"><span class="logo"><svg aria-hidden="true"><use href="#mark"/></svg>Qally</span><a href="#dashboard" aria-current="page">Pull requests</a><a href="#dashboard">Rapports</a><a href="#dashboard">Déclarations</a><a href="#dashboard">Réglages</a></nav>
-      <div class="main">
+      <nav class="side" aria-label="Exemple de navigation"><span class="logo"><svg aria-hidden="true"><use href="#mark"/></svg>Qally</span><button type="button" data-v="v-prs" aria-current="page">Pull requests</button><button type="button" data-v="v-rep">Rapports</button><button type="button" data-v="v-dec">Déclarations</button><button type="button" data-v="v-set">Réglages</button></nav>
+      <div class="main view" id="v-prs">
         <div class="mh"><div><small>tunipay/web</small><h3>PR #2 · Inscription 2027</h3></div><a class="btn btn-acc" href="#dashboard" style="min-height:44px;padding:10px 20px;font-size:15px">Ouvrir la PR</a></div>
         <div class="kpis">
           <div class="kpi"><p>Parcours réussis</p><b><span data-count="8">8</span>/8</b><div class="bar"><i id="bar1"></i></div></div>
@@ -434,6 +442,46 @@ html.pref-font{--body:"Atkinson Hyperlegible","IBM Plex Sans Arabic",system-ui,s
             <tr data-s="open"><td>Avertissement juridique trop dense</td><td class="hs"><code>3.1.5</code></td><td class="hs"><code>Inscription.tsx:71</code></td><td><span class="pill p-gray">À décider</span></td></tr>
           </tbody></table>
         <p class="sr" aria-live="polite" id="flive"></p>
+      </div>
+      <div class="main view" id="v-rep" hidden>
+        <div class="mh"><div><small>tunipay/web</small><h3>Rapports</h3></div><a class="btn btn-line" href="#dashboard" style="min-height:44px;padding:10px 20px;font-size:15px">Exporter (Markdown)</a></div>
+        <table class="tbl"><caption class="sr">Derniers rapports</caption>
+          <thead><tr><th scope="col">Pull request</th><th scope="col">Parcours</th><th scope="col" class="hs">Correctifs</th><th scope="col" class="hs">Durée</th><th scope="col">Résultat</th></tr></thead>
+          <tbody>
+            <tr><td>#2 · Inscription 2027</td><td>8/8</td><td class="hs">13 sur 14</td><td class="hs"><code>68 s</code></td><td><span class="pill p-ok"><svg aria-hidden="true"><use href="#i-ok"/></svg>PR brouillon</span></td></tr>
+            <tr><td>#7 · Vérification CI</td><td>8/8</td><td class="hs">0 sur 0</td><td class="hs"><code>41 s</code></td><td><span class="pill p-gray">Rien à corriger</span></td></tr>
+            <tr><td>#1 · Champ téléphone</td><td>6/8</td><td class="hs">2 sur 3</td><td class="hs"><code>55 s</code></td><td><span class="pill p-bad">1 à décider</span></td></tr>
+          </tbody></table>
+        <div class="kpis">
+          <div class="kpi"><p>Rapports ce mois</p><b>3</b></div>
+          <div class="kpi"><p>Correctifs vérifiés</p><b>15</b><p>sur 17 proposés</p></div>
+          <div class="kpi"><p>Durée médiane</p><b>55 s</b><p>par pull request</p></div>
+        </div>
+      </div>
+      <div class="main view" id="v-dec" hidden>
+        <div class="mh"><div><small>tunipay/web</small><h3>Déclaration d’accessibilité (brouillon)</h3></div><a class="btn btn-line" href="#dashboard" style="min-height:44px;padding:10px 20px;font-size:15px">Exporter (Markdown)</a></div>
+        <div class="decl">
+          <p><b>État de conformité :</b> <span class="pill p-gray">Non déterminé</span> : un audit humain complet est nécessaire. Qally ne déclare jamais la conformité.</p>
+          <p><b>Résultats des tests automatiques</b> (dernier rapport, PR #2) : 13 barrières corrigées et vérifiées, 1 en attente de décision.</p>
+          <p><b>Contenus encore à traiter :</b> avertissement juridique trop dense (critère 3.1.5), page « Inscription ».</p>
+          <p><b>Méthode :</b> 4 personas (aveugle, clavier seul, malvoyant 200 %, attention / dyslexie), axe-core, navigateur Chromium.</p>
+          <p><b>Structure :</b> modèle RGAA (France) et tableau ACR / VPAT pour les clients internationaux.</p>
+        </div>
+      </div>
+      <div class="main view" id="v-set" hidden>
+        <div class="mh"><div><small>tunipay/web</small><h3>Réglages</h3></div></div>
+        <div class="sets">
+          <fieldset><legend>Personas testés</legend>
+            <label><input type="checkbox" checked> Aveugle (lecteur d’écran)</label><label><input type="checkbox" checked> Clavier seul</label>
+            <label><input type="checkbox" checked> Malvoyant (zoom 200 %)</label><label><input type="checkbox" checked> Attention / dyslexie</label></fieldset>
+          <fieldset><legend>Pages et langues</legend>
+            <p><code>/inscription</code> · français</p><p><code>/facture</code> · arabe (droite à gauche)</p></fieldset>
+          <fieldset><legend>Sur chaque pull request</legend>
+            <label><input type="checkbox" checked> Commenter le rapport</label><label><input type="checkbox" checked> Ouvrir une PR brouillon de correctifs</label>
+            <label><input type="checkbox"> Envoyer les statistiques (chiffres seulement, jamais le code)</label></fieldset>
+          <fieldset><legend>Modèle d’IA</legend>
+            <label for="set-ai" class="sr">Modèle d’IA</label><select id="set-ai" class="in"><option>Claude (Anthropic)</option><option>Groq</option><option>Gemini</option><option>Sans IA : règles seulement</option></select></fieldset>
+        </div>
       </div>
     </div>
     <p class="small" style="margin-top:14px">Interface d'exemple, données de l'application de démonstration.</p>
@@ -701,6 +749,10 @@ footer .logo{font-size:18px}footer .logo svg{width:24px;height:24px}
   $("kb-card").addEventListener("mouseleave", () => { clearInterval(kbt); kbt = 0; });
 
   /* Tableau de bord : filtres */
+  document.querySelectorAll("[data-v]").forEach((b) => b.addEventListener("click", () => {
+    document.querySelectorAll("[data-v]").forEach((x) => x === b ? x.setAttribute("aria-current", "page") : x.removeAttribute("aria-current"));
+    document.querySelectorAll(".view").forEach((v) => { v.hidden = v.id !== b.dataset.v; });
+  }));
   const rows = [...$("rows").children];
   function stagger() { if (reduced()) return; rows.filter((r) => !r.hidden).forEach((r, i) => { r.classList.remove("enter"); void r.offsetWidth; r.style.animationDelay = i * 60 + "ms"; r.classList.add("enter"); }); }
   document.querySelectorAll("[data-f]").forEach((b) => b.addEventListener("click", () => { document.querySelectorAll("[data-f]").forEach((x) => x.setAttribute("aria-pressed", String(x === b))); rows.forEach((r) => (r.hidden = b.dataset.f !== "all" && r.dataset.s !== b.dataset.f)); $("flive").textContent = rows.filter((r) => !r.hidden).length + " barrières affichées."; stagger(); }));
