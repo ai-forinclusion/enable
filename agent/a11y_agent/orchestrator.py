@@ -16,7 +16,7 @@ import time
 from enum import Enum
 from typing import Any
 
-from . import REPORTS, ROOT, llm
+from . import REPORTS, ROOT, llm, tool
 from .auditor import audit_pages
 from .fixer import fix_all
 from .harness import Log
@@ -49,7 +49,7 @@ class Run:
     def build(self) -> S:
         if not self.skip_build:
             env = {**os.environ, "A11Y_DATA_SRC": "1"}
-            r = subprocess.run(["npm", "run", "build"], cwd=ROOT / self.c["app_dir"], env=env, capture_output=True, text=True)
+            r = subprocess.run([tool("npm"), "run", "build"], cwd=ROOT / self.c["app_dir"], env=env, capture_output=True, text=True, encoding="utf-8", errors="replace")
             if r.returncode != 0:
                 self.ctx["error"] = "build failed:\n" + (r.stdout + r.stderr)[-2000:]
                 return S.FAILED

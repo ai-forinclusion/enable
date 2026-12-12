@@ -25,7 +25,7 @@ from typing import Any
 from playwright.async_api import async_playwright
 from pydantic import BaseModel, Field
 
-from . import ROOT, llm
+from . import ROOT, WINDOWS, llm, tool
 from .browser import launch
 from .fixer import apply_edits, unified
 from .harness import BudgetExceeded, Log, budget
@@ -107,9 +107,10 @@ class Server:
         self.port = port
         if _port_open(port):
             raise RuntimeError(f"port {port} already in use")
-        vite = app_dir / "node_modules" / ".bin" / "vite"
+        vite = app_dir / "node_modules" / ".bin" / ("vite.cmd" if WINDOWS else "vite")
+        group: dict[str, Any] = {"creationflags": subprocess.CREATE_NEW_PROCESS_GROUP} if WINDOWS else {"start_new_session": True}
         self.p = subprocess.Popen([str(vite), "preview", "--port", str(port), "--strictPort"], cwd=app_dir,
-                                  stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True)
+                                  stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, **group)
         for _ in range(150):
             if _port_open(port):
                 return
@@ -120,10 +121,13 @@ class Server:
         raise RuntimeError(f"preview did not start on :{port}")
 
     def terminate(self) -> None:
-        try:
-            os.killpg(self.p.pid, signal.SIGTERM)
-        except ProcessLookupError:
-            pass
+        if WINDOWS:   # vite.cmd → cmd.exe → node: kill the whole tree or node keeps the port
+            subprocess.run(["taskkill", "/T", "/F", "/PID", str(self.p.pid)], capture_output=True)
+        else:
+            try:
+                os.killpg(self.p.pid, signal.SIGTERM)  # type: ignore[attr-defined,unused-ignore]
+            except ProcessLookupError:
+                pass
         self.p.wait(timeout=10)
         for _ in range(50):
             if not _port_open(self.port):
@@ -138,18 +142,33 @@ class Sandbox:
         self.c = config
         self.app = WT / config["app_dir"]
 
+    def _links(self) -> list[tuple[Path, Path]]:
+        return [(nm, WT / nm.relative_to(ROOT)) for nm in (ROOT / "node_modules", ROOT / self.c["app_dir"] / "node_modules")]
+
+    def _unlink(self) -> None:
+        """Remove the node_modules links first, so deleting the worktree can never delete the real node_modules."""
+        for _, link in self._links():
+            if link.is_symlink():
+                link.unlink()
+            elif WINDOWS and link.exists():
+                os.rmdir(link)   # a junction: removes the link itself, never its target
+
     def create(self) -> None:
         if WT.exists():
+            self._unlink()
             subprocess.run(["git", "worktree", "remove", "--force", str(WT)], cwd=ROOT, capture_output=True)
             shutil.rmtree(WT, ignore_errors=True)
         subprocess.run(["git", "worktree", "prune"], cwd=ROOT, capture_output=True)
-        r = subprocess.run(["git", "worktree", "add", "--detach", str(WT), "HEAD"], cwd=ROOT, capture_output=True, text=True)
+        r = subprocess.run(["git", "worktree", "add", "--detach", str(WT), "HEAD"], cwd=ROOT, capture_output=True, text=True, encoding="utf-8")
         if r.returncode != 0:
             raise RuntimeError(f"git worktree add failed: {r.stderr}")
-        for nm in (ROOT / "node_modules", ROOT / self.c["app_dir"] / "node_modules"):
-            link = WT / nm.relative_to(ROOT)
+        for nm, link in self._links():
             if nm.exists() and not link.exists():
-                link.symlink_to(nm, target_is_directory=True)
+                if WINDOWS:   # symlinks need admin / developer mode on Windows; junctions do not
+                    import _winapi
+                    _winapi.CreateJunction(str(nm), str(link))
+                else:
+                    link.symlink_to(nm, target_is_directory=True)
 
     def reset(self) -> None:
         """Mirror the working tree's app sources (not node_modules/dist) into the worktree."""
@@ -185,7 +204,7 @@ class Sandbox:
         with tempfile.NamedTemporaryFile("w", suffix=".patch", delete=False, encoding="utf-8") as f:
             f.write(unit.diff)
         try:
-            chk = subprocess.run(["git", "apply", "--check", "--recount", f.name], cwd=WT, capture_output=True, text=True)
+            chk = subprocess.run(["git", "apply", "--check", "--recount", f.name], cwd=WT, capture_output=True, text=True, encoding="utf-8")
             if chk.returncode != 0:
                 return "git apply --check failed: " + chk.stderr.strip()[-600:]
             if check_only:
@@ -197,16 +216,17 @@ class Sandbox:
 
     def build(self) -> str | None:
         env = {**os.environ, "A11Y_DATA_SRC": "1"}
-        r = subprocess.run(["npm", "run", "build"], cwd=self.app, env=env, capture_output=True, text=True)
+        r = subprocess.run([tool("npm"), "run", "build"], cwd=self.app, env=env, capture_output=True, text=True, encoding="utf-8", errors="replace")
         return None if r.returncode == 0 else "build failed: " + (r.stdout + r.stderr).strip()[-1500:]
 
     def serve(self, port: int) -> "Server":
         return Server(self.app, port)
 
     def patch(self) -> str:
-        return subprocess.run(["git", "diff", "--", self.c["app_dir"]], cwd=WT, capture_output=True, text=True).stdout
+        return subprocess.run(["git", "diff", "--", self.c["app_dir"]], cwd=WT, capture_output=True, text=True, encoding="utf-8").stdout
 
     def remove(self) -> None:
+        self._unlink()
         subprocess.run(["git", "worktree", "remove", "--force", str(WT)], cwd=ROOT, capture_output=True)
 
 

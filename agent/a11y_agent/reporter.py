@@ -182,6 +182,10 @@ def pr_body(before: dict[str, Any], verification: dict[str, Any], findings: list
           f"🔊 {link('voice-preview.html', 'aperçu vocal (à télécharger et ouvrir)')} · "
           f"🖼️ captures {link('facture.png', 'avant')} / {link('after-facture.png', 'après')}", "",
           "### 🔍 Non vérifié automatiquement", ""]
+    audit = before.get("audit") or {}
+    if audit.get("status") != "ok":   # honesty rule: a step that failed or did not run says so
+        L.append(f"- **Auditeur vision (qualité des alt, focus visible, ordre RTL)** — non exécuté ({audit.get('status', 'absent')}) : "
+                 f"{str(audit.get('reason') or 'pas de clé API')[:200]}")
     L += [f"- **{c}** — {t}" for c, t in NOT_AUTOMATED]
     L += ["", "<details><summary>Journal de l'agent</summary>", "", "```"]
     if log_path.exists():

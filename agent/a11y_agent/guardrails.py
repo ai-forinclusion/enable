@@ -33,7 +33,7 @@ CSS_FORBIDDEN = [
 
 def shape(code: str, filename: str) -> dict[str, Any]:
     r = subprocess.run(["node", str(SHAPE)], input=json.dumps({"code": code, "filename": filename}),
-                       capture_output=True, text=True, timeout=30)
+                       capture_output=True, text=True, encoding="utf-8", timeout=30)
     if r.returncode != 0:
         return {"error": r.stderr.strip()[-500:]}
     return json.loads(r.stdout)
