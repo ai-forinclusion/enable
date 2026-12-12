@@ -198,7 +198,6 @@ html.pref-font{--body:"Atkinson Hyperlegible","IBM Plex Sans Arabic",system-ui,s
     <h1>Votre site, testé pour <em>ceux qu’on oublie.</em></h1>
     <p class="lede" data-simple="Qally teste votre site comme une personne handicapée. Il répare ce qui est sûr. Il vous montre la preuve.">Qally fait la vraie tâche comme une personne aveugle, au clavier seul, malvoyante ou dyslexique. Il corrige les barrières sûres et ouvre une PR brouillon avec la preuve.</p>
     <div class="cta"><a class="btn btn-acc" href="#quote">Demander un devis</a><a class="btn btn-line" href="#how">Voir comment ça marche</a></div>
-    <div class="cmd"><code id="cmd-text">uses: ai-forinclusion/enable@v1</code><button type="button" id="copy-cmd">Copier</button></div>
 
     <figure class="stage" style="margin-bottom:0" aria-labelledby="stage-cap">
       <figcaption id="stage-cap" class="sr">Démo animée : Qally lance quatre personas sur la PR d'inscription. Les quatre parcours passent de « Bloquée » à « Réussie », puis une PR brouillon de 13 correctifs est ouverte.</figcaption>
@@ -697,7 +696,6 @@ footer .logo{font-size:18px}footer .logo svg{width:24px;height:24px}
   })();
 
   addEventListener("scroll", () => $("top-bar").classList.toggle("scrolled", scrollY > 8), { passive: true });
-  $("copy-cmd").addEventListener("click", async (e) => { const b = e.currentTarget; try { await navigator.clipboard.writeText($("cmd-text").textContent); b.textContent = "Copié"; } catch { b.textContent = "Sélectionnez"; } setTimeout(() => (b.textContent = "Copier"), 2000); });
 
   /* Démo PR : curseur, clic, personas qui passent au vert, toast */
   const stage = document.querySelector(".stage"), cur = $("cursor"), run = $("run"), toast = $("toast"), prev = $("preview");
