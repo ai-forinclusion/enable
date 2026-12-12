@@ -36,8 +36,8 @@ def rules(w):
     return {f["rule"] for f in w["findings"]}
 
 
-def test_all_six_walks_blocked_on_planted_app(walks):
-    assert len(walks) == 6
+def test_all_eight_walks_blocked_on_planted_app(walks):
+    assert len(walks) == 8   # 2 pages × 4 personas
     assert not any(w["success"] for w in walks.values())
 
 
@@ -125,6 +125,11 @@ def test_goal_only_task_uses_ai_or_is_skipped(monkeypatch):
         page_driver({"goal": "x"}, "scripted")
 
 
+def test_attention_persona_counts_distractions(walks):
+    kinds = {d["rule"] for d in walks[("inscription", "attention")]["distractions"]}
+    assert {"motion-ignores-reduce", "text-justified", "line-height-tight"} <= kinds
+
+
 def test_unknown_persona_is_skipped_not_a_crash():
     from a11y_agent.walker import known_personas
-    assert known_personas(["blind", "attention", "keyboard"]) == ["blind", "keyboard"]
+    assert known_personas(["blind", "not-a-persona", "keyboard"]) == ["blind", "keyboard"]

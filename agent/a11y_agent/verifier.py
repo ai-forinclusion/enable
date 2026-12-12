@@ -290,8 +290,10 @@ async def layout_boxes(base_url: str, pages: list[dict[str, Any]]) -> dict[str, 
             await b.close()
 
 
-def layout_problems(before: dict[str, list], after: dict[str, list]) -> list[str]:
-    """Match elements by source location (data-src + occurrence), not by list position; report each mismatch on its own."""
+def layout_problems(before: dict[str, list], after: dict[str, list], vertical_reflow_ok: bool = False) -> list[str]:
+    """Match elements by source location (data-src + occurrence), not by list position; report each mismatch on its own.
+    vertical_reflow_ok: a line-spacing fix makes text taller, so what is below it moves DOWN; that is the fix working.
+    Then only a horizontal move, a width change or a shrink counts."""
     def keyed(boxes: list[dict[str, Any]]) -> dict[tuple[str, int], dict[str, Any]]:
         seen: Counter = Counter()
         out = {}
@@ -310,6 +312,11 @@ def layout_problems(before: dict[str, list], after: dict[str, list]) -> list[str
             size = max(abs(i - j) for i, j in zip(x["box"][2:], y["box"][2:]))
             # a <div> renamed to <button> picks up the browser's button padding/border: allow it on that element only
             size_tol = RENAMED_SIZE_TOLERANCE_PX if x["tag"] != y["tag"] else LAYOUT_TOLERANCE_PX
+            if vertical_reflow_ok:
+                dx, dw = abs(x["box"][0] - y["box"][0]), abs(x["box"][2] - y["box"][2])
+                down_or_taller = y["box"][1] >= x["box"][1] - LAYOUT_TOLERANCE_PX and y["box"][3] >= x["box"][3] - LAYOUT_TOLERANCE_PX
+                if dx <= LAYOUT_TOLERANCE_PX and dw <= size_tol and down_or_taller:
+                    continue
             if pos > LAYOUT_TOLERANCE_PX or size > size_tol:
                 problems.append(f"{pid}: <{y['tag']}> {y['src']} moved/resized by {max(pos, size)}px {x['box']} → {y['box']}")
     return problems
@@ -350,6 +357,9 @@ def still_there(f: Finding, scan: dict[str, Any], config: dict[str, Any]) -> boo
             continue
         if f.source == "lang":
             if any(i["rule"] == f.rule for i in p["lang_issues"]):
+                return True
+        elif f.source == "reading":
+            if any(r["rule"] == f.rule and (near(r["data_src"]) or not tline) for r in p.get("reading_issues", [])):
                 return True
         elif f.rule == "clickable-not-focusable":
             if any(near(u["data_src"]) for u in p["unreachable_clickables"]):
@@ -398,7 +408,8 @@ class Verifier:
             server.terminate()
         before, after = signatures(self.baseline, self.c), signatures(scan, self.c)
         new = [f"{rule} on {where}: {before[(rule, where)]} → {n}" for (rule, where), n in after.items() if n > before[(rule, where)]]
-        lay = layout_problems(self.base_boxes or {}, boxes)
+        reflow = any(self.findings[i].rule == "line-height-tight" for u in units for i in u.finding_ids if i in self.findings)
+        lay = layout_problems(self.base_boxes or {}, boxes, vertical_reflow_ok=reflow)
         ok = not new and not lay
         return Eval(ok, "rescan" if new else ("layout" if lay else "ok"),
                     "; ".join(new + lay) or None, scan, new, lay)

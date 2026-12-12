@@ -1,0 +1,172 @@
+name: "A11y Agent"
+description: "Tests each pull request the way blind and keyboard-only users would, fixes safe barriers, verifies each fix, and opens a draft PR with the evidence."
+author: "ai-forinclusion"
+branding:
+  icon: eye
+  color: purple
+
+# Usage, in the project's workflow (on: pull_request):
+#
+#   permissions: { contents: write, pull-requests: write }
+#   steps:
+#     - uses: actions/checkout@v4
+#       with: { ref: "${{ github.head_ref }}", fetch-depth: 0, persist-credentials: false }
+#     - uses: ai-forinclusion/enable@v1
+#       with:
+#         license: ${{ secrets.A11Y_LICENSE }}          # optional: without it, the free plan (report only)
+#         gemini-api-key: ${{ secrets.GEMINI_API_KEY }}  # optional: alt texts and icon names
+#
+# The project needs a11y.config.json at its root (or in `path`) and the line-tagging plugin
+# in its vite.config.ts: see docs/OTHER-PROJECT.md.
+# The agent's code comes from this action's ref, never from the pull request.
+
+inputs:
+  path:
+    description: "Folder of the project to check, relative to the workspace (it holds a11y.config.json)."
+    default: "."
+  license:
+    description: "License key (A11Y1....). Empty: free plan, report only."
+    default: ""
+  gemini-api-key:
+    description: "Gemini API key, optional."
+    default: ""
+  anthropic-api-key:
+    description: "Anthropic API key, optional."
+    default: ""
+  model:
+    description: "Model name, optional."
+    default: ""
+  open-draft-pr:
+    description: "Push the verified fixes to a11y-fix/pr-N and open a draft PR."
+    default: "true"
+  comment:
+    description: "Comment on the pull request with the persona table."
+    default: "true"
+  github-token:
+    description: "Token used to push the fix branch, open the draft PR and comment."
+    default: ${{ github.token }}
+
+outputs:
+  draft-pr-url:
+    description: "URL of the draft PR with the verified fixes (empty if none)."
+    value: ${{ steps.fixpr.outputs.url }}
+  agent-seconds:
+    description: "How long the agent ran."
+    value: ${{ steps.run.outputs.agent_seconds }}
+  reports-dir:
+    description: "Folder with pr-body.md, scan.json, walks.json and the patch."
+    value: ${{ steps.run.outputs.reports }}
+
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-node@v4
+      with:
+        node-version: 22
+
+    - uses: actions/setup-python@v5
+      with:
+        python-version: "3.11"
+
+    - name: Install the agent (from the action, not from the PR)
+      shell: bash
+      run: |
+        cd "$GITHUB_ACTION_PATH"
+        npm ci --no-audit --no-fund
+        pip install -q -e "agent[llm]"
+
+    - name: Install the project's app
+      shell: bash
+      env:
+        PROJECT: ${{ github.workspace }}/${{ inputs.path }}
+      run: |
+        test -f "$PROJECT/a11y.config.json" || { echo "::error::No a11y.config.json in $PROJECT (see docs/OTHER-PROJECT.md)"; exit 1; }
+        APP_DIR=$(jq -r .app_dir "$PROJECT/a11y.config.json")
+        SRC_DIR=$(jq -r .src_dir "$PROJECT/a11y.config.json")
+        echo "A11Y_PROJECT=$PROJECT" >> "$GITHUB_ENV"
+        echo "A11Y_SRC_DIR=$SRC_DIR" >> "$GITHUB_ENV"
+        # Secrets are not in this step's env: the PR controls the app's install scripts.
+        (cd "$PROJECT/$APP_DIR" && npm ci --no-audit --no-fund)
+
+    - name: "Run A11y Agent (build, perceive, walk, audit, locate, fix, verify, report)"
+      id: run
+      shell: bash
+      env:
+        A11Y_LICENSE: ${{ inputs.license }}
+        GEMINI_API_KEY: ${{ inputs.gemini-api-key }}
+        ANTHROPIC_API_KEY: ${{ inputs.anthropic-api-key }}
+        A11Y_MODEL: ${{ inputs.model }}
+        CHROME_PATH: /usr/bin/google-chrome
+        PR: ${{ github.event.pull_request.number || 'manual' }}
+      run: |
+        FIX_BRANCH="a11y-fix/pr-${PR}"
+        echo "fix_branch=$FIX_BRANCH" >> "$GITHUB_OUTPUT"
+        echo "reports=$GITHUB_ACTION_PATH/reports" >> "$GITHUB_OUTPUT"
+        export A11Y_EVIDENCE_URL="https://github.com/${GITHUB_REPOSITORY}/blob/${FIX_BRANCH}/.a11y/evidence"
+        start=$(date +%s)
+        cd "$GITHUB_ACTION_PATH"
+        python -m a11y_agent.orchestrator --repo "$A11Y_PROJECT" --until REPORT
+        echo "agent_seconds=$(( $(date +%s) - start ))" >> "$GITHUB_OUTPUT"
+        if [ -s reports/a11y-fix.patch ]; then echo "has_patch=true" >> "$GITHUB_OUTPUT"; fi
+        cat reports/pr-body.md >> "$GITHUB_STEP_SUMMARY"
+
+    - name: Open a draft PR with the verified fixes
+      id: fixpr
+      if: inputs.open-draft-pr == 'true' && steps.run.outputs.has_patch == 'true' && github.event_name == 'pull_request'
+      shell: bash
+      env:
+        GH_TOKEN: ${{ inputs.github-token }}
+        BR: ${{ steps.run.outputs.fix_branch }}
+        HEAD_REF: ${{ github.head_ref }}
+        PR: ${{ github.event.pull_request.number }}
+        REPORTS: ${{ steps.run.outputs.reports }}
+      run: |
+        cd "$GITHUB_WORKSPACE"
+        gh auth setup-git
+        git config user.name "a11y-agent[bot]"
+        git config user.email "a11y-agent@users.noreply.github.com"
+        git checkout -B "$BR"
+        (cd "$A11Y_PROJECT" && git apply "$REPORTS/a11y-fix.patch")
+        mkdir -p "$A11Y_PROJECT/.a11y" && rm -rf "$A11Y_PROJECT/.a11y/evidence" && cp -r "$REPORTS" "$A11Y_PROJECT/.a11y/evidence"
+        git add -A "$A11Y_PROJECT/$A11Y_SRC_DIR"
+        git add -f "$A11Y_PROJECT/.a11y/evidence"
+        git commit -m "A11y Agent : correctifs d'accessibilité vérifiés pour #${PR}"
+        git push -f origin "$BR"
+        URL=$(gh api "repos/${GITHUB_REPOSITORY}/pulls?head=${GITHUB_REPOSITORY_OWNER}:${BR}&state=open" -q '.[0].html_url // empty' 2>/dev/null || true)
+        if [ -z "$URL" ]; then
+          URL=$(gh api "repos/${GITHUB_REPOSITORY}/pulls" -f title="♿ A11y Agent : correctifs vérifiés pour #${PR}" \
+            -f head="$BR" -f base="$HEAD_REF" -F draft=true -F body=@"$REPORTS/pr-body.md" -q .html_url 2>/dev/null || true)
+        else
+          gh api -X PATCH "repos/${GITHUB_REPOSITORY}/pulls/${URL##*/}" -F body=@"$REPORTS/pr-body.md" > /dev/null || true
+        fi
+        case "$URL" in https://*) ;; *)
+          echo "::warning::Draft PR not created: enable 'Allow GitHub Actions to create and approve pull requests'. Using a compare link."
+          URL="https://github.com/${GITHUB_REPOSITORY}/compare/${HEAD_REF}...${BR}?expand=1" ;;
+        esac
+        echo "url=$URL" >> "$GITHUB_OUTPUT"
+        echo "Draft PR: $URL"
+
+    - name: Comment on the pull request
+      if: inputs.comment == 'true' && github.event_name == 'pull_request' && steps.run.outcome == 'success'
+      shell: bash
+      env:
+        GH_TOKEN: ${{ inputs.github-token }}
+        URL: ${{ steps.fixpr.outputs.url }}
+        SECS: ${{ steps.run.outputs.agent_seconds }}
+        PR: ${{ github.event.pull_request.number }}
+        REPORTS: ${{ steps.run.outputs.reports }}
+      run: |
+        {
+          if [ -n "$URL" ]; then
+            echo "### ♿ A11y Agent a vérifié des correctifs → [**PR brouillon**]($URL)"
+          else
+            echo "### ♿ A11y Agent : aucun correctif vérifié à proposer"
+          fi
+          echo
+          grep -m1 -oE "(Plan gratuit|Licence [a-z]+)[^<]*" "$REPORTS/pr-body.md" | sed 's/^/> /' || true
+          echo
+          echo "Durée de l'agent : ${SECS} s · [rapports complets](https://github.com/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID})"
+          echo
+          sed -n '/^| Page | Persona/,/^$/p' "$REPORTS/pr-body.md"
+        } > "$REPORTS/pr-comment.md"
+        gh api "repos/${GITHUB_REPOSITORY}/issues/${PR}/comments" -F body=@"$REPORTS/pr-comment.md" > /dev/null

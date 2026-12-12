@@ -25,6 +25,9 @@ export default function Inscription() {
         </div>
       </header>
 
+      {/* PLANTED barrier: the ticker scrolls forever, even when the user asks to reduce motion (WCAG 2.2.2) */}
+      <p className="ticker"><span>Nouveau : les inscriptions ferment le 30 septembre · Résultats du bac en ligne · Bourses 2026-2027 ouvertes</span></p>
+
       <form className="form" onSubmit={(e) => e.preventDefault()}>
         <label htmlFor="nom">Nom et prénom</label>
         <input id="nom" value={nom} onChange={(e) => setNom(e.target.value)} autoComplete="name" />
@@ -40,6 +43,9 @@ export default function Inscription() {
           <option value="fdsp">Faculté de droit</option>
           <option value="flsh">Faculté des lettres</option>
         </select>
+
+        {/* PLANTED barrier: justified fine print with tight line spacing, hard to read with dyslexia */}
+        <p className="notice">En validant, vous certifiez l'exactitude des informations saisies. Toute fausse déclaration entraîne l'annulation de l'inscription. Les données sont traitées par l'université pour la seule gestion de votre dossier.</p>
 
         <div className="btn" onClick={envoyer}>Valider l'inscription</div>
       </form>

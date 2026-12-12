@@ -93,7 +93,7 @@ def contrast_edit(f: Finding, text: str, mem: RepoMemory) -> Edit | None:
                 why=f"{m.group(1).strip()} on {bg} = {contrast(fg, bg):.2f}:1 → nearest brand color {new} = {contrast(new, bg):.2f}:1 (≥ {need}:1)")
 
 
-SYMBOL_NAMES = {s: {"fr": "Fermer", "ar": "إغلاق"} for s in ("×", "✕", "✖", "X", "x")}
+SYMBOL_NAMES = {s: {"fr": "Fermer", "ar": "إغلاق", "en": "Close"} for s in ("×", "✕", "✖", "X", "x")}
 
 
 def tag_end(text: str, start: int) -> int:
@@ -145,6 +145,10 @@ def is_jsx(file: str | None) -> bool:
     return (file or "").endswith((".jsx", ".tsx", ".js", ".ts"))
 
 
+# Design decisions, not code fixes: never handed to the LLM.
+HUMAN_ONLY = {"motion-ignores-reduce", "bypass-blocks", "text-all-caps", "text-small"}
+
+
 def rule_edits(f: Finding, text: str) -> list[Edit] | str:
     """Edits for one finding, or a reason it needs the LLM / a human."""
     if f.line is None:
@@ -163,7 +167,7 @@ def rule_edits(f: Finding, text: str) -> list[Edit] | str:
         inner = text[open_end:close_start]
         label = ""
         if inner.strip() in SYMBOL_NAMES:   # "×" alone is read "multiplication sign": give it a real name
-            label = f' aria-label="{SYMBOL_NAMES[inner.strip()][f.data.get("page_lang", "fr")]}"'
+            label = f' aria-label="{SYMBOL_NAMES[inner.strip()].get(f.data.get("page_lang") or "fr", "Fermer")}"'
         opening = '<button type="button"' + text[start + 1 + len(m.group(1)): open_end - 1] + label + ">"
         return [Edit(finding_id=f.id, line=ln, old=text[start:end], new=opening + inner + "</button>",
                      why="Native <button>: reachable with Tab, activated with Enter/Space, announced as a button.")]
@@ -237,7 +241,23 @@ def rule_edits(f: Finding, text: str) -> list[Edit] | str:
             return "keyboard trap: dialog element not found on this line: human fix"
         return [Edit(finding_id=f.id, line=ln, old=tag.group(0), new=f"{tag.group(0)} onKeyDown=" + guardrails.escape_key_handler(close[0], None),
                      why=f"Escape now closes the dialog with the existing {close[0]}().")]
-    return f"{f.rule} needs judgement (meaning of an image or icon): LLM fixer required"
+    if f.rule == "text-justified":
+        m = re.search(r"text-align\s*:\s*justify", line)
+        if not m:
+            return "text-align: justify not found on this line (inline style or inherited): human fix"
+        return [Edit(finding_id=f.id, line=ln, old=m.group(0), new="text-align: start",
+                     why="Aligned to the start of the line: even word spacing, no rivers of white (dyslexia).")]
+    if f.rule == "line-height-tight":
+        m = re.search(r"line-height\s*:\s*[^;]+", line)
+        if not m:
+            return "line-height not set on this line: human fix"
+        return [Edit(finding_id=f.id, line=ln, old=m.group(0), new="line-height: 1.5",
+                     why="Line spacing 1.5: lines no longer run into each other (WCAG 1.4.8 guidance).")]
+    if f.rule == "motion-ignores-reduce":
+        return "moving content: needs a pause control or a reduced-motion style, a design choice: human fix"
+    if f.rule in ("image-alt", "button-name", "link-name", "svg-img-alt", "input-image-alt"):
+        return f"{f.rule} needs judgement (meaning of an image or icon): LLM fixer required"
+    return f"{f.rule}: no safe rule fix (structure or content change): human fix"
 
 
 # --- LLM prompt material ---------------------------------------------------------------
@@ -304,7 +324,7 @@ async def fix_file(file: str, findings: list[Finding], use_llm: bool, mem: RepoM
         r = rule_edits(f, text)
         if isinstance(r, list) and r and not (state.last(f.id) or {}).get("exact_error"):
             edits += r
-        elif use_llm:
+        elif use_llm and f.rule not in HUMAN_ONLY:
             llm_todo.append(f)
         else:
             skipped.append({"finding_id": f.id, "reason": r if isinstance(r, str) else "rule fix already refused"})
