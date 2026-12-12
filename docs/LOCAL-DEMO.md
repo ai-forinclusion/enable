@@ -46,7 +46,7 @@ message "Site du Club Horizon, 2 pages, FR + AR". The row lands in Neon, table `
 
 ## Step 2. We send a price and a license key
 
-Price: Team 99 EUR/month. Issue the key (terminal 2):
+Price: Team, from 200 TND. Issue the key (terminal 2):
 ```bat
 cd /d "%USERPROFILE%\Documents\enable"
 set A11Y_LICENSE_PRIVATE_KEY=<PRIVATE>
