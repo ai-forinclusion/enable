@@ -1,0 +1,112 @@
+{"t": 1797064013.571, "agent": "orchestrator", "event": "enter", "state": "BUILD"}
+{"t": 1797064013.571, "agent": "orchestrator", "event": "exit", "state": "BUILD", "next": "PERCEIVE", "seconds": 0.0}
+{"t": 1797064013.571, "agent": "orchestrator", "event": "enter", "state": "PERCEIVE"}
+{"t": 1797064033.339, "agent": "perceiver", "event": "page", "page": "inscription", "violations": 4, "lang_issues": 0, "unreachable": 1, "tab_stops": 6, "duration_s": 3.33}
+{"t": 1797064035.199, "agent": "perceiver", "event": "page", "page": "facture", "violations": 3, "lang_issues": 2, "unreachable": 0, "tab_stops": 7, "duration_s": 1.57}
+{"t": 1797064035.48, "agent": "orchestrator", "event": "exit", "state": "PERCEIVE", "next": "WALK", "seconds": 21.91}
+{"t": 1797064035.48, "agent": "orchestrator", "event": "enter", "state": "WALK"}
+{"t": 1797064039.562, "agent": "walker", "event": "walk", "page": "facture", "persona": "blind", "driver": "scripted", "success": false, "steps": 5, "findings": ["name-missing"]}
+{"t": 1797064039.575, "agent": "walker", "event": "walk", "page": "inscription", "persona": "blind", "driver": "scripted", "success": false, "steps": 5, "findings": ["name-missing"]}
+{"t": 1797064040.266, "agent": "walker", "event": "walk", "page": "inscription", "persona": "low_vision", "driver": "scripted", "success": false, "steps": 16, "findings": ["clickable-not-focusable"]}
+{"t": 1797064040.277, "agent": "walker", "event": "walk", "page": "inscription", "persona": "keyboard", "driver": "scripted", "success": false, "steps": 16, "findings": ["clickable-not-focusable"]}
+{"t": 1797064040.437, "agent": "walker", "event": "walk", "page": "facture", "persona": "keyboard", "driver": "scripted", "success": false, "steps": 17, "findings": ["keyboard-trap", "clickable-not-focusable"]}
+{"t": 1797064040.447, "agent": "walker", "event": "walk", "page": "facture", "persona": "low_vision", "driver": "scripted", "success": false, "steps": 17, "findings": ["keyboard-trap", "clickable-not-focusable"]}
+{"t": 1797064040.867, "agent": "orchestrator", "event": "exit", "state": "WALK", "next": "AUDIT", "seconds": 5.39}
+{"t": 1797064040.867, "agent": "orchestrator", "event": "enter", "state": "AUDIT"}
+{"t": 1797064043.727, "agent": "auditor", "event": "audited", "findings": 0, "errors": ["inscription: replay: no recorded answer (4fddd1661340b9d630d09f78)", "facture: replay: no recorded answer (e91617e35f07e5a4eadcb075)"]}
+{"t": 1797064043.728, "agent": "orchestrator", "event": "exit", "state": "AUDIT", "next": "LOCATE", "seconds": 2.86}
+{"t": 1797064043.728, "agent": "orchestrator", "event": "enter", "state": "LOCATE"}
+{"t": 1797064043.732, "agent": "locator", "event": "located", "finding": "button-name-ee76ce20", "file": "demo-app/src/App.tsx", "line": 12, "how": "data-src"}
+{"t": 1797064043.732, "agent": "locator", "event": "located", "finding": "color-contrast-9ef57d37", "file": "demo-app/src/index.css", "line": 15, "how": "css rule for element class"}
+{"t": 1797064043.732, "agent": "locator", "event": "located", "finding": "image-alt-f962f8d6", "file": "demo-app/src/pages/Inscription.tsx", "line": 21, "how": "data-src"}
+{"t": 1797064043.732, "agent": "locator", "event": "located", "finding": "label-4f5c7b9d", "file": "demo-app/src/pages/Inscription.tsx", "line": 33, "how": "data-src"}
+{"t": 1797064043.732, "agent": "locator", "event": "located", "finding": "clickable-not-focusable-c4901f6b", "file": "demo-app/src/pages/Inscription.tsx", "line": 44, "how": "data-src"}
+{"t": 1797064043.732, "agent": "locator", "event": "located", "finding": "image-alt-103747aa", "file": "demo-app/src/pages/Facture.tsx", "line": 26, "how": "data-src"}
+{"t": 1797064043.732, "agent": "locator", "event": "located", "finding": "label-9d9b35bd", "file": "demo-app/src/pages/Facture.tsx", "line": 33, "how": "data-src"}
+{"t": 1797064043.732, "agent": "locator", "event": "located", "finding": "lang-mismatch-1c0f1784", "file": "demo-app/src/pages/Facture.tsx", "line": 22, "how": "data-src"}
+{"t": 1797064043.732, "agent": "locator", "event": "located", "finding": "dir-missing-9039f429", "file": "demo-app/src/pages/Facture.tsx", "line": 22, "how": "data-src"}
+{"t": 1797064043.732, "agent": "locator", "event": "located", "finding": "keyboard-trap-83194c8e", "file": "demo-app/src/components/Modal.tsx", "line": 25, "how": "data-src (walker)"}
+{"t": 1797064043.732, "agent": "locator", "event": "located", "finding": "clickable-not-focusable-cc2bd71c", "file": "demo-app/src/components/Modal.tsx", "line": 26, "how": "data-src (walker)"}
+{"t": 1797064043.733, "agent": "orchestrator", "event": "exit", "state": "LOCATE", "next": "FIX", "seconds": 0.0}
+{"t": 1797064043.733, "agent": "orchestrator", "event": "enter", "state": "FIX"}
+{"t": 1797064043.735, "agent": "fixer", "event": "llm_ok", "schema": "FixerOutput", "attempt": 1, "tokens": 0, "provider": "replay", "model": "claude-sonnet-5-5"}
+{"t": 1797064044.203, "agent": "fixer", "event": "file_fixed", "file": "demo-app/src/App.tsx", "backend": "rules+llm", "edits": 1, "rejected": 0, "skipped": 0}
+{"t": 1797064044.205, "agent": "fixer", "event": "file_fixed", "file": "demo-app/src/index.css", "backend": "rules", "edits": 1, "rejected": 0, "skipped": 0}
+{"t": 1797064044.207, "agent": "fixer", "event": "llm_ok", "schema": "FixerOutput", "attempt": 1, "tokens": 0, "provider": "replay", "model": "claude-sonnet-5-5"}
+{"t": 1797064045.136, "agent": "fixer", "event": "file_fixed", "file": "demo-app/src/pages/Inscription.tsx", "backend": "rules+llm", "edits": 4, "rejected": 0, "skipped": 0}
+{"t": 1797064045.137, "agent": "fixer", "event": "llm_ok", "schema": "FixerOutput", "attempt": 1, "tokens": 0, "provider": "replay", "model": "claude-sonnet-5-5"}
+{"t": 1797064046.118, "agent": "fixer", "event": "file_fixed", "file": "demo-app/src/pages/Facture.tsx", "backend": "rules+llm", "edits": 4, "rejected": 0, "skipped": 0}
+{"t": 1797064046.841, "agent": "fixer", "event": "file_fixed", "file": "demo-app/src/components/Modal.tsx", "backend": "rules", "edits": 2, "rejected": 0, "skipped": 0}
+{"t": 1797064046.842, "agent": "orchestrator", "event": "exit", "state": "FIX", "next": "VERIFY", "seconds": 3.11}
+{"t": 1797064046.842, "agent": "orchestrator", "event": "enter", "state": "VERIFY"}
+{"t": 1797064052.877, "agent": "perceiver", "event": "page", "page": "inscription", "violations": 0, "lang_issues": 0, "unreachable": 0, "tab_stops": 7, "duration_s": 1.74}
+{"t": 1797064054.614, "agent": "perceiver", "event": "page", "page": "facture", "violations": 0, "lang_issues": 0, "unreachable": 0, "tab_stops": 7, "duration_s": 1.61}
+{"t": 1797064059.336, "agent": "walker", "event": "walk", "page": "inscription", "persona": "low_vision", "driver": "scripted", "success": true, "steps": 11, "findings": []}
+{"t": 1797064059.37, "agent": "walker", "event": "walk", "page": "inscription", "persona": "keyboard", "driver": "scripted", "success": true, "steps": 11, "findings": []}
+{"t": 1797064059.407, "agent": "walker", "event": "walk", "page": "inscription", "persona": "blind", "driver": "scripted", "success": true, "steps": 11, "findings": ["status-not-announced"]}
+{"t": 1797064059.92, "agent": "walker", "event": "walk", "page": "facture", "persona": "keyboard", "driver": "scripted", "success": true, "steps": 18, "findings": []}
+{"t": 1797064059.953, "agent": "walker", "event": "walk", "page": "facture", "persona": "low_vision", "driver": "scripted", "success": true, "steps": 18, "findings": []}
+{"t": 1797064060.045, "agent": "walker", "event": "walk", "page": "facture", "persona": "blind", "driver": "scripted", "success": true, "steps": 21, "findings": ["status-not-announced"]}
+{"t": 1797064062.511, "agent": "verifier", "event": "llm_ok", "schema": "CriticVerdict", "attempt": 1, "tokens": 0, "provider": "replay", "model": "claude-sonnet-5-5"}
+{"t": 1797064062.512, "agent": "verifier", "event": "llm_ok", "schema": "CriticVerdict", "attempt": 1, "tokens": 0, "provider": "replay", "model": "claude-sonnet-5-5"}
+{"t": 1797064062.512, "agent": "verifier", "event": "llm_ok", "schema": "CriticVerdict", "attempt": 1, "tokens": 0, "provider": "replay", "model": "claude-sonnet-5-5"}
+{"t": 1797064062.513, "agent": "verifier", "event": "llm_ok", "schema": "CriticVerdict", "attempt": 1, "tokens": 0, "provider": "replay", "model": "claude-sonnet-5-5"}
+{"t": 1797064062.513, "agent": "verifier", "event": "llm_ok", "schema": "CriticVerdict", "attempt": 1, "tokens": 0, "provider": "replay", "model": "claude-sonnet-5-5"}
+{"t": 1797064062.514, "agent": "verifier", "event": "llm_ok", "schema": "CriticVerdict", "attempt": 1, "tokens": 0, "provider": "replay", "model": "claude-sonnet-5-5"}
+{"t": 1797064062.514, "agent": "verifier", "event": "llm_ok", "schema": "CriticVerdict", "attempt": 1, "tokens": 0, "provider": "replay", "model": "claude-sonnet-5-5"}
+{"t": 1797064062.514, "agent": "verifier", "event": "llm_ok", "schema": "CriticVerdict", "attempt": 1, "tokens": 0, "provider": "replay", "model": "claude-sonnet-5-5"}
+{"t": 1797064062.515, "agent": "verifier", "event": "llm_ok", "schema": "CriticVerdict", "attempt": 1, "tokens": 0, "provider": "replay", "model": "claude-sonnet-5-5"}
+{"t": 1797064066.194, "agent": "perceiver", "event": "page", "page": "inscription", "violations": 0, "lang_issues": 0, "unreachable": 0, "tab_stops": 7, "duration_s": 1.69}
+{"t": 1797064067.954, "agent": "perceiver", "event": "page", "page": "facture", "violations": 0, "lang_issues": 0, "unreachable": 0, "tab_stops": 7, "duration_s": 1.61}
+{"t": 1797064072.632, "agent": "walker", "event": "walk", "page": "inscription", "persona": "keyboard", "driver": "scripted", "success": true, "steps": 11, "findings": []}
+{"t": 1797064072.829, "agent": "walker", "event": "walk", "page": "inscription", "persona": "low_vision", "driver": "scripted", "success": true, "steps": 11, "findings": []}
+{"t": 1797064072.868, "agent": "walker", "event": "walk", "page": "inscription", "persona": "blind", "driver": "scripted", "success": true, "steps": 11, "findings": ["status-not-announced"]}
+{"t": 1797064073.374, "agent": "walker", "event": "walk", "page": "facture", "persona": "low_vision", "driver": "scripted", "success": true, "steps": 18, "findings": []}
+{"t": 1797064073.407, "agent": "walker", "event": "walk", "page": "facture", "persona": "keyboard", "driver": "scripted", "success": true, "steps": 18, "findings": []}
+{"t": 1797064073.54, "agent": "walker", "event": "walk", "page": "facture", "persona": "blind", "driver": "scripted", "success": true, "steps": 21, "findings": ["status-not-announced"]}
+{"t": 1797064076.064, "agent": "verifier", "event": "verified", "kept": 10, "dropped": 0, "evaluations": 2, "seconds": 29.2}
+{"t": 1797064076.073, "agent": "orchestrator", "event": "exit", "state": "VERIFY", "next": "RETRY", "seconds": 29.23}
+{"t": 1797064076.073, "agent": "orchestrator", "event": "enter", "state": "RETRY"}
+{"t": 1797064076.073, "agent": "locator", "event": "located", "finding": "status-not-announced-80d03547", "file": "demo-app/src/pages/Inscription.tsx", "line": 47, "how": "data-src (walker)"}
+{"t": 1797064076.073, "agent": "locator", "event": "located", "finding": "status-not-announced-fced3033", "file": "demo-app/src/pages/Facture.tsx", "line": 41, "how": "data-src (walker)"}
+{"t": 1797064076.073, "agent": "orchestrator", "event": "pass2_findings", "findings": ["status-not-announced-80d03547", "status-not-announced-fced3033"]}
+{"t": 1797064076.073, "agent": "orchestrator", "event": "retry", "findings": ["status-not-announced-80d03547", "status-not-announced-fced3033"]}
+{"t": 1797064076.073, "agent": "orchestrator", "event": "exit", "state": "RETRY", "next": "FIX", "seconds": 0.0}
+{"t": 1797064076.073, "agent": "orchestrator", "event": "enter", "state": "FIX"}
+{"t": 1797064076.55, "agent": "fixer", "event": "file_fixed", "file": "demo-app/src/pages/Inscription.tsx", "backend": "rules", "edits": 1, "rejected": 0, "skipped": 0}
+{"t": 1797064077.036, "agent": "fixer", "event": "file_fixed", "file": "demo-app/src/pages/Facture.tsx", "backend": "rules", "edits": 1, "rejected": 0, "skipped": 0}
+{"t": 1797064077.039, "agent": "orchestrator", "event": "exit", "state": "FIX", "next": "VERIFY", "seconds": 4.08}
+{"t": 1797064077.039, "agent": "orchestrator", "event": "enter", "state": "VERIFY"}
+{"t": 1797064082.922, "agent": "perceiver", "event": "page", "page": "inscription", "violations": 0, "lang_issues": 0, "unreachable": 0, "tab_stops": 7, "duration_s": 1.65}
+{"t": 1797064084.691, "agent": "perceiver", "event": "page", "page": "facture", "violations": 0, "lang_issues": 0, "unreachable": 0, "tab_stops": 7, "duration_s": 1.65}
+{"t": 1797064089.285, "agent": "walker", "event": "walk", "page": "inscription", "persona": "low_vision", "driver": "scripted", "success": true, "steps": 11, "findings": []}
+{"t": 1797064089.323, "agent": "walker", "event": "walk", "page": "inscription", "persona": "keyboard", "driver": "scripted", "success": true, "steps": 11, "findings": []}
+{"t": 1797064089.367, "agent": "walker", "event": "walk", "page": "inscription", "persona": "blind", "driver": "scripted", "success": true, "steps": 11, "findings": []}
+{"t": 1797064089.756, "agent": "walker", "event": "walk", "page": "facture", "persona": "keyboard", "driver": "scripted", "success": true, "steps": 18, "findings": []}
+{"t": 1797064089.798, "agent": "walker", "event": "walk", "page": "facture", "persona": "low_vision", "driver": "scripted", "success": true, "steps": 18, "findings": []}
+{"t": 1797064090.013, "agent": "walker", "event": "walk", "page": "facture", "persona": "blind", "driver": "scripted", "success": true, "steps": 21, "findings": []}
+{"t": 1797064092.532, "agent": "verifier", "event": "llm_ok", "schema": "CriticVerdict", "attempt": 1, "tokens": 0, "provider": "replay", "model": "claude-sonnet-5-5"}
+{"t": 1797064092.532, "agent": "verifier", "event": "llm_ok", "schema": "CriticVerdict", "attempt": 1, "tokens": 0, "provider": "replay", "model": "claude-sonnet-5-5"}
+{"t": 1797064092.533, "agent": "verifier", "event": "llm_ok", "schema": "CriticVerdict", "attempt": 1, "tokens": 0, "provider": "replay", "model": "claude-sonnet-5-5"}
+{"t": 1797064092.533, "agent": "verifier", "event": "llm_ok", "schema": "CriticVerdict", "attempt": 1, "tokens": 0, "provider": "replay", "model": "claude-sonnet-5-5"}
+{"t": 1797064092.534, "agent": "verifier", "event": "llm_ok", "schema": "CriticVerdict", "attempt": 1, "tokens": 0, "provider": "replay", "model": "claude-sonnet-5-5"}
+{"t": 1797064092.534, "agent": "verifier", "event": "llm_ok", "schema": "CriticVerdict", "attempt": 1, "tokens": 0, "provider": "replay", "model": "claude-sonnet-5-5"}
+{"t": 1797064092.534, "agent": "verifier", "event": "llm_ok", "schema": "CriticVerdict", "attempt": 1, "tokens": 0, "provider": "replay", "model": "claude-sonnet-5-5"}
+{"t": 1797064092.535, "agent": "verifier", "event": "llm_ok", "schema": "CriticVerdict", "attempt": 1, "tokens": 0, "provider": "replay", "model": "claude-sonnet-5-5"}
+{"t": 1797064092.535, "agent": "verifier", "event": "llm_ok", "schema": "CriticVerdict", "attempt": 1, "tokens": 0, "provider": "replay", "model": "claude-sonnet-5-5"}
+{"t": 1797064092.536, "agent": "verifier", "event": "llm_ok", "schema": "CriticVerdict", "attempt": 1, "tokens": 0, "provider": "replay", "model": "claude-sonnet-5-5"}
+{"t": 1797064092.536, "agent": "verifier", "event": "llm_ok", "schema": "CriticVerdict", "attempt": 1, "tokens": 0, "provider": "replay", "model": "claude-sonnet-5-5"}
+{"t": 1797064096.225, "agent": "perceiver", "event": "page", "page": "inscription", "violations": 0, "lang_issues": 0, "unreachable": 0, "tab_stops": 7, "duration_s": 1.62}
+{"t": 1797064097.884, "agent": "perceiver", "event": "page", "page": "facture", "violations": 0, "lang_issues": 0, "unreachable": 0, "tab_stops": 7, "duration_s": 1.56}
+{"t": 1797064102.628, "agent": "walker", "event": "walk", "page": "inscription", "persona": "blind", "driver": "scripted", "success": true, "steps": 11, "findings": []}
+{"t": 1797064102.711, "agent": "walker", "event": "walk", "page": "inscription", "persona": "keyboard", "driver": "scripted", "success": true, "steps": 11, "findings": []}
+{"t": 1797064102.745, "agent": "walker", "event": "walk", "page": "inscription", "persona": "low_vision", "driver": "scripted", "success": true, "steps": 11, "findings": []}
+{"t": 1797064103.018, "agent": "walker", "event": "walk", "page": "facture", "persona": "keyboard", "driver": "scripted", "success": true, "steps": 18, "findings": []}
+{"t": 1797064103.171, "agent": "walker", "event": "walk", "page": "facture", "persona": "low_vision", "driver": "scripted", "success": true, "steps": 18, "findings": []}
+{"t": 1797064103.404, "agent": "walker", "event": "walk", "page": "facture", "persona": "blind", "driver": "scripted", "success": true, "steps": 21, "findings": []}
+{"t": 1797064105.917, "agent": "verifier", "event": "verified", "kept": 12, "dropped": 0, "evaluations": 2, "seconds": 28.9}
+{"t": 1797064105.926, "agent": "orchestrator", "event": "exit", "state": "VERIFY", "next": "RETRY", "seconds": 58.12}
+{"t": 1797064105.926, "agent": "orchestrator", "event": "enter", "state": "RETRY"}
+{"t": 1797064105.927, "agent": "orchestrator", "event": "exit", "state": "RETRY", "next": "REPORT", "seconds": 0.0}
+{"t": 1797064105.927, "agent": "orchestrator", "event": "enter", "state": "REPORT"}
+{"t": 1797064105.928, "agent": "orchestrator", "event": "exit", "state": "REPORT", "next": "DONE", "seconds": 0.0}

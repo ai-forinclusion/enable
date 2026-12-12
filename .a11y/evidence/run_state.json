@@ -1,0 +1,119 @@
+{
+  "button-name-ee76ce20": {
+    "attempts": [
+      {
+        "diff": "--- a/demo-app/src/App.tsx\n+++ b/demo-app/src/App.tsx\n@@ -9,7 +9,7 @@\n         <Link to=\"/inscription\">Inscription universitaire</Link>\n         <Link to=\"/facture\">دفع فاتورة</Link>\n         {/* PLANTED barrier: icon-only button with no accessible name */}\n-        <button type=\"button\" className=\"icon-btn\" onClick={() => alert('Aucune notification')}>\n+        <button type=\"button\" className=\"icon-btn\" aria-label=\"Notifications\" onClick={() => alert('Aucune notification')}>\n           <svg width=\"22\" height=\"22\" viewBox=\"0 0 24 24\" fill=\"#fff\"><path d=\"M12 22a2.5 2.5 0 0 0 2.5-2.5h-5A2.5 2.5 0 0 0 12 22Zm7-6V11a7 7 0 0 0-5.5-6.84V3a1.5 1.5 0 0 0-3 0v1.16A7 7 0 0 0 5 11v5l-2 2v1h18v-1Z\"/></svg>\n         </button>\n       </nav>\n",
+        "exact_error": null
+      }
+    ],
+    "status": "fixed"
+  },
+  "color-contrast-9ef57d37": {
+    "attempts": [
+      {
+        "diff": "--- a/demo-app/src/index.css\n+++ b/demo-app/src/index.css\n@@ -12,7 +12,7 @@\n .form label, .lbl { font-weight: 600; margin-top: 10px; }\n input, select { padding: 10px 12px; font-size: 16px; border: 1.5px solid #9fb6c1; border-radius: 8px; font-family: inherit; }\n input[type=checkbox] { width: 20px; height: 20px; }\n-.hint { margin: 2px 0 0; font-size: 13px; color: #b4bcc2; }\n+.hint { margin: 2px 0 0; font-size: 13px; color: #4a6572; }\n .facture { width: 260px; margin-top: 16px; }\n .btn { align-self: flex-start; margin-top: 16px; display: inline-block; border: none; font: inherit; font-size: 17px; font-weight: 600; background: #0b4f6c; color: #fff; padding: 12px 26px; border-radius: 10px; cursor: pointer; }\n .link { align-self: flex-start; background: none; border: none; padding: 0; margin-top: 12px; color: #0b4f6c; text-decoration: underline; font: inherit; cursor: pointer; }\n",
+        "exact_error": null
+      }
+    ],
+    "status": "fixed"
+  },
+  "image-alt-f962f8d6": {
+    "attempts": [
+      {
+        "diff": "--- a/demo-app/src/pages/Inscription.tsx\n+++ b/demo-app/src/pages/Inscription.tsx\n@@ -18,7 +18,7 @@\n   return (\n     <main className=\"card\">\n       <header className=\"brand\">\n-        <img src=\"/img/logo.svg\" className=\"logo\" />\n+        <img src=\"/img/logo.svg\" className=\"logo\" alt=\"Logo de l'Université El Amal\" />\n         <div>\n           <h1>Inscription universitaire 2026-2027</h1>\n           <p className=\"sub\">Université El Amal — site de démonstration</p>\n@@ -29,8 +29,8 @@\n         <label htmlFor=\"nom\">Nom et prénom</label>\n         <input id=\"nom\" value={nom} onChange={(e) => setNom(e.target.value)} autoComplete=\"name\" />\n \n-        <div className=\"lbl\">Numéro de CIN</div>\n-        <input value={cin} onChange={(e) => setCin(e.target.value)} inputMode=\"numeric\" maxLength={8} />\n+        <label className=\"lbl\" htmlFor=\"numero-de-cin\">Numéro de CIN</label>\n+        <input id=\"numero-de-cin\" value={cin} onChange={(e) => setCin(e.target.value)} inputMode=\"numeric\" maxLength={8} />\n         <p className=\"hint\">8 chiffres, tels qu'ils figurent au recto de la carte.</p>\n \n         <label htmlFor=\"faculte\">Faculté</label>\n@@ -41,7 +41,7 @@\n           <option value=\"flsh\">Faculté des lettres</option>\n         </select>\n \n-        <div className=\"btn\" onClick={envoyer}>Valider l'inscription</div>\n+        <button type=\"button\" className=\"btn\" onClick={envoyer}>Valider l'inscription</button>\n       </form>\n \n       <p className=\"resultat\">{message}</p>\n",
+        "exact_error": null
+      }
+    ],
+    "status": "fixed"
+  },
+  "label-4f5c7b9d": {
+    "attempts": [
+      {
+        "diff": "--- a/demo-app/src/pages/Inscription.tsx\n+++ b/demo-app/src/pages/Inscription.tsx\n@@ -18,7 +18,7 @@\n   return (\n     <main className=\"card\">\n       <header className=\"brand\">\n-        <img src=\"/img/logo.svg\" className=\"logo\" />\n+        <img src=\"/img/logo.svg\" className=\"logo\" alt=\"Logo de l'Université El Amal\" />\n         <div>\n           <h1>Inscription universitaire 2026-2027</h1>\n           <p className=\"sub\">Université El Amal — site de démonstration</p>\n@@ -29,8 +29,8 @@\n         <label htmlFor=\"nom\">Nom et prénom</label>\n         <input id=\"nom\" value={nom} onChange={(e) => setNom(e.target.value)} autoComplete=\"name\" />\n \n-        <div className=\"lbl\">Numéro de CIN</div>\n-        <input value={cin} onChange={(e) => setCin(e.target.value)} inputMode=\"numeric\" maxLength={8} />\n+        <label className=\"lbl\" htmlFor=\"numero-de-cin\">Numéro de CIN</label>\n+        <input id=\"numero-de-cin\" value={cin} onChange={(e) => setCin(e.target.value)} inputMode=\"numeric\" maxLength={8} />\n         <p className=\"hint\">8 chiffres, tels qu'ils figurent au recto de la carte.</p>\n \n         <label htmlFor=\"faculte\">Faculté</label>\n@@ -41,7 +41,7 @@\n           <option value=\"flsh\">Faculté des lettres</option>\n         </select>\n \n-        <div className=\"btn\" onClick={envoyer}>Valider l'inscription</div>\n+        <button type=\"button\" className=\"btn\" onClick={envoyer}>Valider l'inscription</button>\n       </form>\n \n       <p className=\"resultat\">{message}</p>\n",
+        "exact_error": null
+      }
+    ],
+    "status": "fixed"
+  },
+  "clickable-not-focusable-c4901f6b": {
+    "attempts": [
+      {
+        "diff": "--- a/demo-app/src/pages/Inscription.tsx\n+++ b/demo-app/src/pages/Inscription.tsx\n@@ -18,7 +18,7 @@\n   return (\n     <main className=\"card\">\n       <header className=\"brand\">\n-        <img src=\"/img/logo.svg\" className=\"logo\" />\n+        <img src=\"/img/logo.svg\" className=\"logo\" alt=\"Logo de l'Université El Amal\" />\n         <div>\n           <h1>Inscription universitaire 2026-2027</h1>\n           <p className=\"sub\">Université El Amal — site de démonstration</p>\n@@ -29,8 +29,8 @@\n         <label htmlFor=\"nom\">Nom et prénom</label>\n         <input id=\"nom\" value={nom} onChange={(e) => setNom(e.target.value)} autoComplete=\"name\" />\n \n-        <div className=\"lbl\">Numéro de CIN</div>\n-        <input value={cin} onChange={(e) => setCin(e.target.value)} inputMode=\"numeric\" maxLength={8} />\n+        <label className=\"lbl\" htmlFor=\"numero-de-cin\">Numéro de CIN</label>\n+        <input id=\"numero-de-cin\" value={cin} onChange={(e) => setCin(e.target.value)} inputMode=\"numeric\" maxLength={8} />\n         <p className=\"hint\">8 chiffres, tels qu'ils figurent au recto de la carte.</p>\n \n         <label htmlFor=\"faculte\">Faculté</label>\n@@ -41,7 +41,7 @@\n           <option value=\"flsh\">Faculté des lettres</option>\n         </select>\n \n-        <div className=\"btn\" onClick={envoyer}>Valider l'inscription</div>\n+        <button type=\"button\" className=\"btn\" onClick={envoyer}>Valider l'inscription</button>\n       </form>\n \n       <p className=\"resultat\">{message}</p>\n",
+        "exact_error": null
+      }
+    ],
+    "status": "fixed"
+  },
+  "image-alt-103747aa": {
+    "attempts": [
+      {
+        "diff": "--- a/demo-app/src/pages/Facture.tsx\n+++ b/demo-app/src/pages/Facture.tsx\n@@ -19,18 +19,18 @@\n   }\n \n   return (\n-    <main className=\"card rtl\">\n+    <main lang=\"ar\" dir=\"rtl\" className=\"card rtl\">\n       <h1>دفع فاتورة الكهرباء والغاز</h1>\n       <p className=\"sub\">ادفع فاتورتك من غير ما تتنقل.</p>\n \n-      <img src=\"/img/facture-steg.svg\" className=\"facture\" />\n+      <img src=\"/img/facture-steg.svg\" className=\"facture\" alt=\"شعار فاتورة الكهرباء والغاز\" />\n \n       <form className=\"form\" onSubmit={(e) => { e.preventDefault(); payer() }}>\n         <label htmlFor=\"reference\">مرجع الفاتورة</label>\n         <input id=\"reference\" value={reference} onChange={(e) => setReference(e.target.value)} inputMode=\"numeric\" maxLength={12} />\n \n-        <div className=\"lbl\">المبلغ (د.ت)</div>\n-        <input value={montant} onChange={(e) => setMontant(e.target.value)} inputMode=\"decimal\" />\n+        <label className=\"lbl\" htmlFor=\"facture-33\">المبلغ (د.ت)</label>\n+        <input id=\"facture-33\" value={montant} onChange={(e) => setMontant(e.target.value)} inputMode=\"decimal\" />\n \n         <button type=\"button\" className=\"link\" onClick={() => setOuvert(true)}>اقرأ شروط الدفع</button>\n         <p className=\"hint\">{accord ? 'وافقت على الشروط ✓' : 'لازم توافق على الشروط قبل الدفع.'}</p>\n",
+        "exact_error": null
+      }
+    ],
+    "status": "fixed"
+  },
+  "label-9d9b35bd": {
+    "attempts": [
+      {
+        "diff": "--- a/demo-app/src/pages/Facture.tsx\n+++ b/demo-app/src/pages/Facture.tsx\n@@ -19,18 +19,18 @@\n   }\n \n   return (\n-    <main className=\"card rtl\">\n+    <main lang=\"ar\" dir=\"rtl\" className=\"card rtl\">\n       <h1>دفع فاتورة الكهرباء والغاز</h1>\n       <p className=\"sub\">ادفع فاتورتك من غير ما تتنقل.</p>\n \n-      <img src=\"/img/facture-steg.svg\" className=\"facture\" />\n+      <img src=\"/img/facture-steg.svg\" className=\"facture\" alt=\"شعار فاتورة الكهرباء والغاز\" />\n \n       <form className=\"form\" onSubmit={(e) => { e.preventDefault(); payer() }}>\n         <label htmlFor=\"reference\">مرجع الفاتورة</label>\n         <input id=\"reference\" value={reference} onChange={(e) => setReference(e.target.value)} inputMode=\"numeric\" maxLength={12} />\n \n-        <div className=\"lbl\">المبلغ (د.ت)</div>\n-        <input value={montant} onChange={(e) => setMontant(e.target.value)} inputMode=\"decimal\" />\n+        <label className=\"lbl\" htmlFor=\"facture-33\">المبلغ (د.ت)</label>\n+        <input id=\"facture-33\" value={montant} onChange={(e) => setMontant(e.target.value)} inputMode=\"decimal\" />\n \n         <button type=\"button\" className=\"link\" onClick={() => setOuvert(true)}>اقرأ شروط الدفع</button>\n         <p className=\"hint\">{accord ? 'وافقت على الشروط ✓' : 'لازم توافق على الشروط قبل الدفع.'}</p>\n",
+        "exact_error": null
+      }
+    ],
+    "status": "fixed"
+  },
+  "lang-mismatch-1c0f1784": {
+    "attempts": [
+      {
+        "diff": "--- a/demo-app/src/pages/Facture.tsx\n+++ b/demo-app/src/pages/Facture.tsx\n@@ -19,18 +19,18 @@\n   }\n \n   return (\n-    <main className=\"card rtl\">\n+    <main lang=\"ar\" dir=\"rtl\" className=\"card rtl\">\n       <h1>دفع فاتورة الكهرباء والغاز</h1>\n       <p className=\"sub\">ادفع فاتورتك من غير ما تتنقل.</p>\n \n-      <img src=\"/img/facture-steg.svg\" className=\"facture\" />\n+      <img src=\"/img/facture-steg.svg\" className=\"facture\" alt=\"شعار فاتورة الكهرباء والغاز\" />\n \n       <form className=\"form\" onSubmit={(e) => { e.preventDefault(); payer() }}>\n         <label htmlFor=\"reference\">مرجع الفاتورة</label>\n         <input id=\"reference\" value={reference} onChange={(e) => setReference(e.target.value)} inputMode=\"numeric\" maxLength={12} />\n \n-        <div className=\"lbl\">المبلغ (د.ت)</div>\n-        <input value={montant} onChange={(e) => setMontant(e.target.value)} inputMode=\"decimal\" />\n+        <label className=\"lbl\" htmlFor=\"facture-33\">المبلغ (د.ت)</label>\n+        <input id=\"facture-33\" value={montant} onChange={(e) => setMontant(e.target.value)} inputMode=\"decimal\" />\n \n         <button type=\"button\" className=\"link\" onClick={() => setOuvert(true)}>اقرأ شروط الدفع</button>\n         <p className=\"hint\">{accord ? 'وافقت على الشروط ✓' : 'لازم توافق على الشروط قبل الدفع.'}</p>\n",
+        "exact_error": null
+      }
+    ],
+    "status": "fixed"
+  },
+  "dir-missing-9039f429": {
+    "attempts": [
+      {
+        "diff": "--- a/demo-app/src/pages/Facture.tsx\n+++ b/demo-app/src/pages/Facture.tsx\n@@ -19,18 +19,18 @@\n   }\n \n   return (\n-    <main className=\"card rtl\">\n+    <main lang=\"ar\" dir=\"rtl\" className=\"card rtl\">\n       <h1>دفع فاتورة الكهرباء والغاز</h1>\n       <p className=\"sub\">ادفع فاتورتك من غير ما تتنقل.</p>\n \n-      <img src=\"/img/facture-steg.svg\" className=\"facture\" />\n+      <img src=\"/img/facture-steg.svg\" className=\"facture\" alt=\"شعار فاتورة الكهرباء والغاز\" />\n \n       <form className=\"form\" onSubmit={(e) => { e.preventDefault(); payer() }}>\n         <label htmlFor=\"reference\">مرجع الفاتورة</label>\n         <input id=\"reference\" value={reference} onChange={(e) => setReference(e.target.value)} inputMode=\"numeric\" maxLength={12} />\n \n-        <div className=\"lbl\">المبلغ (د.ت)</div>\n-        <input value={montant} onChange={(e) => setMontant(e.target.value)} inputMode=\"decimal\" />\n+        <label className=\"lbl\" htmlFor=\"facture-33\">المبلغ (د.ت)</label>\n+        <input id=\"facture-33\" value={montant} onChange={(e) => setMontant(e.target.value)} inputMode=\"decimal\" />\n \n         <button type=\"button\" className=\"link\" onClick={() => setOuvert(true)}>اقرأ شروط الدفع</button>\n         <p className=\"hint\">{accord ? 'وافقت على الشروط ✓' : 'لازم توافق على الشروط قبل الدفع.'}</p>\n",
+        "exact_error": null
+      }
+    ],
+    "status": "fixed"
+  },
+  "keyboard-trap-83194c8e": {
+    "attempts": [
+      {
+        "diff": "--- a/demo-app/src/components/Modal.tsx\n+++ b/demo-app/src/components/Modal.tsx\n@@ -22,8 +22,8 @@\n \n   return (\n     <div className=\"overlay\">\n-      <div className=\"modal\" ref={box} onKeyDown={trap}>\n-        <div className=\"close\" onClick={onClose}>×</div>\n+      <div className=\"modal\" ref={box} onKeyDown={(e) => { if (e.key === 'Escape') onClose(); else trap(e) }}>\n+        <button type=\"button\" className=\"close\" onClick={onClose} aria-label=\"إغلاق\">×</button>\n         <h2>{title}</h2>\n         {children}\n       </div>\n",
+        "exact_error": null
+      }
+    ],
+    "status": "fixed"
+  },
+  "clickable-not-focusable-cc2bd71c": {
+    "attempts": [
+      {
+        "diff": "--- a/demo-app/src/components/Modal.tsx\n+++ b/demo-app/src/components/Modal.tsx\n@@ -22,8 +22,8 @@\n \n   return (\n     <div className=\"overlay\">\n-      <div className=\"modal\" ref={box} onKeyDown={trap}>\n-        <div className=\"close\" onClick={onClose}>×</div>\n+      <div className=\"modal\" ref={box} onKeyDown={(e) => { if (e.key === 'Escape') onClose(); else trap(e) }}>\n+        <button type=\"button\" className=\"close\" onClick={onClose} aria-label=\"إغلاق\">×</button>\n         <h2>{title}</h2>\n         {children}\n       </div>\n",
+        "exact_error": null
+      }
+    ],
+    "status": "fixed"
+  },
+  "status-not-announced-80d03547": {
+    "attempts": [
+      {
+        "diff": "--- a/demo-app/src/pages/Inscription.tsx\n+++ b/demo-app/src/pages/Inscription.tsx\n@@ -44,7 +44,7 @@\n         <div className=\"btn\" onClick={envoyer}>Valider l'inscription</div>\n       </form>\n \n-      <p className=\"resultat\">{message}</p>\n+      <p role=\"status\" className=\"resultat\">{message}</p>\n     </main>\n   )\n }\n",
+        "exact_error": null
+      }
+    ],
+    "status": "fixed"
+  },
+  "status-not-announced-fced3033": {
+    "attempts": [
+      {
+        "diff": "--- a/demo-app/src/pages/Facture.tsx\n+++ b/demo-app/src/pages/Facture.tsx\n@@ -38,7 +38,7 @@\n         <button type=\"submit\" className=\"btn\">ادفع</button>\n       </form>\n \n-      <p className=\"resultat\">{message}</p>\n+      <p role=\"status\" className=\"resultat\">{message}</p>\n \n       {ouvert && (\n         <Modal title=\"شروط الدفع\" onClose={() => setOuvert(false)}>\n",
+        "exact_error": null
+      }
+    ],
+    "status": "fixed"
+  }
+}

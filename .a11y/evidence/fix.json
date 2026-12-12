@@ -1,0 +1,290 @@
+[
+  {
+    "file": "demo-app/src/App.tsx",
+    "backend": "rules+llm",
+    "findings": [
+      "button-name-ee76ce20"
+    ],
+    "fixed": [
+      "button-name-ee76ce20"
+    ],
+    "also": {},
+    "diff": "--- a/demo-app/src/App.tsx\n+++ b/demo-app/src/App.tsx\n@@ -9,7 +9,7 @@\n         <Link to=\"/inscription\">Inscription universitaire</Link>\n         <Link to=\"/facture\">دفع فاتورة</Link>\n         {/* PLANTED barrier: icon-only button with no accessible name */}\n-        <button type=\"button\" className=\"icon-btn\" onClick={() => alert('Aucune notification')}>\n+        <button type=\"button\" className=\"icon-btn\" aria-label=\"Notifications\" onClick={() => alert('Aucune notification')}>\n           <svg width=\"22\" height=\"22\" viewBox=\"0 0 24 24\" fill=\"#fff\"><path d=\"M12 22a2.5 2.5 0 0 0 2.5-2.5h-5A2.5 2.5 0 0 0 12 22Zm7-6V11a7 7 0 0 0-5.5-6.84V3a1.5 1.5 0 0 0-3 0v1.16A7 7 0 0 0 5 11v5l-2 2v1h18v-1Z\"/></svg>\n         </button>\n       </nav>\n",
+    "edits": [
+      {
+        "finding_id": "button-name-ee76ce20",
+        "line": 12,
+        "old": "<button type=\"button\" className=\"icon-btn\" onClick={() => alert('Aucune notification')}>",
+        "new": "<button type=\"button\" className=\"icon-btn\" aria-label=\"Notifications\" onClick={() => alert('Aucune notification')}>",
+        "why": "Add an aria-label to give the icon-only notification button a discernible name."
+      }
+    ],
+    "skipped": [],
+    "guardrails": {
+      "final": {
+        "ok": true,
+        "problems": []
+      },
+      "rejected": []
+    },
+    "error": null,
+    "by_llm": [
+      "button-name-ee76ce20"
+    ]
+  },
+  {
+    "file": "demo-app/src/index.css",
+    "backend": "rules",
+    "findings": [
+      "color-contrast-9ef57d37"
+    ],
+    "fixed": [
+      "color-contrast-9ef57d37"
+    ],
+    "also": {},
+    "diff": "--- a/demo-app/src/index.css\n+++ b/demo-app/src/index.css\n@@ -12,7 +12,7 @@\n .form label, .lbl { font-weight: 600; margin-top: 10px; }\n input, select { padding: 10px 12px; font-size: 16px; border: 1.5px solid #9fb6c1; border-radius: 8px; font-family: inherit; }\n input[type=checkbox] { width: 20px; height: 20px; }\n-.hint { margin: 2px 0 0; font-size: 13px; color: #b4bcc2; }\n+.hint { margin: 2px 0 0; font-size: 13px; color: #4a6572; }\n .facture { width: 260px; margin-top: 16px; }\n .btn { align-self: flex-start; margin-top: 16px; display: inline-block; border: none; font: inherit; font-size: 17px; font-weight: 600; background: #0b4f6c; color: #fff; padding: 12px 26px; border-radius: 10px; cursor: pointer; }\n .link { align-self: flex-start; background: none; border: none; padding: 0; margin-top: 12px; color: #0b4f6c; text-decoration: underline; font: inherit; cursor: pointer; }\n",
+    "edits": [
+      {
+        "finding_id": "color-contrast-9ef57d37",
+        "line": 15,
+        "old": "color: #b4bcc2;",
+        "new": "color: #4a6572;",
+        "why": "#b4bcc2 on #ffffff = 1.92:1 → nearest brand color #4a6572 = 6.18:1 (≥ 4.5:1)"
+      }
+    ],
+    "skipped": [],
+    "guardrails": {
+      "final": {
+        "ok": true,
+        "problems": []
+      },
+      "rejected": []
+    },
+    "error": null,
+    "by_llm": []
+  },
+  {
+    "file": "demo-app/src/pages/Inscription.tsx",
+    "backend": "rules+llm",
+    "findings": [
+      "image-alt-f962f8d6",
+      "label-4f5c7b9d",
+      "clickable-not-focusable-c4901f6b"
+    ],
+    "fixed": [
+      "label-4f5c7b9d",
+      "clickable-not-focusable-c4901f6b",
+      "image-alt-f962f8d6"
+    ],
+    "also": {},
+    "diff": "--- a/demo-app/src/pages/Inscription.tsx\n+++ b/demo-app/src/pages/Inscription.tsx\n@@ -18,7 +18,7 @@\n   return (\n     <main className=\"card\">\n       <header className=\"brand\">\n-        <img src=\"/img/logo.svg\" className=\"logo\" />\n+        <img src=\"/img/logo.svg\" className=\"logo\" alt=\"Logo de l'Université El Amal\" />\n         <div>\n           <h1>Inscription universitaire 2026-2027</h1>\n           <p className=\"sub\">Université El Amal — site de démonstration</p>\n@@ -29,8 +29,8 @@\n         <label htmlFor=\"nom\">Nom et prénom</label>\n         <input id=\"nom\" value={nom} onChange={(e) => setNom(e.target.value)} autoComplete=\"name\" />\n \n-        <div className=\"lbl\">Numéro de CIN</div>\n-        <input value={cin} onChange={(e) => setCin(e.target.value)} inputMode=\"numeric\" maxLength={8} />\n+        <label className=\"lbl\" htmlFor=\"numero-de-cin\">Numéro de CIN</label>\n+        <input id=\"numero-de-cin\" value={cin} onChange={(e) => setCin(e.target.value)} inputMode=\"numeric\" maxLength={8} />\n         <p className=\"hint\">8 chiffres, tels qu'ils figurent au recto de la carte.</p>\n \n         <label htmlFor=\"faculte\">Faculté</label>\n@@ -41,7 +41,7 @@\n           <option value=\"flsh\">Faculté des lettres</option>\n         </select>\n \n-        <div className=\"btn\" onClick={envoyer}>Valider l'inscription</div>\n+        <button type=\"button\" className=\"btn\" onClick={envoyer}>Valider l'inscription</button>\n       </form>\n \n       <p className=\"resultat\">{message}</p>\n",
+    "edits": [
+      {
+        "finding_id": "label-4f5c7b9d",
+        "line": 32,
+        "old": "<div className=\"lbl\">Numéro de CIN</div>",
+        "new": "<label className=\"lbl\" htmlFor=\"numero-de-cin\">Numéro de CIN</label>",
+        "why": "Native <label htmlFor>: the visible text names the field, and clicking it focuses the field."
+      },
+      {
+        "finding_id": "label-4f5c7b9d",
+        "line": 33,
+        "old": "<input value={cin} onChange={(e) => setC",
+        "new": "<input id=\"numero-de-cin\" value={cin} onChange={(e) => setC",
+        "why": "Field named by its visible label « Numéro de CIN »."
+      },
+      {
+        "finding_id": "clickable-not-focusable-c4901f6b",
+        "line": 44,
+        "old": "<div className=\"btn\" onClick={envoyer}>Valider l'inscription</div>",
+        "new": "<button type=\"button\" className=\"btn\" onClick={envoyer}>Valider l'inscription</button>",
+        "why": "Native <button>: reachable with Tab, activated with Enter/Space, announced as a button."
+      },
+      {
+        "finding_id": "image-alt-f962f8d6",
+        "line": 21,
+        "old": "<img src=\"/img/logo.svg\" className=\"logo\" />",
+        "new": "<img src=\"/img/logo.svg\" className=\"logo\" alt=\"Logo de l'Université El Amal\" />",
+        "why": "Add descriptive French alt text for the university logo image."
+      }
+    ],
+    "skipped": [],
+    "guardrails": {
+      "final": {
+        "ok": true,
+        "problems": []
+      },
+      "rejected": []
+    },
+    "error": null,
+    "by_llm": [
+      "image-alt-f962f8d6"
+    ]
+  },
+  {
+    "file": "demo-app/src/pages/Facture.tsx",
+    "backend": "rules+llm",
+    "findings": [
+      "image-alt-103747aa",
+      "label-9d9b35bd",
+      "lang-mismatch-1c0f1784",
+      "dir-missing-9039f429"
+    ],
+    "fixed": [
+      "label-9d9b35bd",
+      "lang-mismatch-1c0f1784",
+      "image-alt-103747aa",
+      "dir-missing-9039f429"
+    ],
+    "also": {
+      "lang-mismatch-1c0f1784": [
+        "dir-missing-9039f429"
+      ]
+    },
+    "diff": "--- a/demo-app/src/pages/Facture.tsx\n+++ b/demo-app/src/pages/Facture.tsx\n@@ -19,18 +19,18 @@\n   }\n \n   return (\n-    <main className=\"card rtl\">\n+    <main lang=\"ar\" dir=\"rtl\" className=\"card rtl\">\n       <h1>دفع فاتورة الكهرباء والغاز</h1>\n       <p className=\"sub\">ادفع فاتورتك من غير ما تتنقل.</p>\n \n-      <img src=\"/img/facture-steg.svg\" className=\"facture\" />\n+      <img src=\"/img/facture-steg.svg\" className=\"facture\" alt=\"شعار فاتورة الكهرباء والغاز\" />\n \n       <form className=\"form\" onSubmit={(e) => { e.preventDefault(); payer() }}>\n         <label htmlFor=\"reference\">مرجع الفاتورة</label>\n         <input id=\"reference\" value={reference} onChange={(e) => setReference(e.target.value)} inputMode=\"numeric\" maxLength={12} />\n \n-        <div className=\"lbl\">المبلغ (د.ت)</div>\n-        <input value={montant} onChange={(e) => setMontant(e.target.value)} inputMode=\"decimal\" />\n+        <label className=\"lbl\" htmlFor=\"facture-33\">المبلغ (د.ت)</label>\n+        <input id=\"facture-33\" value={montant} onChange={(e) => setMontant(e.target.value)} inputMode=\"decimal\" />\n \n         <button type=\"button\" className=\"link\" onClick={() => setOuvert(true)}>اقرأ شروط الدفع</button>\n         <p className=\"hint\">{accord ? 'وافقت على الشروط ✓' : 'لازم توافق على الشروط قبل الدفع.'}</p>\n",
+    "edits": [
+      {
+        "finding_id": "label-9d9b35bd",
+        "line": 32,
+        "old": "<div className=\"lbl\">المبلغ (د.ت)</div>",
+        "new": "<label className=\"lbl\" htmlFor=\"facture-33\">المبلغ (د.ت)</label>",
+        "why": "Native <label htmlFor>: the visible text names the field, and clicking it focuses the field."
+      },
+      {
+        "finding_id": "label-9d9b35bd",
+        "line": 33,
+        "old": "<input value={montant} onChange={(e) => ",
+        "new": "<input id=\"facture-33\" value={montant} onChange={(e) => ",
+        "why": "Field named by its visible label « المبلغ (د.ت) »."
+      },
+      {
+        "finding_id": "lang-mismatch-1c0f1784",
+        "line": 22,
+        "old": "<main",
+        "new": "<main lang=\"ar\" dir=\"rtl\"",
+        "why": "Declare the content language (ar) and direction so screen readers switch voice."
+      },
+      {
+        "finding_id": "image-alt-103747aa",
+        "line": 26,
+        "old": "<img src=\"/img/facture-steg.svg\" className=\"facture\" />",
+        "new": "<img src=\"/img/facture-steg.svg\" className=\"facture\" alt=\"شعار فاتورة الكهرباء والغاز\" />",
+        "why": "Add descriptive Arabic alt text to the illustration as required by WCAG 1.1.1."
+      }
+    ],
+    "skipped": [],
+    "guardrails": {
+      "final": {
+        "ok": true,
+        "problems": []
+      },
+      "rejected": []
+    },
+    "error": null,
+    "by_llm": [
+      "image-alt-103747aa"
+    ]
+  },
+  {
+    "file": "demo-app/src/components/Modal.tsx",
+    "backend": "rules",
+    "findings": [
+      "keyboard-trap-83194c8e",
+      "clickable-not-focusable-cc2bd71c"
+    ],
+    "fixed": [
+      "keyboard-trap-83194c8e",
+      "clickable-not-focusable-cc2bd71c"
+    ],
+    "also": {},
+    "diff": "--- a/demo-app/src/components/Modal.tsx\n+++ b/demo-app/src/components/Modal.tsx\n@@ -22,8 +22,8 @@\n \n   return (\n     <div className=\"overlay\">\n-      <div className=\"modal\" ref={box} onKeyDown={trap}>\n-        <div className=\"close\" onClick={onClose}>×</div>\n+      <div className=\"modal\" ref={box} onKeyDown={(e) => { if (e.key === 'Escape') onClose(); else trap(e) }}>\n+        <button type=\"button\" className=\"close\" onClick={onClose} aria-label=\"إغلاق\">×</button>\n         <h2>{title}</h2>\n         {children}\n       </div>\n",
+    "edits": [
+      {
+        "finding_id": "keyboard-trap-83194c8e",
+        "line": 25,
+        "old": "onKeyDown={trap}",
+        "new": "onKeyDown={(e) => { if (e.key === 'Escape') onClose(); else trap(e) }}",
+        "why": "Escape now closes the dialog with the existing onClose(); every other key keeps the old handler."
+      },
+      {
+        "finding_id": "clickable-not-focusable-cc2bd71c",
+        "line": 26,
+        "old": "<div className=\"close\" onClick={onClose}>×</div>",
+        "new": "<button type=\"button\" className=\"close\" onClick={onClose} aria-label=\"إغلاق\">×</button>",
+        "why": "Native <button>: reachable with Tab, activated with Enter/Space, announced as a button."
+      }
+    ],
+    "skipped": [],
+    "guardrails": {
+      "final": {
+        "ok": true,
+        "problems": []
+      },
+      "rejected": []
+    },
+    "error": null,
+    "by_llm": []
+  },
+  {
+    "file": "demo-app/src/pages/Inscription.tsx",
+    "backend": "rules",
+    "findings": [
+      "status-not-announced-80d03547"
+    ],
+    "fixed": [
+      "status-not-announced-80d03547"
+    ],
+    "also": {},
+    "diff": "--- a/demo-app/src/pages/Inscription.tsx\n+++ b/demo-app/src/pages/Inscription.tsx\n@@ -44,7 +44,7 @@\n         <div className=\"btn\" onClick={envoyer}>Valider l'inscription</div>\n       </form>\n \n-      <p className=\"resultat\">{message}</p>\n+      <p role=\"status\" className=\"resultat\">{message}</p>\n     </main>\n   )\n }\n",
+    "edits": [
+      {
+        "finding_id": "status-not-announced-80d03547",
+        "line": 47,
+        "old": "<p",
+        "new": "<p role=\"status\"",
+        "why": "Status message region: confirmations and errors are read aloud without moving focus."
+      }
+    ],
+    "skipped": [],
+    "guardrails": {
+      "final": {
+        "ok": true,
+        "problems": []
+      },
+      "rejected": []
+    },
+    "error": null,
+    "by_llm": []
+  },
+  {
+    "file": "demo-app/src/pages/Facture.tsx",
+    "backend": "rules",
+    "findings": [
+      "status-not-announced-fced3033"
+    ],
+    "fixed": [
+      "status-not-announced-fced3033"
+    ],
+    "also": {},
+    "diff": "--- a/demo-app/src/pages/Facture.tsx\n+++ b/demo-app/src/pages/Facture.tsx\n@@ -38,7 +38,7 @@\n         <button type=\"submit\" className=\"btn\">ادفع</button>\n       </form>\n \n-      <p className=\"resultat\">{message}</p>\n+      <p role=\"status\" className=\"resultat\">{message}</p>\n \n       {ouvert && (\n         <Modal title=\"شروط الدفع\" onClose={() => setOuvert(false)}>\n",
+    "edits": [
+      {
+        "finding_id": "status-not-announced-fced3033",
+        "line": 41,
+        "old": "<p",
+        "new": "<p role=\"status\"",
+        "why": "Status message region: confirmations and errors are read aloud without moving focus."
+      }
+    ],
+    "skipped": [],
+    "guardrails": {
+      "final": {
+        "ok": true,
+        "problems": []
+      },
+      "rejected": []
+    },
+    "error": null,
+    "by_llm": []
+  }
+]
