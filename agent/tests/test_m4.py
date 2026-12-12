@@ -123,3 +123,8 @@ def test_goal_only_task_uses_ai_or_is_skipped(monkeypatch):
     assert page_driver(goal_only, "scripted") is None
     with pytest.raises(ValueError):
         page_driver({"goal": "x"}, "scripted")
+
+
+def test_unknown_persona_is_skipped_not_a_crash():
+    from a11y_agent.walker import known_personas
+    assert known_personas(["blind", "attention", "keyboard"]) == ["blind", "keyboard"]

@@ -274,6 +274,15 @@ class Walk:
                 "path": self.path}
 
 
+def known_personas(names: list[str]) -> list[str]:
+    """Drop personas this agent version does not have (a PR's config may name one added in that PR: CI runs main's agent)."""
+    for n in names:
+        if n not in PERSONAS:
+            print(f"walker: unknown persona '{n}', skipped (this agent version has: {', '.join(PERSONAS)})")
+            log("persona_skipped", persona=n, reason="unknown to this agent version")
+    return [n for n in names if n in PERSONAS]
+
+
 def page_driver(task: dict[str, Any], driver: str) -> str | None:
     """A task with hand-written steps can be replayed; a task with only a goal sentence needs the AI to choose the keys."""
     if not task.get("goal") or not task.get("success_text"):
@@ -308,7 +317,7 @@ async def walk_all(config: dict[str, Any], base_url: str | None = None) -> list[
                 log("walk", page=spec["id"], persona=persona, driver=d, success=r["success"], steps=r["steps"],
                     findings=[f["rule"] for f in r["findings"]])
                 return r
-            jobs = [one(s, per) for s in config["pages"] if s.get("task") for per in wc.get("personas", PERSONAS)]
+            jobs = [one(s, per) for s in config["pages"] if s.get("task") for per in known_personas(wc.get("personas", list(PERSONAS)))]
             out = [r for r in await asyncio.gather(*jobs) if r]
         finally:
             await b.close()
