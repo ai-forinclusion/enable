@@ -64,7 +64,7 @@ jobs:
         run: |
           npm ci --no-audit --no-fund
           (cd "$APP_DIR" && npm ci --no-audit --no-fund)
-          pip install -q -e "agent[llm]"
+          pip install -q -e "agent[llm,graph]"
 
       - name: Build the app with data-src="file:line"
         run: cd "$APP_DIR" && npm run build
