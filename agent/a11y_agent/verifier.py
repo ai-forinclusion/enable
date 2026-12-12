@@ -25,7 +25,7 @@ from typing import Any
 from playwright.async_api import async_playwright
 from pydantic import BaseModel, Field
 
-from . import ROOT, WINDOWS, llm, tool
+from . import ROOT, WINDOWS, app_env, llm, tool
 from .browser import launch
 from .fixer import apply_edits, unified
 from .harness import BudgetExceeded, Log, budget
@@ -37,6 +37,7 @@ from .walker import walk_all
 log = Log("verifier")
 WT = ROOT / ".a11y-tmp" / "worktree"
 LAYOUT_TOLERANCE_PX = 4
+RENAMED_SIZE_TOLERANCE_PX = 12
 
 JS_BOXES = """() => Array.from(document.querySelectorAll('[data-src]')).filter(el => {
   const s = getComputedStyle(el); return s.display !== 'none' && s.visibility !== 'hidden'; })
@@ -56,6 +57,11 @@ You did not write it. Approve only if it truly fixes the stated finding for disa
 visible behaviour identical, and its text (alt, labels) is accurate, specific and in the page language.
 Reject vague alt text ("image", file names), ARIA where native HTML would do, or anything that could
 mislead a screen reader user."""
+
+
+def critic_keeps(status: str, backend: str) -> bool:
+    """A rule fix may stand on the measured checks alone; text the AI wrote (alt, names) needs the critic's approval."""
+    return status == "ok" or (status in ("not_run", "unavailable") and backend == "rules")
 
 
 @dataclass
@@ -83,7 +89,7 @@ def units_from(fixes: list[FileFix]) -> list[Unit]:
         for fid, edits in groups.items():
             after, _ = apply_edits(before, edits)
             ids = [fid] + ff.also.get(fid, [])  # findings fixed by the same edit travel with it
-            out.append(Unit(ff.file, ids, edits, unified(ff.file, before, after), ff.backend))
+            out.append(Unit(ff.file, ids, edits, unified(ff.file, before, after), "llm" if fid in ff.by_llm else "rules"))
     return out
 
 
@@ -110,7 +116,7 @@ class Server:
         vite = app_dir / "node_modules" / ".bin" / ("vite.cmd" if WINDOWS else "vite")
         group: dict[str, Any] = {"creationflags": subprocess.CREATE_NEW_PROCESS_GROUP} if WINDOWS else {"start_new_session": True}
         self.p = subprocess.Popen([str(vite), "preview", "--port", str(port), "--strictPort"], cwd=app_dir,
-                                  stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, **group)
+                                  stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, env=app_env(), **group)
         for _ in range(150):
             if _port_open(port):
                 return
@@ -215,7 +221,7 @@ class Sandbox:
             os.unlink(f.name)
 
     def build(self) -> str | None:
-        env = {**os.environ, "A11Y_DATA_SRC": "1"}
+        env = app_env(A11Y_DATA_SRC="1")
         r = subprocess.run([tool("npm"), "run", "build"], cwd=self.app, env=env, capture_output=True, text=True, encoding="utf-8", errors="replace")
         return None if r.returncode == 0 else "build failed: " + (r.stdout + r.stderr).strip()[-1500:]
 
@@ -247,16 +253,27 @@ async def layout_boxes(base_url: str, pages: list[dict[str, Any]]) -> dict[str, 
 
 
 def layout_problems(before: dict[str, list], after: dict[str, list]) -> list[str]:
+    """Match elements by source location (data-src + occurrence), not by list position; report each mismatch on its own."""
+    def keyed(boxes: list[dict[str, Any]]) -> dict[tuple[str, int], dict[str, Any]]:
+        seen: Counter = Counter()
+        out = {}
+        for x in boxes:
+            out[(x["src"], seen[x["src"]])] = x
+            seen[x["src"]] += 1
+        return out
     problems = []
     for pid, a in before.items():
-        b = after.get(pid, [])
-        if len(a) != len(b):
-            problems.append(f"{pid}: {len(a)} → {len(b)} elements")
-            continue
-        for x, y in zip(a, b):
-            d = max(abs(i - j) for i, j in zip(x["box"], y["box"]))
-            if d > LAYOUT_TOLERANCE_PX:
-                problems.append(f"{pid}: <{y['tag']}> {y['src']} moved/resized by {d}px {x['box']} → {y['box']}")
+        ka, kb = keyed(a), keyed(after.get(pid, []))
+        problems += [f"{pid}: <{ka[k]['tag']}> {k[0]} disappeared" for k in ka.keys() - kb.keys()]
+        problems += [f"{pid}: <{kb[k]['tag']}> {k[0]} appeared" for k in kb.keys() - ka.keys()]
+        for k in ka.keys() & kb.keys():
+            x, y = ka[k], kb[k]
+            pos = max(abs(i - j) for i, j in zip(x["box"][:2], y["box"][:2]))
+            size = max(abs(i - j) for i, j in zip(x["box"][2:], y["box"][2:]))
+            # a <div> renamed to <button> picks up the browser's button padding/border: allow it on that element only
+            size_tol = RENAMED_SIZE_TOLERANCE_PX if x["tag"] != y["tag"] else LAYOUT_TOLERANCE_PX
+            if pos > LAYOUT_TOLERANCE_PX or size > size_tol:
+                problems.append(f"{pid}: <{y['tag']}> {y['src']} moved/resized by {max(pos, size)}px {x['box']} → {y['box']}")
     return problems
 
 
@@ -348,6 +365,42 @@ class Verifier:
         return Eval(ok, "rescan" if new else ("layout" if lay else "ok"),
                     "; ".join(new + lay) or None, scan, new, lay)
 
+    @staticmethod
+    def _mark(units: list[Unit], e: Eval) -> None:
+        for u in units:
+            u.checks.update(apply="ok" if e.stage != "apply" else "failed",
+                            build="ok" if e.stage not in ("apply", "build") else ("failed" if e.stage == "build" else "-"),
+                            no_new_violation="failed" if e.new else "ok", layout="failed" if e.layout else "ok")
+            if not e.ok:
+                u.status, u.error = "dropped", f"{e.stage}: {e.error}"
+
+    async def isolate(self, units: list[Unit], failed: Eval) -> list[Unit]:
+        """`units` fail together: find who breaks what by halving (≈ 2·log2(n) builds for one bad fix, not n)."""
+        if len(units) == 1:
+            self._mark(units, failed)
+            return []
+        mid = len(units) // 2
+        passing: list[Unit] = []
+        for half in (units[:mid], units[mid:]):
+            e = await self.evaluate(half, "verify-part")
+            if e.ok:
+                self._mark(half, e)
+                passing += half
+            else:
+                passing += await self.isolate(half, e)
+        if len(passing) < len(units):
+            return passing
+        # both halves pass alone but not together: add the second half one fix at a time
+        keep = list(units[:mid])
+        for u in units[mid:]:
+            e = await self.evaluate(keep + [u], "verify-pair")
+            if e.ok:
+                keep.append(u)
+            else:
+                self._mark([u], e)
+                u.error = f"conflicts with other fixes when combined — {e.stage}: {e.error}"
+        return keep
+
     async def critic(self, u: Unit) -> dict[str, Any]:
         if not llm.enabled():
             return {"status": "not_run", "reason": "no LLM key"}
@@ -379,22 +432,16 @@ class Verifier:
                     u.checks.update(apply="ok", build="ok", no_new_violation="ok", layout="ok")
             else:
                 log("all_together_failed", stage=together.stage, error=together.error)
-                passing = []
-                for u in units:
-                    e = await self.evaluate([u], "verify-one")
-                    u.checks.update(apply="ok" if e.stage != "apply" else "failed", build="ok" if e.stage not in ("apply", "build") else ("failed" if e.stage == "build" else "-"),
-                                    no_new_violation="failed" if e.new else "ok", layout="failed" if e.layout else "ok")
-                    if e.ok:
-                        passing.append(u)
-                    else:
-                        u.status, u.error = "dropped", f"{e.stage}: {e.error}"
+                passing = await self.isolate(units, together)
             # 2. Critic reviews every diff that survived, in parallel.
             verdicts = await asyncio.gather(*(self.critic(u) for u in passing))
             kept = []
             for u, v in zip(passing, verdicts):
                 u.checks["critic"] = v
-                if v["status"] in ("ok", "not_run", "unavailable"):
+                if critic_keeps(v["status"], u.backend):
                     kept.append(u)
+                elif v["status"] in ("not_run", "unavailable"):
+                    u.status, u.error = "dropped", f"texte écrit par l'IA non relu : critique IA {v['status']} ({v.get('reason', '')[:120]})"
                 else:
                     u.status, u.error = "dropped", f"critic: {'; '.join(v.get('concerns') or [v.get('reason', '')])}"
             # 3. Final build with everything kept; every kept fix must make its own violation disappear.

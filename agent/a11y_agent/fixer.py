@@ -96,6 +96,51 @@ def contrast_edit(f: Finding, text: str, mem: RepoMemory) -> Edit | None:
 SYMBOL_NAMES = {s: {"fr": "Fermer", "ar": "إغلاق"} for s in ("×", "✕", "✖", "X", "x")}
 
 
+def tag_end(text: str, start: int) -> int:
+    """Index just after the `>` closing the JSX tag that starts at `start` (skips `>` inside quotes and {…})."""
+    depth, quote, i = 0, "", start
+    while i < len(text):
+        c = text[i]
+        if quote:
+            quote = "" if c == quote else quote
+        elif c in "\"'`":
+            quote = c
+        elif c == "{":
+            depth += 1
+        elif c == "}":
+            depth -= 1
+        elif c == ">" and depth == 0:
+            return i + 1
+        i += 1
+    return -1
+
+
+def element_span(text: str, start: int, name: str) -> tuple[int, int, int] | None:
+    """(open_end, close_start, end) of the <name …>…</name> element starting at `start`, nesting-aware; None if self-closing/unbalanced."""
+    open_end = tag_end(text, start)
+    if open_end < 0 or text[open_end - 2] == "/":
+        return None
+    depth, i = 1, open_end
+    pat = re.compile(rf"<{name}\b|</{name}\s*>")
+    while (m := pat.search(text, i)):
+        if m.group(0).startswith("</"):
+            depth -= 1
+            if depth == 0:
+                return open_end, m.start(), m.end()
+            i = m.end()
+        else:
+            e = tag_end(text, m.start())
+            if e < 0:
+                return None
+            depth += text[e - 2] != "/"
+            i = e
+    return None
+
+
+def _slug(s: str) -> str:
+    return re.sub(r"[^a-z0-9]+", "-", unicodedata.normalize("NFKD", s.lower()).encode("ascii", "ignore").decode()).strip("-")
+
+
 def rule_edits(f: Finding, text: str) -> list[Edit] | str:
     """Edits for one finding, or a reason it needs the LLM / a human."""
     if f.line is None:
@@ -103,35 +148,53 @@ def rule_edits(f: Finding, text: str) -> list[Edit] | str:
     ln: int = f.line
     line = _line(text, ln)
     if f.rule == "clickable-not-focusable":
-        m = re.search(r"<div(\s[^>]*)?>([^<]*)</div>", line)
+        m = re.search(r"<(div|span)\b", line)
         if not m:
-            return "clickable element spans several lines: needs the LLM fixer"
+            return "clickable element is not a <div>/<span> on this line: needs the LLM fixer"
+        start = sum(len(x) + 1 for x in text.split("\n")[: ln - 1]) + m.start()
+        span = element_span(text, start, m.group(1))
+        if not span:
+            return "clickable element is not a balanced <div>/<span>: needs the LLM fixer"
+        open_end, close_start, end = span
+        inner = text[open_end:close_start]
         label = ""
-        if m.group(2).strip() in SYMBOL_NAMES:   # "×" alone is read "multiplication sign": give it a real name
-            label = f' aria-label="{SYMBOL_NAMES[m.group(2).strip()][f.data.get("page_lang", "fr")]}"'
-        return [Edit(finding_id=f.id, line=ln, old=m.group(0),
-                     new=f'<button type="button"{m.group(1) or ""}{label}>{m.group(2)}</button>',
+        if inner.strip() in SYMBOL_NAMES:   # "×" alone is read "multiplication sign": give it a real name
+            label = f' aria-label="{SYMBOL_NAMES[inner.strip()][f.data.get("page_lang", "fr")]}"'
+        opening = '<button type="button"' + text[start + 1 + len(m.group(1)): open_end - 1] + label + ">"
+        return [Edit(finding_id=f.id, line=ln, old=text[start:end], new=opening + inner + "</button>",
                      why="Native <button>: reachable with Tab, activated with Enter/Space, announced as a button.")]
     if f.rule in ("label", "select-name"):
+        tag = re.search(r"<(input|select|textarea)\b", line)
+        if not tag:
+            return "field is not an <input>/<select>/<textarea> on this line: needs the LLM fixer"
         lines = text.splitlines()
+        idm = re.search(r'\bid="([^"]+)"', line)
+        anchor = line[tag.start():][:40]  # unique enough to anchor; we only insert right after the tag name
         for back in range(1, 4):
             prev = lines[ln - 1 - back] if ln - 1 - back >= 0 else ""
-            m = re.search(r'<div className="lbl">([^<]+)</div>', prev)
-            if m:
-                tag = re.match(r"\s*(<(input|select|textarea)\b)", line)
-                if not tag:
-                    break
-                idm = re.search(r'\bid="([^"]+)"', line)
-                slug = re.sub(r"[^a-z0-9]+", "-", unicodedata.normalize("NFKD", m.group(1).lower()).encode("ascii", "ignore").decode()).strip("-")
-                fid_ = idm.group(1) if idm else (slug or f"{Path(f.file or 'x').stem.lower()}-{ln}")
-                anchor = line.strip()[:40]  # unique enough to anchor; we only insert right after the tag name
+            if re.search(r"<(input|select|textarea)\b", prev):
+                break   # reached the previous field: any text above belongs to it
+            # 1. visible text in a <div>/<span>/<label>: make it a real <label htmlFor>
+            m = re.search(r"<(div|span|label)(\s[^>{]*)?>([^<{]+)</\1>", prev)
+            if m and "htmlFor" not in (m.group(2) or ""):
+                fid_ = idm.group(1) if idm else (_slug(m.group(3)) or f"{Path(f.file or 'x').stem.lower()}-{ln}")
                 out = [Edit(finding_id=f.id, line=ln - back, old=m.group(0),
-                            new=f'<label className="lbl" htmlFor="{fid_}">{m.group(1)}</label>',
+                            new=f'<label{m.group(2) or ""} htmlFor="{fid_}">{m.group(3)}</label>',
                             why="Native <label htmlFor>: the visible text names the field, and clicking it focuses the field.")]
                 if not idm:
-                    out.append(Edit(finding_id=f.id, line=ln, old=anchor,
-                                    new=anchor.replace(tag.group(1), f'{tag.group(1)} id="{fid_}"', 1),
-                                    why=f"Field named by its visible label « {m.group(1).strip()} »."))
+                    out.append(Edit(finding_id=f.id, line=ln, old=anchor, new=anchor.replace(tag.group(0), f'{tag.group(0)} id="{fid_}"', 1),
+                                    why=f"Field named by its visible label « {m.group(3).strip()} »."))
+                return out
+            # 2. visible text in another element (<p>, <strong>, <h3>…): point the field at it with aria-labelledby
+            m = re.search(r"<(p|strong|b|em|h[1-6]|legend|dt)(\s[^>{]*)?>([^<{]+)</\1>", prev)
+            if m:
+                lid = re.search(r'\bid="([^"]+)"', m.group(2) or "")
+                lab = lid.group(1) if lid else (_slug(m.group(3)) or f"{Path(f.file or 'x').stem.lower()}-{ln}") + "-label"
+                out = [] if lid else [Edit(finding_id=f.id, line=ln - back, old=m.group(0),
+                                           new=f'<{m.group(1)}{m.group(2) or ""} id="{lab}">{m.group(3)}</{m.group(1)}>',
+                                           why="Give the visible label an id so the field can point at it.")]
+                out.append(Edit(finding_id=f.id, line=ln, old=anchor, new=anchor.replace(tag.group(0), f'{tag.group(0)} aria-labelledby="{lab}"', 1),
+                                why=f"Field named by its visible text « {m.group(3).strip()} »."))
                 return out
         return "no visible label next to the field: needs the LLM fixer"
     if f.rule in ("lang-mismatch", "dir-missing"):
@@ -149,7 +212,18 @@ def rule_edits(f: Finding, text: str) -> list[Edit] | str:
         return [Edit(finding_id=f.id, line=ln, old=m.group(0), new=f'{m.group(0)} role="status"',
                      why="Status message region: confirmations and errors are read aloud without moving focus.")]
     if f.rule == "keyboard-trap":
-        return "a trap needs JS (Escape handler / focus management): out of the guardrails, human fix — fixing the unreachable close control may already free the user"
+        close = sorted(set(re.findall(r"onClick=\{(\w*[Cc]lose\w*)\}", text)))
+        if len(close) != 1:
+            return "keyboard trap: no single close function (onClick={…close…}) to call on Escape: human fix"
+        m = re.search(r"onKeyDown=(\{\w+\})", line)
+        if m:
+            return [Edit(finding_id=f.id, line=ln, old=m.group(0), new="onKeyDown=" + guardrails.escape_key_handler(close[0], m.group(1)),
+                         why=f"Escape now closes the dialog with the existing {close[0]}(); every other key keeps the old handler.")]
+        tag = re.search(r"<(div|section|dialog)\b", line)
+        if not tag or "onKeyDown" in line:
+            return "keyboard trap: dialog element not found on this line: human fix"
+        return [Edit(finding_id=f.id, line=ln, old=tag.group(0), new=f"{tag.group(0)} onKeyDown=" + guardrails.escape_key_handler(close[0], None),
+                     why=f"Escape now closes the dialog with the existing {close[0]}().")]
     return f"{f.rule} needs judgement (meaning of an image or icon): LLM fixer required"
 
 
@@ -218,11 +292,13 @@ async def fix_file(file: str, findings: list[Finding], use_llm: bool, mem: RepoM
             skipped.append({"finding_id": f.id, "reason": r if isinstance(r, str) else "rule fix already refused"})
     backend: Literal["llm", "rules", "rules+llm"] = "rules+llm" if llm_todo else "rules"
     error = None
+    by_llm: set[str] = set()
     if llm_todo:
         try:
             b.attempt()
             out = await llm.ask_json(FixerOutput, SYSTEM, _prompt(file, text, llm_todo, mem, state), b, log)
             edits += out.edits
+            by_llm = {e.finding_id for e in out.edits}
             skipped += out.skipped
         except (llm.LLMFailed, BudgetExceeded) as e:
             error = str(e)
@@ -259,7 +335,8 @@ async def fix_file(file: str, findings: list[Finding], use_llm: bool, mem: RepoM
     final = guardrails.check(file, text, after) if kept else {"ok": False, "problems": ["no edit kept"]}
     log("file_fixed", file=file, backend=backend, edits=len(kept), rejected=len(rejected), skipped=len(skipped))
     return FileFix(file=file, backend=backend, findings=[f.id for f in findings], fixed=fixed, also={k: v for k, v in merged.items() if k in {e.finding_id for e in kept}}, diff=diff, edits=kept,
-                   skipped=skipped, guardrails={"final": final, "rejected": rejected}, error=error)
+                   skipped=skipped, guardrails={"final": final, "rejected": rejected}, error=error,
+                   by_llm=[i for i in fixed if i in by_llm])
 
 
 async def fix_all(findings: list[Finding], use_llm: bool | None = None, overrides: dict[str, Any] | None = None) -> list[FileFix]:

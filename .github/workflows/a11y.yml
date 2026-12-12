@@ -21,10 +21,8 @@ jobs:
     if: ${{ !startsWith(github.head_ref, 'a11y-fix/') }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    # Secrets are given per step, never to steps that run the PR's own code (npm install scripts, vite config).
     env:
-      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-      ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
-      GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
       A11Y_MODEL: ${{ vars.A11Y_MODEL }}
       A11Y_DATA_SRC: "1"
       CHROME_PATH: /usr/bin/google-chrome
@@ -35,6 +33,13 @@ jobs:
         with:
           ref: ${{ github.head_ref || github.ref }}
           fetch-depth: 0
+          persist-credentials: false   # no token left in .git/config for PR code to read
+
+      - name: Use the agent from the base branch, not from the PR
+        if: github.event_name == 'pull_request'
+        env:
+          BASE_REF: ${{ github.base_ref }}
+        run: git restore --worktree --source "origin/${BASE_REF}" -- agent babel-plugin-data-src package.json package-lock.json
 
       - uses: actions/setup-node@v4
         with:
@@ -71,6 +76,9 @@ jobs:
 
       - name: "Run A11y Agent (perceive, walk, audit, locate, fix, verify, report)"
         id: run
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
         run: |
           FIX_BRANCH="a11y-fix/pr-${PR}"
           echo "fix_branch=$FIX_BRANCH" >> "$GITHUB_OUTPUT"
@@ -90,7 +98,10 @@ jobs:
       - name: Open a draft PR with the verified fixes
         id: fixpr
         if: steps.run.outputs.has_patch == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
+          gh auth setup-git
           BR="${{ steps.run.outputs.fix_branch }}"
           git config user.name "a11y-agent[bot]"
           git config user.email "a11y-agent@users.noreply.github.com"
@@ -117,6 +128,8 @@ jobs:
 
       - name: Comment on the pull request
         if: always() && github.event_name == 'pull_request' && steps.run.outcome == 'success'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           {
             if [ -n "${{ steps.fixpr.outputs.url }}" ]; then

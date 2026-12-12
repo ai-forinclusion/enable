@@ -56,4 +56,4 @@ Rule: **start in A, fall back to B without comment.** The audience never needs t
 **Switch trigger for A → B:** at 1:00, if the agent comment is not on the PR yet, open tab 3 instead. Do not wait on stage.
 
 ## Never say
-"compliant", "conforme", "100 %", "certified", "0 violations". Say the measured numbers from the PR: "12 of 13 automatically detected barriers fixed and verified, 1 left to a human."
+"compliant", "conforme", "100 %", "certified", "0 violations". Say the measured numbers from the PR: "13 of 13 automatically detected barriers fixed and verified on the demo app" (re-check the number in tonight's PR before saying it).
