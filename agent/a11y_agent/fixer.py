@@ -11,14 +11,16 @@ the verifier (M3) applies diffs in a separate git worktree.
 from __future__ import annotations
 
 import asyncio
+import json
 import base64
 import difflib
 import re
+import unicodedata
 from collections import defaultdict
 from pathlib import Path
 from typing import Any
 
-from . import ROOT
+from . import REPORTS, ROOT
 from . import guardrails, llm
 from .harness import BudgetExceeded, Log, assert_allowed, budget
 from .memory import RepoMemory, RunState, contrast, css_hex, nearest_compliant
@@ -92,6 +94,9 @@ def contrast_edit(f: Finding, text: str, mem: RepoMemory) -> Edit | None:
                 why=f"{m.group(1).strip()} on {bg} = {contrast(fg, bg):.2f}:1 → nearest brand color {new} = {contrast(new, bg):.2f}:1 (≥ {need}:1)")
 
 
+SYMBOL_NAMES = {s: {"fr": "Fermer", "ar": "إغلاق"} for s in ("×", "✕", "✖", "X", "x")}
+
+
 def rule_edits(f: Finding, text: str) -> list[Edit] | str:
     """Edits for one finding, or a reason it needs the LLM / a human."""
     line = _line(text, f.line)
@@ -99,8 +104,11 @@ def rule_edits(f: Finding, text: str) -> list[Edit] | str:
         m = re.search(r"<div(\s[^>]*)?>([^<]*)</div>", line)
         if not m:
             return "clickable element spans several lines: needs the LLM fixer"
+        label = ""
+        if m.group(2).strip() in SYMBOL_NAMES:   # "×" alone is read "multiplication sign": give it a real name
+            label = f' aria-label="{SYMBOL_NAMES[m.group(2).strip()][f.data.get("page_lang", "fr")]}"'
         return [Edit(finding_id=f.id, line=f.line, old=m.group(0),
-                     new=f'<button type="button"{m.group(1) or ""}>{m.group(2)}</button>',
+                     new=f'<button type="button"{m.group(1) or ""}{label}>{m.group(2)}</button>',
                      why="Native <button>: reachable with Tab, activated with Enter/Space, announced as a button.")]
     if f.rule in ("label", "select-name"):
         lines = text.splitlines()
@@ -108,16 +116,21 @@ def rule_edits(f: Finding, text: str) -> list[Edit] | str:
             prev = lines[f.line - 1 - back] if f.line - 1 - back >= 0 else ""
             m = re.search(r'<div className="lbl">([^<]+)</div>', prev)
             if m:
-                lid = f"lbl-{Path(f.file or 'x').stem.lower()}-{f.line}"
                 tag = re.match(r"\s*(<(input|select|textarea)\b)", line)
                 if not tag:
                     break
+                idm = re.search(r'\bid="([^"]+)"', line)
+                slug = re.sub(r"[^a-z0-9]+", "-", unicodedata.normalize("NFKD", m.group(1).lower()).encode("ascii", "ignore").decode()).strip("-")
+                fid_ = idm.group(1) if idm else (slug or f"{Path(f.file or 'x').stem.lower()}-{f.line}")
                 anchor = line.strip()[:40]  # unique enough to anchor; we only insert right after the tag name
-                return [Edit(finding_id=f.id, line=f.line - back, old=m.group(0),
-                             new=f'<div className="lbl" id="{lid}">{m.group(1)}</div>', why="Give the visible label an id."),
-                        Edit(finding_id=f.id, line=f.line, old=anchor,
-                             new=anchor.replace(tag.group(1), f'{tag.group(1)} aria-labelledby="{lid}"', 1),
-                             why=f"Field named by its visible label « {m.group(1).strip()} »." )]
+                out = [Edit(finding_id=f.id, line=f.line - back, old=m.group(0),
+                            new=f'<label className="lbl" htmlFor="{fid_}">{m.group(1)}</label>',
+                            why="Native <label htmlFor>: the visible text names the field, and clicking it focuses the field.")]
+                if not idm:
+                    out.append(Edit(finding_id=f.id, line=f.line, old=anchor,
+                                    new=anchor.replace(tag.group(1), f'{tag.group(1)} id="{fid_}"', 1),
+                                    why=f"Field named by its visible label « {m.group(1).strip()} »."))
+                return out
         return "no visible label next to the field: needs the LLM fixer"
     if f.rule in ("lang-mismatch", "dir-missing"):
         m = re.search(r"<main\b", line)
@@ -190,27 +203,31 @@ async def fix_file(file: str, findings: list[Finding], use_llm: bool, mem: RepoM
             edits.append(e) if e else skipped.append({"finding_id": f.id, "reason": "no brand color meets the ratio"})
         else:
             todo.append(f)
-    backend = "llm" if use_llm and todo else "rules"
+    # Deterministic rules first (free, reproducible); the LLM only gets what rules cannot do
+    # (alt text, icon names…) or a rule fix the verifier already refused once.
+    llm_todo: list[Finding] = []
+    for f in todo:
+        r = rule_edits(f, text)
+        if isinstance(r, list) and r and not (state.last(f.id) or {}).get("exact_error"):
+            edits += r
+        elif use_llm:
+            llm_todo.append(f)
+        else:
+            skipped.append({"finding_id": f.id, "reason": r if isinstance(r, str) else "rule fix already refused"})
+    backend = "rules+llm" if llm_todo else "rules"
     error = None
-    if todo and backend == "llm":
+    if llm_todo:
         try:
             b.attempt()
-            out = await llm.ask_json(FixerOutput, SYSTEM, _prompt(file, text, todo, mem, state), b, log)
+            out = await llm.ask_json(FixerOutput, SYSTEM, _prompt(file, text, llm_todo, mem, state), b, log)
             edits += out.edits
             skipped += out.skipped
         except (llm.LLMFailed, BudgetExceeded) as e:
             error = str(e)
-            skipped += [{"finding_id": f.id, "reason": f"LLM fixer failed: {e}"} for f in todo]
+            skipped += [{"finding_id": f.id, "reason": f"LLM fixer failed: {e}"} for f in llm_todo]
         except Exception as e:  # network, auth…: report, never crash the run
             error = f"{type(e).__name__}: {e}"
-            skipped += [{"finding_id": f.id, "reason": f"LLM fixer error: {error[:200]}"} for f in todo]
-    else:
-        for f in todo:
-            r = rule_edits(f, text)
-            if isinstance(r, str):
-                skipped.append({"finding_id": f.id, "reason": r})
-            else:
-                edits += r
+            skipped += [{"finding_id": f.id, "reason": f"LLM fixer error: {error[:200]}"} for f in llm_todo]
 
     # Merge identical edits (lang + dir on the same <main>), then guardrails per finding.
     uniq: dict[tuple[int, str], Edit] = {}
@@ -245,6 +262,14 @@ async def fix_file(file: str, findings: list[Finding], use_llm: bool, mem: RepoM
 async def fix_all(findings: list[Finding], use_llm: bool | None = None, overrides: dict[str, Any] | None = None) -> list[FileFix]:
     use_llm = llm.enabled() if use_llm is None else use_llm
     mem, state = RepoMemory(), RunState()
+    try:   # page language, so names given by rules speak the page's language
+        langs = {p["id"]: p["lang"]["content_lang"] for p in json.loads((REPORTS / "scan.json").read_text(encoding="utf-8"))["pages"]}
+    except Exception:
+        langs = {}
+    for f in findings:
+        pl = [langs[p] for p in f.pages if p in langs]
+        if pl:
+            f.data.setdefault("page_lang", pl[0])
     by_file: dict[str, list[Finding]] = defaultdict(list)
     for f in findings:
         if f.status == "located" and f.file:

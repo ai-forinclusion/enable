@@ -42,6 +42,6 @@ def test_gemini_retry_then_valid(monkeypatch):
     assert out.alt.startswith("Logo")
     assert llm.provider() == "gemini" and len(calls) == 2
     path, key, body = calls[1]
-    assert path == "/models/gemini-flash-latest:generateContent" and key == "g-test"
+    assert path == "/models/gemini-3.6-flash:generateContent" and key == "g-test"
     assert body["contents"][0]["parts"][1]["inline_data"]["mime_type"] == "image/png"
     assert "invalid" in body["contents"][2]["parts"][0]["text"]

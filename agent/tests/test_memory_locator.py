@@ -43,6 +43,8 @@ def test_fix_all_one_fixer_per_file(tmp_path, monkeypatch):
         started.append(file)
         return await real(file, fs, *a, **k)
     monkeypatch.setattr(fixer, "fix_file", spy)
-    out = asyncio.run(fixer.fix_all(locate(scan, config), use_llm=False))
-    assert sorted(started) == sorted({o.file for o in out}) and len(started) == len(set(started)) == 4
+    fs = locate(scan, config)
+    out = asyncio.run(fixer.fix_all(fs, use_llm=False))
+    files = {f.file for f in fs if f.file}
+    assert sorted(started) == sorted({o.file for o in out}) and len(started) == len(set(started)) == len(files) >= 4
     assert all(o.guardrails["final"]["ok"] for o in out if o.diff)

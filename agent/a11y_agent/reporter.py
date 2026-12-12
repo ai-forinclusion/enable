@@ -148,7 +148,7 @@ def pr_body(before: dict[str, Any], verification: dict[str, Any], findings: list
         wcag = sorted({w for f in fs for w in f.wcag})
         c = u["checks"]
         critic = c.get("critic", {})
-        critic_txt = {"ok": "✅ approuvé", "not_run": "⚪ non exécuté (pas de clé API)"}.get(critic.get("status"), critic.get("status"))
+        critic_txt = {"ok": "✅ approuvé", "not_run": "⚪ non exécuté (pas de clé API)", "unavailable": "⚠️ indisponible (API saturée), correctif gardé sur les seules mesures"}.get(critic.get("status"), critic.get("status"))
         L += [f"#### `{u['file']}` — {', '.join(sorted({f.rule for f in fs}))}",
               f"- **Qui était bloqué :** {WHO.get(f0.rule, f0.help)}",
               "- **WCAG :** " + ", ".join((w + " " + WCAG_NAMES.get(w, "")).strip() for w in wcag) + " · pages : " + ", ".join(f0.pages),

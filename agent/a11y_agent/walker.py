@@ -15,6 +15,7 @@ Code also detects keyboard traps, status messages that are not announced, and re
 from __future__ import annotations
 
 import asyncio
+import os
 import base64
 import re
 import time
@@ -274,7 +275,7 @@ class Walk:
 
 async def walk_all(config: dict[str, Any], base_url: str | None = None) -> list[dict[str, Any]]:
     wc = config.get("walker", {})
-    driver = wc.get("driver", "auto")
+    driver = os.environ.get("A11Y_WALKER") or wc.get("driver", "auto")
     driver = ("llm" if llm.enabled() else "scripted") if driver == "auto" else driver
     base = (base_url or config["base_url"]).rstrip("/")
     out = []

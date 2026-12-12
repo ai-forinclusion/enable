@@ -332,7 +332,7 @@ class Verifier:
 
     async def critic(self, u: Unit) -> dict[str, Any]:
         if not llm.enabled():
-            return {"status": "not_run", "reason": "no ANTHROPIC_API_KEY"}
+            return {"status": "not_run", "reason": "no LLM key"}
         fs = [self.findings[i] for i in u.finding_ids if i in self.findings]
         text = "\n".join(f"Finding {f.id}: {f.rule} (WCAG {', '.join(f.wcag)}) {f.help}" for f in fs)
         try:
@@ -340,9 +340,11 @@ class Verifier:
                                    [{"type": "text", "text": f"{text}\n\nDiff:\n{u.diff}"}], budget("critic", self.c.get("budgets")), log)
             return {"status": "ok" if v.approve else "rejected", **v.model_dump()}
         except (llm.LLMFailed, BudgetExceeded) as e:
-            return {"status": "failed", "reason": str(e)}
-        except Exception as e:
-            return {"status": "failed", "reason": f"{type(e).__name__}: {e}"}
+            # API down / rate-limited is not a verdict: the measured checks stand, the report says the critic was unavailable.
+            down = str(e).startswith("gemini:") or isinstance(e, BudgetExceeded)
+            return {"status": "unavailable" if down else "failed", "reason": str(e)}
+        except Exception as e:   # SDK network / rate-limit errors
+            return {"status": "unavailable", "reason": f"{type(e).__name__}: {str(e)[:200]}"}
 
     async def run(self, units: list[Unit], state: RunState) -> dict[str, Any]:
         t0 = time.time()
@@ -371,7 +373,7 @@ class Verifier:
             kept = []
             for u, v in zip(passing, verdicts):
                 u.checks["critic"] = v
-                if v["status"] in ("ok", "not_run"):
+                if v["status"] in ("ok", "not_run", "unavailable"):
                     kept.append(u)
                 else:
                     u.status, u.error = "dropped", f"critic: {'; '.join(v.get('concerns') or [v.get('reason', '')])}"

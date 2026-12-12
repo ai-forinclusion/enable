@@ -17,12 +17,25 @@ from .harness import Budget, Log
 
 T = TypeVar("T", bound=BaseModel)
 DEFAULT_MODEL = "claude-sonnet-5-5"
-GEMINI_DEFAULT = "gemini-flash-latest"
+GEMINI_DEFAULT = "gemini-3.6-flash"
 GEMINI_URL = "https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
 
 
 class LLMFailed(RuntimeError):
     pass
+
+
+_SEMS: dict[int, Any] = {}
+RETRY_STATUS = {429, 500, 503}
+
+
+def _sem():
+    """At most A11Y_LLM_CONCURRENCY calls in flight (free tiers rate-limit hard)."""
+    import asyncio
+    loop = id(asyncio.get_running_loop())   # one semaphore per event loop (each asyncio.run makes a new one)
+    if loop not in _SEMS:
+        _SEMS[loop] = asyncio.Semaphore(int(os.environ.get("A11Y_LLM_CONCURRENCY", "2")))
+    return _SEMS[loop]
 
 
 def provider() -> str | None:
@@ -70,7 +83,17 @@ async def _gemini(sys: str, messages: list[dict[str, Any]], max_tokens: int) -> 
     def call() -> dict[str, Any]:
         with urllib.request.urlopen(req, timeout=90) as r:
             return json.loads(r.read())
-    data = await asyncio.to_thread(call)
+    import urllib.error
+    for wait in (2, 5, 10, 20, None):   # back off on rate limits / overload, then give up
+        try:
+            async with _sem():
+                data = await asyncio.to_thread(call)
+            break
+        except urllib.error.HTTPError as e:
+            if e.code not in RETRY_STATUS or wait is None:
+                raise
+            ra = e.headers.get("retry-after")
+            await asyncio.sleep(float(ra) if ra and ra.isdigit() else wait)
     cand = (data.get("candidates") or [{}])[0]
     text = "".join(p.get("text", "") for p in cand.get("content", {}).get("parts", []))
     return text, int(data.get("usageMetadata", {}).get("totalTokenCount", 0))

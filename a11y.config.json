@@ -89,7 +89,7 @@
     }
   ],
   "walker": {
-    "driver": "auto",
+    "driver": "scripted",
     "personas": [
       "blind",
       "keyboard",

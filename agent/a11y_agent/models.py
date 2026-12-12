@@ -43,7 +43,7 @@ class FixerOutput(BaseModel):
 
 class FileFix(BaseModel):
     file: str
-    backend: Literal["llm", "rules"]
+    backend: Literal["llm", "rules", "rules+llm"]
     findings: list[str]
     fixed: list[str] = []
     also: dict[str, list[str]] = {}   # finding id -> other findings fixed by the same edit

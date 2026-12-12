@@ -50,7 +50,7 @@ Design choices:
   alt text and icon names go to "needs human" until `ANTHROPIC_API_KEY` is set.
 
 ### GitHub setup
-1. Repository secret `ANTHROPIC_API_KEY` **or** `GEMINI_API_KEY` (Anthropic is used if both are set; optional variable `A11Y_MODEL`, Gemini default `gemini-flash-latest`).
+1. Repository secret `ANTHROPIC_API_KEY` **or** `GEMINI_API_KEY` (Anthropic is used if both are set; optional variable `A11Y_MODEL`, Gemini default `gemini-3.6-flash`; free tier allows about 20 calls a day per model, one run uses about 15).
 2. Settings → Actions → General → Workflow permissions: **Read and write**, and tick
    **Allow GitHub Actions to create and approve pull requests** (organization and repository).
    Without it, the run still pushes `a11y-fix/pr-N` and comments a compare link.

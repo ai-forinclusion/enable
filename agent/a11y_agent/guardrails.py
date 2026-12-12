@@ -19,7 +19,7 @@ from .harness import allowed
 
 SHAPE = Path(__file__).parent / "js" / "jsx_shape.mjs"
 FOCUSABLE = {"button", "a", "input", "select", "textarea", "summary"}
-RENAMES = {("div", "button"), ("span", "button"), ("div", "a"), ("span", "a")}
+RENAMES = {("div", "button"), ("span", "button"), ("div", "a"), ("span", "a"), ("div", "label"), ("span", "label")}
 # Attributes whose value is program logic: changing them is never "just an attribute".
 LOGIC_ATTRS = {"value", "checked", "defaultValue", "ref", "key", "dangerouslySetInnerHTML", "disabled", "href", "src"}
 CSS_FORBIDDEN = [
