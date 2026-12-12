@@ -44,4 +44,5 @@ jobs:
           test -s "$REPORTS/a11y-fix.patch"
           (cd client && git apply --check "$REPORTS/a11y-fix.patch")
           grep -c "KEPT\|kept" "$REPORTS/verification.json" || true
-          ! grep -iE "conforme|compliant|100 ?%|certifi" "$REPORTS/pr-body.md"
+          # honesty check on our own words; code inside ```diff blocks (e.g. CSS "translateX(-100%)") is the app's, not a claim
+          ! awk '/^```/{c=!c; next} !c' "$REPORTS/pr-body.md" | grep -iE "conforme|compliant|100 ?%|certifi"
