@@ -120,7 +120,7 @@ async def _raw(sys: str, messages: list[dict[str, Any]], max_tokens: int, client
         try:
             async with _sem():
                 r = await client.messages.create(
-                    model=m, max_tokens=max_tokens, messages=messages, thinking=thinking,  # type: ignore[arg-type]
+                    model=m, max_tokens=max_tokens, messages=messages, thinking=thinking,  # type: ignore[arg-type,unused-ignore]
                     # the system prompt (rules + JSON schema) repeats across calls: cache it
                     system=[{"type": "text", "text": sys, "cache_control": {"type": "ephemeral"}}])
         except Exception as e:   # auth, network, rate limit: the caller falls back to rules
