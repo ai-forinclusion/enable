@@ -21,6 +21,30 @@ make lint       # ruff + mypy (also in CI on every PR)
 make test       # babel plugin tests + 54 Python tests
 ```
 
+## Use it in your project (one step)
+
+```yaml
+# .github/workflows/a11y.yml in YOUR repo
+on: pull_request
+permissions: { contents: write, pull-requests: write }
+jobs:
+  a11y:
+    if: ${{ !startsWith(github.head_ref, 'a11y-fix/') }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: "${{ github.head_ref }}", fetch-depth: 0, persist-credentials: false }
+      - uses: ai-forinclusion/enable@v1        # or @main until the v1 tag exists
+        with:
+          license: ${{ secrets.A11Y_LICENSE }}          # optional: without it, free plan (report only)
+          gemini-api-key: ${{ secrets.GEMINI_API_KEY }}  # optional
+```
+
+Your project needs `a11y.config.json` and the line-tagging plugin in `vite.config.ts`
+([docs/OTHER-PROJECT.md](docs/OTHER-PROJECT.md)). The agent's code comes from the action's ref, never from the PR.
+Outputs: `draft-pr-url`, `agent-seconds`, `reports-dir`. The run's report is also written to the job summary.
+`.github/workflows/action-selftest.yml` runs the action on a separate copy of the demo app on every change to it.
+
 ## Architecture
 
 ```
