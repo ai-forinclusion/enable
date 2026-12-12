@@ -531,27 +531,8 @@ pre.code{font:14px/1.7 var(--mono);background:#0b0b0f;color:#e8e8ee;padding:20px
       <details><summary>Mon code est-il envoyé chez vous ?</summary><p data-simple="Non. Qally tourne chez vous. Seuls de petits morceaux de code partent vers l&#x27;IA que vous choisissez. En Enterprise, rien ne sort.">Non. L'agent tourne dans votre CI et la licence est vérifiée hors ligne par signature. Seuls les extraits nécessaires aux textes alternatifs partent vers le fournisseur d'IA que vous choisissez, avec votre clé. En Enterprise, tout reste chez vous.</p></details>
       <details><summary>L'IA modifie-t-elle mon code toute seule ?</summary><p data-simple="Non. L&#x27;IA propose seulement. Des règles l&#x27;empêchent de toucher au fonctionnement. Un deuxième robot vérifie. Un humain accepte ou refuse.">Elle propose. Des garde-fous refusent toute modification de logique, d'appel réseau ou de gestionnaire d'événement, un vérificateur séparé reconstruit et reteste l'application, et tout arrive en PR brouillon : un humain fusionne.</p></details>
       <details><summary>Quelles technologies sont prises en charge ?</summary><p data-simple="Qally teste tous les sites web. Il répare le code React et CSS. D&#x27;autres outils viendront ensuite.">Les correctifs couvrent React (JSX) et CSS. Toute application web est testée et reçoit le rapport par persona. GitLab CI et d'autres frameworks arrivent ensuite.</p></details>
-      <details><summary>Le menu « Lecture » rend-il ce site accessible ?</summary><p>Non. Il permet seulement à chacun d'ajuster l'affichage à son confort. Un tel menu ne remplace jamais un code corrigé : c'est pour cela que Qally corrige le code, et le prouve.</p></details>
-      <details><summary>Pourquoi maintenant ?</summary><p data-simple="Depuis juin 2025, une loi européenne demande des sites accessibles. Les clients en Europe le demandent aussi à leurs prestataires au Maghreb.">Depuis juin 2025, l'European Accessibility Act s'applique à de nombreux services numériques vendus dans l'Union européenne. Les clients européens l'inscrivent dans leurs contrats, y compris avec leurs prestataires au Maghreb.</p></details>
     </div>
   </div>
-</section>
-
-<!-- CTA FINAL -->
-<style>
-.final{contain:paint;margin:0 max(2vw,12px) max(2vw,12px);border-radius:32px;background:#5b34e0;color:#fff;text-align:center;padding:clamp(64px,9vw,120px) 24px;position:relative;overflow:hidden;isolation:isolate}
-.final h2{max-width:18ch;margin-inline:auto}
-.final p{color:#e6e0ff;font-size:20px;max-width:50ch;margin:0 auto 36px}
-.final .btn{background:#fff;color:#0b0b0f}
-.final .btn:focus-visible{outline-color:#fff}
-.final svg.bg{position:absolute;width:520px;height:520px;right:-120px;bottom:-200px;color:#fff;opacity:.08;z-index:-1;transition:transform 1.2s var(--ease)}
-.final.shown svg.bg{transform:rotate(-12deg) scale(1.05)}
-</style>
-<section class="final reveal" aria-labelledby="final-t">
-  <svg class="bg" aria-hidden="true"><use href="#mark"/></svg>
-  <h2 id="final-t">Votre prochaine PR, testée par tout le monde.</h2>
-  <p>Une ligne dans votre workflow. La première PR corrigée en quelques minutes.</p>
-  <a class="btn" href="#quote">Demander un devis</a>
 </section>
 
 </main>
