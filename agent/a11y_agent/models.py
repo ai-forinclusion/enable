@@ -52,3 +52,4 @@ class FileFix(BaseModel):
     skipped: list[dict[str, str]] = []
     guardrails: dict[str, Any] = {}
     error: str | None = None
+    by_llm: list[str] = []            # finding ids whose edits the LLM wrote (they need the critic)

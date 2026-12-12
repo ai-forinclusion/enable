@@ -29,7 +29,8 @@ async def scan(urls: list[str]) -> list[dict[str, Any]]:
     async with async_playwright() as pw:
         b = await launch(pw)
         try:
-            ctx = await b.new_context(viewport={"width": 1280, "height": 900}, locale="fr-FR")
+            # bypass_csp: sites with a strict Content-Security-Policy (facebook.com…) refuse the injected axe-core script
+            ctx = await b.new_context(viewport={"width": 1280, "height": 900}, locale="fr-FR", bypass_csp=True)
             for url in urls:
                 page = await ctx.new_page()
                 page.set_default_timeout(45_000)
@@ -54,6 +55,10 @@ def report(pages: list[dict[str, Any]]) -> str:
         if p.get("error"):
             L += ["", f"⚠️ non mesuré : {p['error']}", ""]
             continue
+        if not p["tab_order"]:   # firewalls / maintenance pages answer 200 with a near-empty page
+            L += ["", "⚠️ **probablement pas la vraie page** : aucun élément atteignable au clavier "
+                      "(pare-feu anti-robot, maintenance ou page vide). Vérifier la capture "
+                      f"`{p.get('screenshot')}` avant de citer ces chiffres.", ""]
         vs = p["axe"]["violations"]
         imp: Counter[str] = Counter()
         for v in vs:

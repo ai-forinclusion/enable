@@ -3,7 +3,8 @@
 JSX/TSX files are parsed before and after with Babel (node subprocess, js/jsx_shape.mjs).
 ALLOW: attribute changes; <div>/<span> renamed to <button>/<a>; CSS value changes.
 REJECT: aria-hidden on a focusable element, role presentation/none on an interactive element,
-tabIndex > 0, removed or added elements, changed visible text, any change to event handlers,
+tabIndex > 0, removed or added elements, changed visible text, any change to event handlers (one exception:
+onKeyDown may become "Escape calls the existing close function, other keys keep the old handler"),
 imports or JS logic, CSS that hides content or removes the focus outline, any path outside the allowlist.
 No LLM is involved: these are hard rules.
 """
@@ -33,7 +34,7 @@ CSS_FORBIDDEN = [
 
 def shape(code: str, filename: str) -> dict[str, Any]:
     r = subprocess.run(["node", str(SHAPE)], input=json.dumps({"code": code, "filename": filename}),
-                       capture_output=True, text=True, timeout=30)
+                       capture_output=True, text=True, encoding="utf-8", timeout=30)
     if r.returncode != 0:
         return {"error": r.stderr.strip()[-500:]}
     return json.loads(r.stdout)
@@ -43,6 +44,22 @@ def _focusable(name: str, attrs: dict[str, Any]) -> bool:
     return name in FOCUSABLE or "tabIndex" in attrs
 
 
+def escape_key_handler(close_fn: str, old: str | None) -> str:
+    """The only handler a fix may write: Escape calls the dialog's existing close function, every other key keeps the old handler."""
+    rest = f"; else {old[1:-1]}(e)" if old else ""
+    return "{(e) => { if (e.key === 'Escape') " + close_fn + "()" + rest + " }}"
+
+
+def escape_closes(old: dict[str, str], new: dict[str, str], close_fns: set[str]) -> bool:
+    """True if the ONLY handler change is onKeyDown becoming escape_key_handler(...) around a close function already used by an onClick."""
+    if {k: v for k, v in old.items() if k != "onKeyDown"} != {k: v for k, v in new.items() if k != "onKeyDown"}:
+        return False
+    prev = old.get("onKeyDown")
+    if prev is not None and not re.fullmatch(r"\{\w+\}", prev):
+        return False
+    return any(new.get("onKeyDown") == escape_key_handler(fn, prev) for fn in close_fns)
+
+
 def check_jsx(before: str, after: str, filename: str) -> list[str]:
     a, b = shape(before, filename), shape(after, filename)
     if "error" in b:
@@ -50,6 +67,7 @@ def check_jsx(before: str, after: str, filename: str) -> list[str]:
     if "error" in a:
         return [f"before: {a['error']}"]
     problems: list[str] = []
+    close_fns = {h[1:-1] for e in a["elements"] for k, h in e["handlers"].items() if k == "onClick" and re.fullmatch(r"\{\w*[Cc]lose\w*\}", h)}
     if a["imports"] != b["imports"]:
         problems.append("imports changed")
     if a["logic"] != b["logic"]:
@@ -66,7 +84,7 @@ def check_jsx(before: str, after: str, filename: str) -> list[str]:
                 problems.append(f"{where}: new <button> must have type=\"button\" (else it submits the form: logic change)")
         if x["text"] != y["text"]:
             problems.append(f"{where}: visible text changed")
-        if x["handlers"] != y["handlers"]:
+        if x["handlers"] != y["handlers"] and not escape_closes(x["handlers"], y["handlers"], close_fns):
             problems.append(f"{where}: event handlers changed")
         for k in set(x["attrs"]) | set(y["attrs"]):
             old, new = x["attrs"].get(k), y["attrs"].get(k)

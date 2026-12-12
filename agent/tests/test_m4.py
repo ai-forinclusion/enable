@@ -99,3 +99,27 @@ def test_voice_preview_uses_page_language(walks):
     data = json.loads(re.search(r"const D=(\{.*?\});\n", html, re.S).group(1))
     assert data["facture"]["lang"] == "ar" or data["facture"]["lang"].startswith("ar")
     assert data["inscription"]["before"]
+
+
+def test_report_says_when_auditor_did_not_run(tmp_path):
+    from a11y_agent.reporter import pr_body
+    ver = {"units": [], "duration_s": 0, "evaluations": 0}
+    failed = pr_body({"pages": [], "audit": {"status": "failed", "reason": "replay: no recorded answer"}}, ver, [], log_path=tmp_path / "x")
+    assert "Auditeur vision" in failed and "replay: no recorded answer" in failed
+    ok = pr_body({"pages": [], "audit": {"status": "ok", "findings": []}}, ver, [], log_path=tmp_path / "x")
+    assert "Auditeur vision" not in ok
+
+
+def test_goal_only_task_uses_ai_or_is_skipped(monkeypatch):
+    import pytest
+
+    from a11y_agent import llm
+    from a11y_agent.walker import page_driver
+    goal_only = {"goal": "Payer la facture", "success_text": "Payé"}
+    monkeypatch.setattr(llm, "enabled", lambda: True)
+    assert page_driver(goal_only, "scripted") == "llm"
+    assert page_driver({**goal_only, "steps": [{"do": "press"}]}, "scripted") == "scripted"
+    monkeypatch.setattr(llm, "enabled", lambda: False)
+    assert page_driver(goal_only, "scripted") is None
+    with pytest.raises(ValueError):
+        page_driver({"goal": "x"}, "scripted")

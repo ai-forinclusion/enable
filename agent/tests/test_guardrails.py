@@ -73,3 +73,17 @@ def test_css_rules():
     assert check("demo-app/src/index.css", css, css.replace("#b4bcc2", "#4a6572"))["ok"]
     assert not check("demo-app/src/index.css", css, css.replace("outline: 2px solid", "outline: none"))["ok"]
     assert not check("demo-app/src/index.css", css, css + ".x { display: none; }\n")["ok"]
+
+
+def test_allowlist_comes_from_config(tmp_path):
+    import json
+
+    from a11y_agent import ROOT
+    from a11y_agent.harness import _allowed_roots
+    cfg = tmp_path / "a11y.config.json"
+    cfg.write_text(json.dumps({"src_dir": "web/app"}), encoding="utf-8")
+    assert _allowed_roots(cfg) == [(ROOT / "web/app").resolve()]
+    for bad in ({"src_dir": "."}, {"src_dir": "../elsewhere"}, {}):
+        cfg.write_text(json.dumps(bad), encoding="utf-8")
+        with pytest.raises(RuntimeError):
+            _allowed_roots(cfg)

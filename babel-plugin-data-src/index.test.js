@@ -1,10 +1,11 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
+import { pathToFileURL } from 'node:url';
 import dataSrc from './index.js';
 
 const require = createRequire(import.meta.url + '/../../demo-app/');
-const babel = await import(require.resolve('@babel/core'));
+const babel = await import(pathToFileURL(require.resolve('@babel/core')).href);
 
 const run = (code) => babel.transformSync(code, {
   filename: '/repo/demo-app/src/pages/X.tsx', babelrc: false, configFile: false,

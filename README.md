@@ -38,7 +38,7 @@ make test       # babel plugin tests + 54 Python tests
            │          │       └ auditor.py: vision LLM only for alt quality, visible focus, RTL focus order
            │          └ walker.py: blind (ARIA only) / keyboard-only / low vision (200 %, 320 px), keys only
            └ perceiver.py: Playwright + axe-core + ARIA snapshot + lang/dir + Tab walk
- harness.py: per-agent budgets (time, tokens, attempts), path allowlist (demo-app/src), JSONL log
+ harness.py: per-agent budgets (time, tokens, attempts), path allowlist (src_dir from a11y.config.json), JSONL log
  memory.py:  run_state.json (attempts, exact errors) · repo_memory.json (brand palette, conventions, refused fixes)
  reporter.py / statement.py: PR body, voice preview, draft statement (RGAA + WCAG table, conformance "non déterminé")
 ```
@@ -92,7 +92,7 @@ This repo ships a demo Team license for `ai-forinclusion/*` (expires 2027-12-12)
 | `agent/a11y_agent/fixer.py` | One fixer per file, all files in parallel. `llm` backend (strict JSON, pydantic, retry once) or `rules` backend without a key. Contrast is always math on the brand palette |
 | `agent/a11y_agent/guardrails.py` | Babel AST before/after (node). Allows attributes, div/span→button/a, CSS values. Rejects aria-hidden on focusable, role none/presentation on interactive, tabIndex>0, added/removed elements, text, handlers, imports, JS logic |
 | `agent/a11y_agent/memory.py` | `reports/run_state.json` (attempts, exact errors, max 2, same error twice → stop) and `.a11y/repo_memory.json` (palette, conventions, refused fixes) |
-| `agent/a11y_agent/harness.py` | JSONL log, per-agent budgets (time, tokens, attempts), path allowlist (`demo-app/src` only) |
+| `agent/a11y_agent/harness.py` | JSONL log, per-agent budgets (time, tokens, attempts), path allowlist (`src_dir` in `a11y.config.json`, `demo-app/src` here) |
 | `a11y.config.json` | App dir, base URL, pages to test |
 
 ## Planted barriers (demo app)

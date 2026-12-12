@@ -9,6 +9,7 @@ Keys only: Tab, Shift+Tab, Enter, Space, Escape, typing. Max 25 steps per walk.
 Drivers
   llm      — an LLM agent gets the persona's observation and the GOAL, and picks one key per turn.
   scripted — deterministic replay of the task's steps with the same keyboard rules (no LLM).
+A page whose task has only "goal" + "success_text" (no "steps") is walked by the llm driver, or skipped without a key.
 Whatever the driver, success is decided by code (the success text appears), never by the model.
 Code also detects keyboard traps, status messages that are not announced, and reflow failures.
 """
@@ -273,6 +274,15 @@ class Walk:
                 "path": self.path}
 
 
+def page_driver(task: dict[str, Any], driver: str) -> str | None:
+    """A task with hand-written steps can be replayed; a task with only a goal sentence needs the AI to choose the keys."""
+    if not task.get("goal") or not task.get("success_text"):
+        raise ValueError("each page task needs \"goal\" and \"success_text\" (success is checked by code, not by the model)")
+    if driver == "llm" or task.get("steps"):
+        return driver
+    return "llm" if llm.enabled() else None
+
+
 async def walk_all(config: dict[str, Any], base_url: str | None = None) -> list[dict[str, Any]]:
     wc = config.get("walker", {})
     driver = os.environ.get("A11Y_WALKER") or wc.get("driver", "auto")
@@ -282,19 +292,24 @@ async def walk_all(config: dict[str, Any], base_url: str | None = None) -> list[
     async with async_playwright() as pw:
         b = await launch(pw)
         try:
-            async def one(spec: dict[str, Any], persona: str) -> dict[str, Any]:
+            async def one(spec: dict[str, Any], persona: str) -> dict[str, Any] | None:
+                d = page_driver(spec["task"], driver)
+                if d is None:
+                    log("walk_skipped", page=spec["id"], persona=persona,
+                        reason="task has no steps and no AI key: give \"steps\" or set ANTHROPIC_API_KEY / GEMINI_API_KEY")
+                    return None
                 p = PERSONAS[persona]
                 ctx = await b.new_context(viewport=p["viewport"], device_scale_factor=p["scale"])
                 page = await ctx.new_page()
                 await page.goto(base + spec["path"], wait_until="networkidle")
-                limit = wc.get("max_steps", 25) if driver == "llm" else wc.get("max_keys_scripted", 80)
-                r = await Walk(page, persona, spec["task"], spec["id"]).run(driver, limit, config.get("budgets"))
+                limit = wc.get("max_steps", 25) if d == "llm" else wc.get("max_keys_scripted", 80)
+                r = await Walk(page, persona, spec["task"], spec["id"]).run(d, limit, config.get("budgets"))
                 await ctx.close()
-                log("walk", page=spec["id"], persona=persona, driver=driver, success=r["success"], steps=r["steps"],
+                log("walk", page=spec["id"], persona=persona, driver=d, success=r["success"], steps=r["steps"],
                     findings=[f["rule"] for f in r["findings"]])
                 return r
             jobs = [one(s, per) for s in config["pages"] if s.get("task") for per in wc.get("personas", PERSONAS)]
-            out = list(await asyncio.gather(*jobs))
+            out = [r for r in await asyncio.gather(*jobs) if r]
         finally:
             await b.close()
     return out

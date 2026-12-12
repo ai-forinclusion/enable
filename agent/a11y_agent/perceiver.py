@@ -17,11 +17,11 @@ from typing import Any, Literal
 
 from playwright.async_api import Page, async_playwright
 
-from . import REPORTS, ROOT
+from . import HOME, REPORTS, ROOT
 from .browser import launch
 from .harness import Log
 
-AXE = ROOT / "node_modules" / "axe-core" / "axe.min.js"
+AXE = HOME / "node_modules" / "axe-core" / "axe.min.js"
 log = Log("perceiver")
 
 # Each JS snippet runs in the page and only reads the DOM.
