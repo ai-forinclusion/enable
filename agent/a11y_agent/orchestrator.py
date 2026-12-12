@@ -18,7 +18,7 @@ from enum import Enum
 from pathlib import Path
 from typing import Any
 
-from . import REPORTS, ROOT, app_env, license, llm
+from . import REPORTS, ROOT, app_env, license, llm, stats
 from .auditor import audit_pages
 from .fixer import fix_all
 from .harness import Log
@@ -197,7 +197,22 @@ class Run:
                        pass2=self.ctx.get("pass2", []), license_note=self.ent.note_fr(),
                        statement=self.ent.allows("statement"))
         (REPORTS / "pr-body.md").write_text(body, encoding="utf-8")
+        self.send_stats()
         return S.DONE
+
+    def send_stats(self) -> None:
+        """Opt-in (A11Y_STATS_URL) and paid plans only: this run's counts to the client's stats page."""
+        if not os.environ.get("A11Y_STATS_URL"):
+            return
+        key, repo = license.load_key(), license.current_repo()
+        if self.ent.plan == "free" or not key or not repo:
+            log("stats", status="skipped", reason="free plan, or no key / repo")
+            return
+        data = stats.payload(repo, self.ctx["scan"], self.ctx["verification"], self.ctx["findings"],
+                             sum(self.ctx["timings"].values()))
+        status = stats.send(data, key)
+        log("stats", status=status, **data)
+        print(f"stats: {status}")
 
     # -- loop -----------------------------------------------------------------------
     def run(self) -> S:
