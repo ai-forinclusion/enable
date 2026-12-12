@@ -261,6 +261,12 @@ class Walk:
                 await self.scripted()
         except (llm.LLMFailed, BudgetExceeded) as e:
             error = str(e)
+            if driver == "llm" and self.task.get("steps"):   # AI unavailable: replay the written steps instead
+                log("walk_fallback_scripted", page=self.page_id, persona=self.persona, error=error[:200])
+                await self.page.reload(wait_until="networkidle")
+                self.steps, self.path, self.findings = 0, [], []
+                driver, error = "scripted", f"IA indisponible, rejeu des étapes écrites ({error[:80]})"
+                await self.scripted()
         await self.page.wait_for_timeout(200)
         live = await self.page.evaluate(JS_LIVE, self.task["success_text"])
         success = bool(live)
