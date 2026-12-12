@@ -1,0 +1,9 @@
+{
+  "app_dir": "demo-app",
+  "src_dir": "demo-app/src",
+  "base_url": "http://localhost:4173",
+  "pages": [
+    { "id": "inscription", "path": "/inscription", "title": "Inscription universitaire" },
+    { "id": "facture", "path": "/facture", "title": "دفع فاتورة" }
+  ]
+}

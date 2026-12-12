@@ -1,0 +1,24 @@
+# A11y Agent — local entry points
+PY ?= .venv/bin/python
+export A11Y_DATA_SRC := 1
+
+.PHONY: setup build-scan scan test clean
+
+setup:                      ## install everything (Node tooling, demo app, Python agent)
+	npm install
+	cd demo-app && npm install
+	python3 -m venv .venv && $(PY) -m pip install -q -e "agent[dev,llm]"
+
+build-scan:                 ## build the demo app with data-src="file:line" on every element
+	cd demo-app && npm run build
+
+scan: build-scan            ## PERCEIVE: axe + ARIA snapshot + lang/dir + Tab walk → reports/scan.json
+	rm -f reports/agent-log.jsonl
+	./scripts/with-preview.sh $(PY) -m a11y_agent.perceiver
+
+test:                       ## unit + smoke tests
+	cd babel-plugin-data-src && node --test
+	./scripts/with-preview.sh $(PY) -m pytest -q agent/tests
+
+clean:
+	rm -rf reports/* demo-app/dist
