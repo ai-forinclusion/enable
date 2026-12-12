@@ -19,7 +19,7 @@ input[type=checkbox] { width: 20px; height: 20px; }
 .resultat { margin-top: 18px; font-size: 18px; font-weight: 600; }
 .overlay { position: fixed; inset: 0; background: rgba(0,0,0,.45); display: flex; align-items: center; justify-content: center; }
 .modal { position: relative; background: #fff; border-radius: 12px; padding: 24px 28px; width: 420px; direction: rtl; text-align: right; }
-.close { position: absolute; top: 8px; left: 12px; font-size: 26px; cursor: pointer; }
+.close { position: absolute; top: 8px; left: 12px; font: inherit; font-size: 26px; line-height: 1; background: none; border: 0; padding: 0; color: inherit; cursor: pointer; }
 .check { display: flex; gap: 10px; align-items: center; font-weight: 600; }
 :focus-visible { outline: 3px solid #f2b134; outline-offset: 2px; }
 .icon-btn { margin-inline-start: auto; background: none; border: 0; cursor: pointer; padding: 2px; }

@@ -4,7 +4,7 @@ GitHub Action that, on every pull request, tests a web app the way disabled user
 accessibility barriers with AI, verifies every fix independently, and opens a draft PR with evidence.
 Built for **Arabic and French**, right-to-left pages included.
 
-> Status: **M3 done** — `make verify`: fixers → independent verifier (worktree, build, rescan, ±4 px layout, critic) → retry → draft PR body.
+> Status: **M4 done**: `make verify` runs 3 keyboard-only personas (blind, keyboard, low vision 200 % / 320 px) before and after, the vision auditor (when a key is set), fixers, the independent verifier with a second pass, and writes the draft PR body, a voice preview and a draft accessibility statement (RGAA + WCAG table, conformance "non déterminé").
 > The Node prototype that already runs on PRs lives in `legacy/node-agent/` (and on `main`).
 
 ## Quick start

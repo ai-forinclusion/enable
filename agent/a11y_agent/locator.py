@@ -137,6 +137,35 @@ def locate(scan: dict[str, Any], config: dict[str, Any]) -> list[Finding]:
                         data_src=u["data_src"], file=loc[0] if loc else None, line=loc[1] if loc else None,
                         status="located" if loc else "needs_human", reason=None if loc else "no data-src",
                         data={"text": u["text"], "locate": "data-src"}), p["id"])
+    # Persona walks: evidence of WHO was blocked. Same element as an existing finding → attach; else new finding.
+    related = {"name-missing": {"label", "select-name", "button-name"}, "clickable-not-focusable": {"clickable-not-focusable"}}
+    for w in scan.get("walks", []):
+        for wf in w["findings"]:
+            loc = _from_data_src(wf["data_src"], src)
+            twin = next((f for f in found.values() if loc and (f.file, f.line) == loc and
+                         (f.rule in related.get(wf["rule"], set()) or f.rule == wf["rule"])), None)
+            if twin:
+                twin.data.setdefault("personas", [])
+                if w["persona"] not in twin.data["personas"]:
+                    twin.data["personas"].append(w["persona"])
+                if w["page"] not in twin.pages:
+                    twin.pages.append(w["page"])
+                continue
+            f = Finding(id=_fid(wf["rule"], *(loc or (None, None)), "" if loc else w["page"]), rule=wf["rule"], source="walker",
+                        impact=wf["impact"], wcag=wf["wcag"], help=wf["message"], data_src=wf["data_src"],
+                        file=loc[0] if loc else None, line=loc[1] if loc else None,
+                        status="located" if loc else "needs_human", reason=None if loc else "no data-src for this element",
+                        data={"personas": [w["persona"]], "locate": "data-src (walker)"})
+            add(f, w["page"])
+            if w["persona"] not in found[f.id].data["personas"]:
+                found[f.id].data["personas"].append(w["persona"])
+    for af in scan.get("audit", {}).get("findings", []):
+        loc = _from_data_src(af.get("data_src"), src)
+        add(Finding(id=_fid(af["rule"], *(loc or (None, None)), "" if loc else af["message"][:40]), rule=af["rule"], source="auditor",
+                    impact=af["impact"], wcag=af["wcag"], help=af["message"], data_src=af.get("data_src"),
+                    file=loc[0] if loc else None, line=loc[1] if loc else None,
+                    status="located" if loc else "needs_human", reason=None if loc else "auditor gave no data-src",
+                    data={"locate": "data-src (auditor)"}), af["page"])
     out = list(found.values())
     for f in out:
         log("located" if f.status == "located" else "needs_human", finding=f.id, file=f.file, line=f.line, how=f.data.get("locate"))

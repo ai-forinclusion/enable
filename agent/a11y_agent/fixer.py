@@ -127,6 +127,14 @@ def rule_edits(f: Finding, text: str) -> list[Edit] | str:
         attrs = f'lang="{lang}"' + (' dir="rtl"' if lang == "ar" else "")
         return [Edit(finding_id=f.id, line=f.line, old="<main", new=f"<main {attrs}",
                      why=f"Declare the content language ({lang}) and direction so screen readers switch voice.")]
+    if f.rule == "status-not-announced":
+        m = re.search(r"<(p|div|span|output)\b", line)
+        if not m:
+            return "message element not found on this line"
+        return [Edit(finding_id=f.id, line=f.line, old=m.group(0), new=f'{m.group(0)} role="status"',
+                     why="Status message region: confirmations and errors are read aloud without moving focus.")]
+    if f.rule == "keyboard-trap":
+        return "a trap needs JS (Escape handler / focus management): out of the guardrails, human fix — fixing the unreachable close control may already free the user"
     return f"{f.rule} needs judgement (meaning of an image or icon): LLM fixer required"
 
 

@@ -23,8 +23,11 @@ from .fixer import fix_all
 from .harness import Log
 from .locator import locate
 from .perceiver import perceive, summary
+from .walker import walk_all, summary as walk_summary
+from .auditor import audit_pages
 from .memory import RunState
-from .reporter import pr_body
+from .reporter import pr_body, voice_preview
+from .statement import statement
 from .verifier import Server, Verifier, units_from
 from . import llm
 
@@ -68,20 +71,25 @@ class Run:
 
     def perceive(self) -> S:
         scan = asyncio.run(perceive(self.c))
-        (REPORTS / "scan.json").write_text(json.dumps(scan, ensure_ascii=False, indent=2), encoding="utf-8")
         self.ctx["scan"] = scan
         print(summary(scan))
         return S.WALK
 
     def walk(self) -> S:
-        log("not_implemented", state="WALK", milestone="M4")
+        walks = asyncio.run(walk_all(self.c))
+        self.ctx["scan"]["walks"] = walks
+        (REPORTS / "walks.json").write_text(json.dumps(walks, ensure_ascii=False, indent=2), encoding="utf-8")
+        print(walk_summary(walks))
         return S.AUDIT
 
     def audit(self) -> S:
-        log("not_implemented", state="AUDIT", milestone="M4")
+        res = asyncio.run(audit_pages(self.ctx["scan"], self.c))
+        self.ctx["scan"]["audit"] = res
+        print(f"auditor: {res['status']}" + (f" · {len(res['findings'])} finding(s)" if res["status"] == "ok" else f" ({res.get('reason')})"))
         return S.LOCATE
 
     def locate(self) -> S:
+        (REPORTS / "scan.json").write_text(json.dumps(self.ctx["scan"], ensure_ascii=False, indent=2), encoding="utf-8")
         fs = locate(self.ctx["scan"], self.c)
         self.ctx["findings"] = fs
         (REPORTS / "findings.json").write_text(json.dumps([f.model_dump() for f in fs], ensure_ascii=False, indent=2), encoding="utf-8")
@@ -91,8 +99,12 @@ class Run:
         todo = self.ctx.get("retry") or self.ctx["findings"]
         fixes = asyncio.run(fix_all(todo, overrides=self.c.get("budgets")))
         if self.ctx.get("retry"):
-            done = {f.file for f in fixes}
-            fixes = [f for f in self.ctx["fixes"] if f.file not in done] + fixes
+            redo = {f.id for f in todo}
+            # keep earlier per-file fixes for findings not being redone; add the new ones
+            old = [ff.model_copy(update={"edits": [e for e in ff.edits if e.finding_id not in redo],
+                                         "also": {k: v for k, v in ff.also.items() if k not in redo}})
+                   for ff in self.ctx["fixes"]]
+            fixes = [f for f in old if f.edits] + fixes
         self.ctx["fixes"] = fixes
         out = REPORTS / "fixes"
         out.mkdir(exist_ok=True)
@@ -127,6 +139,18 @@ class Run:
                     state.set_status(fid, "needs_human", stop)
                 elif fid in fx:
                     again.append(fx[fid])
+        # Pass 2: barriers the personas could only reach once the first fixes let them go further.
+        known = {f.id for f in self.ctx["findings"]}
+        after = self.ctx["verification"].get("after_scan") or {}
+        if after.get("walks") and not self.ctx.get("retried"):
+            new = [f for f in locate({"pages": [], "walks": after["walks"]}, self.c) if f.id not in known and f.status == "located"]
+            for f in new:
+                f.data["discovered"] = "pass 2 (étape atteinte grâce aux premiers correctifs)"
+            self.ctx["findings"] += new
+            self.ctx["pass2"] = [f.id for f in new]
+            again += new
+            if new:
+                log("pass2_findings", findings=[f.id for f in new])
         if again and not self.ctx.get("retried"):
             self.ctx["retried"] = True
             self.ctx["retry"] = again
@@ -135,8 +159,12 @@ class Run:
         return S.REPORT
 
     def report(self) -> S:
-        body = pr_body(self.ctx["scan"], self.ctx["verification"], self.ctx["findings"],
-                       model=llm.model() if llm.enabled() else None)
+        model = llm.model() if llm.enabled() else None
+        after = self.ctx["verification"].get("after_scan") or self.ctx["scan"]
+        (REPORTS / "voice-preview.html").write_text(voice_preview(self.ctx["scan"], after), encoding="utf-8")
+        (REPORTS / "statement.md").write_text(statement(self.ctx["scan"], after, self.ctx["findings"], self.ctx["verification"], model), encoding="utf-8")
+        body = pr_body(self.ctx["scan"], self.ctx["verification"], self.ctx["findings"], model=model,
+                       pass2=self.ctx.get("pass2", []))
         (REPORTS / "pr-body.md").write_text(body, encoding="utf-8")
         return S.DONE
 
@@ -150,7 +178,7 @@ class Run:
                 t0 = time.time()
                 log("enter", state=state.value)
                 nxt = handlers[state]()
-                self.ctx["timings"][state.value] = round(time.time() - t0, 2)
+                self.ctx["timings"][state.value] = round(self.ctx["timings"].get(state.value, 0) + time.time() - t0, 2)
                 log("exit", state=state.value, next=nxt.value, seconds=self.ctx["timings"][state.value])
                 if state == self.stop_after and nxt != S.FAILED:
                     return S.DONE

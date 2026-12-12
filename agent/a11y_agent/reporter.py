@@ -6,6 +6,7 @@ needs human (with the exact reason), not checked automatically, agent log in <de
 from __future__ import annotations
 
 import json
+import re
 from collections import Counter
 from typing import Any
 
@@ -28,11 +29,10 @@ WCAG_NAMES = {"1.1.1": "Contenu non textuel", "1.3.1": "Information et relations
 NOT_AUTOMATED = [
     ("1.1.1", "Pertinence des textes alternatifs proposés (relecture humaine)"),
     ("1.3.1", "Structure et relations au-delà des étiquettes de formulaire"),
-    ("2.1.2", "Piège clavier dans la fenêtre « شروط الدفع » (parcours clavier par l'agent walker : M4, pas encore exécuté)"),
-    ("2.4.3", "Ordre de focus cohérent sur toutes les pages (M4)"),
-    ("2.4.7", "Focus visible jugé sur capture (auditor, M4)"),
+    ("2.4.3", "Ordre de focus cohérent au-delà des parcours testés"),
+    ("2.4.7", "Focus visible (jugé par l'auditor vision seulement si une clé API est configurée)"),
     ("3.3.1 / 3.3.3", "Messages d'erreur compréhensibles et suggestions de correction"),
-    ("1.4.10 / 1.4.4", "Reflow à 320 px et zoom 200 % (persona malvoyante, M4)"),
+    ("1.4.4", "Agrandissement du texte à 200 % sur toutes les pages (seul le parcours testé l'est, à 320 px)"),
 ]
 
 
@@ -51,8 +51,68 @@ def _cell(b: int, a: int, lower_is_better: bool = True) -> str:
     return f"{b} → **{a}**{arrow}"
 
 
+PERSONA_FR = {"blind": "Aveugle (lecteur d'écran)", "keyboard": "Clavier seul", "low_vision": "Malvoyant (200 %, 320 px)"}
+
+
+def persona_table(before: dict[str, Any], after: dict[str, Any]) -> list[str]:
+    bw = {(w["page"], w["persona"]): w for w in before.get("walks", [])}
+    aw = {(w["page"], w["persona"]): w for w in after.get("walks", [])}
+    if not bw:
+        return ["_Parcours par persona : non exécuté._", ""]
+    L = ["### 🧑‍🦯 La vraie tâche, par persona (clavier seul)", "",
+         "| Page | Persona | Avant | Après |", "|---|---|---|---|"]
+    def cell(w):
+        if not w:
+            return "non exécuté"
+        if w.get("error"):
+            return f"⚠️ erreur : {w['error'][:60]}"
+        ok = "✅ réussie" if w["success"] else "❌ bloquée"
+        extra = "" if not w["success"] or w["persona"] != "blind" else (" · confirmation annoncée" if w["announced"] else " · confirmation NON annoncée")
+        block = "" if w["success"] or not w["findings"] else f" — {w['findings'][0]['message'][:80]}"
+        return f"{ok} ({w['steps']} touches{', ' + w['driver'] if w['driver'] != 'scripted' else ''}){extra}{block}"
+    for k, w in bw.items():
+        L.append(f"| `{k[0]}` | {PERSONA_FR.get(k[1], k[1])} | {cell(w)} | {cell(aw.get(k))} |")
+    drivers = {w["driver"] for w in bw.values()}
+    L += ["", f"_Pilote des parcours : {', '.join(sorted(drivers))} "
+              f"({'agent LLM qui choisit chaque touche' if 'llm' in drivers else 'rejeu déterministe des étapes, sans LLM'}). "
+              "La réussite est vérifiée par le code (texte de confirmation), jamais par le modèle._", ""]
+    return L
+
+
+def voice_preview(before: dict[str, Any], after: dict[str, Any]) -> str:
+    """HTML page that reads the blind persona's path aloud, before and after, in the page language."""
+    import html as h
+    lang_of = {p["id"]: p["lang"]["content_lang"] for p in before["pages"]}
+    bw = {w["page"]: w for w in before.get("walks", []) if w["persona"] == "blind"}
+    aw = {w["page"]: w for w in after.get("walks", []) if w["persona"] == "blind"}
+    data, sections = {}, []
+    for pid, w in bw.items():
+        a = aw.get(pid, {})
+        data[pid] = {"lang": lang_of.get(pid, "fr"), "before": w["spoken"], "after": a.get("spoken", [])}
+        def ol(xs: list[str], mark_unnamed: bool) -> str:
+            # an announcement without a quoted name ("textbox") is what a nameless control sounds like
+            return "".join(f'<li class="{"bad" if mark_unnamed and chr(34) not in (x or "") else ""}">{h.escape(x or "(silence)")}</li>' for x in xs)
+        sections.append(f"""<section><h2>{h.escape(pid)} <small>langue {data[pid]['lang']}</small></h2>
+<div class="cols"><div><h3>Avant — {'réussie' if w['success'] else 'bloquée'}</h3>
+<button onclick="speak('{pid}','before')">▶ Écouter avant</button><ol>{ol(w['spoken'], True)}</ol></div>
+<div><h3>Après — {'réussie' if a.get('success') else 'bloquée'}{' · confirmation annoncée' if a.get('announced') else ''}</h3>
+<button onclick="speak('{pid}','after')">▶ Écouter après</button><ol>{ol(a.get('spoken', []), False)}</ol></div></div></section>""")
+    import json as j
+    return f"""<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><title>A11y Agent — aperçu vocal</title>
+<style>body{{font-family:system-ui,Segoe UI,Arial;margin:0;background:#f4f6f8;color:#16212a}}header{{background:#14213d;color:#fff;padding:18px 28px}}
+main{{max-width:1000px;margin:auto;padding:20px}}section{{background:#fff;border-radius:12px;padding:16px 22px;margin-bottom:16px}}
+.cols{{display:grid;grid-template-columns:1fr 1fr;gap:18px}}li.bad{{color:#b3261e}}button{{font:inherit;padding:8px 14px;border:0;border-radius:8px;background:#14213d;color:#fff;cursor:pointer}}
+button:focus-visible{{outline:3px solid #fca311;outline-offset:2px}}</style></head><body>
+<header><h1>🔊 Ce qu'entend une personne aveugle, touche Tab par touche Tab</h1><p>Annonces relevées par l'agent dans l'arbre d'accessibilité (avant / après correctifs). Synthèse vocale du navigateur, dans la langue de la page.</p></header>
+<main>{''.join(sections)}</main><script>
+const D={j.dumps(data, ensure_ascii=False)};
+function speak(p,k){{speechSynthesis.cancel();const L=D[p].lang==='ar'?'ar':'fr';const v=speechSynthesis.getVoices().find(x=>x.lang.toLowerCase().startsWith(L));
+for(const t of D[p][k]){{const u=new SpeechSynthesisUtterance(t||'…');u.lang=L==='ar'?'ar-SA':'fr-FR';if(v)u.voice=v;speechSynthesis.speak(u);}}}}
+</script></body></html>"""
+
+
 def pr_body(before: dict[str, Any], verification: dict[str, Any], findings: list[Finding],
-            log_path=REPORTS / "agent-log.jsonl", model: str | None = None) -> str:
+            log_path=REPORTS / "agent-log.jsonl", model: str | None = None, pass2: list[str] | None = None) -> str:
     after = verification.get("after_scan") or before
     fx = {f.id: f for f in findings}
     cb, ca = counts(before), counts(after)
@@ -74,7 +134,7 @@ def pr_body(before: dict[str, Any], verification: dict[str, Any], findings: list
         b, a = cb[pid], ca.get(pid, cb[pid])
         L.append(f"| `{pid}` | {_cell(b['axe'], a['axe'])} | {_cell(b['critical'], a['critical'])} | {_cell(b['lang'], a['lang'])} | "
                  f"{_cell(b['clickables'], a['clickables'])} | {_cell(b['tabs'], a['tabs'], False)} |")
-    L += ["", "_Parcours par persona (aveugle, clavier seul, malvoyant) : pas encore exécuté (M4)._", ""]
+    L += [""] + persona_table(before, after)
 
     L += [f"### ✅ Correctifs gardés ({len(kept)})", ""]
     for u in kept:
@@ -91,9 +151,17 @@ def pr_body(before: dict[str, Any], verification: dict[str, Any], findings: list
               + ", ".join(f"`{i}` {'absent ✅' if g else 'toujours présent ❌'}" for i, g in (c.get("violation_gone") or {}).items()),
               f"- **Vérifications :** build {c.get('build', '?')} · aucune nouvelle erreur {c.get('no_new_violation', '?')} · "
               f"mise en page ±4 px {c.get('layout', '?')} · critique IA {critic_txt} · correcteur `{u['backend']}`",
+              ] + ([f"- **Découvert en 2e passe :** cette étape n'était atteignable qu'après les premiers correctifs."] if set(u["finding_ids"]) & set(pass2 or []) else []) + [
               "", "```diff", u["diff"].rstrip(), "```", ""]
 
-    needs = [f for f in findings if f.id not in fixed_ids]
+    other = set(verification.get("resolved_by_other_fix", []))
+    if other:
+        L += ["### ♻️ Résolus par un autre correctif", ""]
+        for f in findings:
+            if f.id in other:
+                L.append(f"- `{f.rule}` · `{f.file}:{f.line}` (WCAG {', '.join(f.wcag)}) — {f.help} → absent au re-parcours.")
+        L.append("")
+    needs = [f for f in findings if f.id not in fixed_ids and f.id not in other]
     L += [f"### 👤 À traiter par un humain ({len(needs)})", ""]
     reason = {}
     for u in dropped:
@@ -103,7 +171,8 @@ def pr_body(before: dict[str, Any], verification: dict[str, Any], findings: list
     for f in needs:
         why = reason.get(f.id) or skipped.get(f.id) or f.reason or ("pas de correctif proposé" if f.id not in tried_ids else "")
         L.append(f"- [ ] `{f.rule}` · `{f.file}:{f.line}` · WCAG {', '.join(f.wcag)} — {why}")
-    L += ["", "### 🔍 Non vérifié automatiquement", ""]
+    L += ["", "📄 Brouillon de déclaration d'accessibilité (RGAA + tableau ACR) : `reports/statement.md` · 🔊 aperçu vocal : `reports/voice-preview.html`", "",
+          "### 🔍 Non vérifié automatiquement", ""]
     L += [f"- **{c}** — {t}" for c, t in NOT_AUTOMATED]
     L += ["", "<details><summary>Journal de l'agent</summary>", "", "```"]
     if log_path.exists():

@@ -34,6 +34,7 @@ from .harness import BudgetExceeded, Log, budget
 from .memory import RunState
 from .models import Edit, FileFix, Finding
 from .perceiver import perceive
+from .walker import walk_all
 
 log = Log("verifier")
 WT = ROOT / ".a11y-tmp" / "worktree"
@@ -157,13 +158,32 @@ class Sandbox:
                 dst.unlink()
             (shutil.copytree if item.is_dir() else shutil.copy2)(item, dst)
 
-    def apply(self, unit: Unit) -> str | None:
+    def apply_all(self, units: list[Unit]) -> str | None:
+        """git apply --check each unit on the clean tree, then compose all edits per file (no hunk conflicts)."""
+        for u in units:
+            err = self.apply(u, check_only=True)
+            if err:
+                return f"{u.file}: {err}"
+        by_file: dict[str, list[Edit]] = {}
+        for u in units:
+            by_file.setdefault(u.file, []).extend(u.edits)
+        for file, edits in by_file.items():
+            path = WT / file
+            new, errs = apply_edits(path.read_text(encoding="utf-8"), edits)
+            if errs:
+                return f"{file}: edits conflict: {'; '.join(errs)}"
+            path.write_text(new, encoding="utf-8")
+        return None
+
+    def apply(self, unit: Unit, check_only: bool = False) -> str | None:
         with tempfile.NamedTemporaryFile("w", suffix=".patch", delete=False, encoding="utf-8") as f:
             f.write(unit.diff)
         try:
             chk = subprocess.run(["git", "apply", "--check", "--recount", f.name], cwd=WT, capture_output=True, text=True)
             if chk.returncode != 0:
                 return "git apply --check failed: " + chk.stderr.strip()[-600:]
+            if check_only:
+                return None
             subprocess.run(["git", "apply", "--recount", f.name], cwd=WT, check=True, capture_output=True)
             return None
         finally:
@@ -241,6 +261,9 @@ def still_there(f: Finding, scan: dict[str, Any], config: dict[str, Any]) -> boo
             return False
         file, _, line = ds.rpartition(":")
         return file == tfile and line.isdigit() and abs(int(line) - int(tline)) <= 2
+    if f.source == "walker":
+        return any(wf["rule"] == f.rule and (near(wf["data_src"]) or (not tline and wf["page"] in f.pages))
+                   for w in scan.get("walks", []) for wf in w["findings"])
     for p in scan["pages"]:
         if p["id"] not in f.pages:
             continue
@@ -278,10 +301,9 @@ class Verifier:
     async def evaluate(self, units: list[Unit], tag: str) -> Eval:
         self.evals += 1
         self.sb.reset()
-        for u in units:
-            err = self.sb.apply(u)
-            if err:
-                return Eval(False, "apply", f"{u.file}: {err}")
+        err = self.sb.apply_all(units)
+        if err:
+            return Eval(False, "apply", err)
         err = self.sb.build()
         if err:
             return Eval(False, "build", err)
@@ -289,6 +311,7 @@ class Verifier:
         try:
             url = f"http://localhost:{self.port}"
             scan = await perceive(self.c, url, prefix=f"{tag}-")
+            scan["walks"] = await walk_all(self.c, url)   # re-walk: the personas try the task again
             boxes = await layout_boxes(url, self.c["pages"])
         finally:
             server.terminate()
@@ -363,8 +386,7 @@ class Verifier:
             patch = ""
             if kept:
                 self.sb.reset()
-                for u in kept:
-                    self.sb.apply(u)
+                self.sb.apply_all(kept)
                 patch = self.sb.patch()
             for u in units:
                 for fid in u.finding_ids:
@@ -372,7 +394,11 @@ class Verifier:
                         state.set_status(fid, "fixed")
                     else:
                         state.fail_last(fid, u.error or "dropped")
+            in_units = {i for u in units for i in u.finding_ids}
+            resolved_elsewhere = [fid for fid, f in self.findings.items() if fid not in in_units and f.status == "located"
+                                  and kept and not still_there(f, final.scan, self.c)]
             res = {"duration_s": round(time.time() - t0, 1), "evaluations": self.evals,
+                   "resolved_by_other_fix": resolved_elsewhere,
                    "units": [{"file": u.file, "finding_ids": u.finding_ids, "backend": u.backend, "status": u.status,
                               "error": u.error, "checks": u.checks, "diff": u.diff} for u in units],
                    "after_scan": final.scan, "patch": patch}
