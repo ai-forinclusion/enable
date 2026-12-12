@@ -14,6 +14,7 @@ import json
 import re
 from pathlib import Path
 from typing import Any
+from urllib.parse import urlparse
 
 from . import REPORTS, ROOT
 from .harness import Log
@@ -83,7 +84,25 @@ def _search(src: Path, needle: str, tag: str | None = None, ci: bool = False) ->
     return list(dict.fromkeys(hits))
 
 
-def _fallback(element_html: str, src: Path) -> tuple[tuple[str, int] | None, str]:
+def _page_file(config: dict[str, Any], path: str) -> str | None:
+    """Plain HTML: the file served for this page (static_dir + page path), relative like other locations; None otherwise."""
+    if config.get("static_dir") is None:
+        return None
+    f = ROOT / config["app_dir"] / config["static_dir"] / (path.split("?")[0].lstrip("/") or "index.html")
+    return _rel(f) if f.is_file() else None
+
+
+def _html_tag(page_file: str | None) -> tuple[str, int] | None:
+    """Line of the <html> tag in this page's file: where lang and dir belong on a plain HTML page."""
+    if not page_file:
+        return None
+    for i, l in enumerate((ROOT / page_file).read_text(encoding="utf-8").splitlines(), 1):
+        if re.search(r"<html\b", l, re.I):
+            return page_file, i
+    return None
+
+
+def _fallback(element_html: str, src: Path, prefer: str | None = None) -> tuple[tuple[str, int] | None, str]:
     text = html.unescape(re.sub(r"<[^>]+>", " ", element_html)).strip()
     tag_m = re.match(r"\s*<([a-zA-Z][\w-]*)", element_html)
     tag = tag_m.group(1).lower() if tag_m else None
@@ -106,6 +125,9 @@ def _fallback(element_html: str, src: Path) -> tuple[tuple[str, int] | None, str
         hits = _search(src, needle, tag, ci)
         if len(hits) == 1:
             return hits[0], f"found by {how}"
+        same = [h for h in hits if h[0] == prefer]   # the same element on another page (FR/AR copies): keep this page's file
+        if len(same) == 1:
+            return same[0], f"found by {how} in this page's file"
         if len(hits) > 1 and not ambiguous:
             ambiguous = f"{len(hits)} matches by {how}: ambiguous"
     return None, ambiguous or "no match by text, id, class or name"
@@ -157,13 +179,18 @@ def locate(scan: dict[str, Any], config: dict[str, Any]) -> list[Finding]:
             found[f.id] = f
 
     for p in scan["pages"]:
+        page_file = _page_file(config, urlparse(p.get("url", "")).path)
         for v in p["axe"]["violations"]:
             for n in v["nodes"]:
                 loc = _from_data_src(n["data_src"], src)
                 how = "data-src"
+                if loc is None and v["rule"] in ("html-has-lang", "html-lang-valid") and _html_tag(page_file):
+                    loc, how = _html_tag(page_file), "<html> of this page's file"
                 if loc is None:
-                    loc, how = _fallback(n["html"], src)
+                    loc, how = _fallback(n["html"], src, page_file)
                 data: dict[str, Any] = {"locate": how}
+                if v["rule"] in ("html-has-lang", "html-lang-valid"):
+                    data["content_lang"] = p["lang"]["content_lang"]
                 if v["rule"] == "color-contrast" and loc:
                     c = n.get("contrast") or {}
                     data["contrast"] = c
@@ -177,11 +204,14 @@ def locate(scan: dict[str, Any], config: dict[str, Any]) -> list[Finding]:
                 add(f, p["id"])
         for i in p["lang_issues"]:
             loc = _from_data_src(i["data_src"], src)
+            how = _how(i["data_src"])
+            if loc is None and _html_tag(page_file):
+                loc, how = _html_tag(page_file), "<html> of this page's file"
             add(Finding(id=_fid_at(i["rule"], loc), rule=i["rule"], source="lang", impact=i["impact"],
                         wcag=i["wcag"], help=i["message"], data_src=i["data_src"],
                         file=loc[0] if loc else None, line=loc[1] if loc else None,
                         status="located" if loc else "needs_human", reason=None if loc else "no data-src on <main>",
-                        data={"content_lang": p["lang"]["content_lang"], "locate": _how(i["data_src"])}), p["id"])
+                        data={"content_lang": p["lang"]["content_lang"], "locate": how}), p["id"])
         for u in p["unreachable_clickables"]:
             loc = _from_data_src(u["data_src"], src)
             add(Finding(id=_fid_at("clickable-not-focusable", loc), rule="clickable-not-focusable",

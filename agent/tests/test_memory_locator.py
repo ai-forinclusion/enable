@@ -59,3 +59,20 @@ def test_fallback_finds_jsx_attribute_from_lowercased_dom(tmp_path, monkeypatch)
     (tmp_path / "app" / "page.tsx").write_text('<form>\n  <input value={cin} inputMode="numeric" maxLength={8} />\n</form>\n', encoding="utf-8")
     loc, how = locator._fallback('<input inputmode="numeric" maxlength="8" value="" data-a11y-id="x">', tmp_path / "app")
     assert loc == ("app/page.tsx", 2) and how == "found by attribute inputmode"
+
+
+def test_plain_html_prefers_page_file_and_puts_lang_on_html(tmp_path, monkeypatch):
+    from a11y_agent import locator
+    monkeypatch.setattr(locator, "ROOT", tmp_path)
+    site = tmp_path / "site"
+    site.mkdir()
+    page = '<!DOCTYPE html>\n<html>\n<body>\n<input type="text" id="nom">\n</body>\n</html>\n'
+    (site / "index.html").write_text(page, encoding="utf-8")
+    (site / "fr.html").write_text(page.replace("<html>", '<html lang="fr">'), encoding="utf-8")
+    config = {"app_dir": "site", "src_dir": "site", "static_dir": "."}
+    pf = locator._page_file(config, "/index.html")
+    assert pf == "site/index.html"
+    assert locator._fallback('<input type="text" id="nom">', site, pf) == (("site/index.html", 4), "found by id in this page's file")
+    assert locator._fallback('<input type="text" id="nom">', site)[0] is None   # without the page: ambiguous, as before
+    assert locator._html_tag(pf) == ("site/index.html", 2)
+    assert locator._page_file({"app_dir": "demo-app", "src_dir": "demo-app/src"}, "/x") is None   # React apps: unchanged

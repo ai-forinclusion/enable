@@ -212,7 +212,7 @@ def rule_edits(f: Finding, text: str) -> list[Edit] | str:
                                 why=f"Field named by its visible text « {m.group(3).strip()} »."))
                 return out
         return "no visible label next to the field: needs the LLM fixer"
-    if f.rule in ("lang-mismatch", "dir-missing"):
+    if f.rule in ("lang-mismatch", "dir-missing", "html-has-lang", "html-lang-valid"):
         m = re.search(r"<(main|body|html)\b", line)
         if not m:
             return "content root is not a <main>/<body>/<html> on this line"
