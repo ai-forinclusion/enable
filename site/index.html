@@ -459,22 +459,23 @@ html.pref-font{--body:"Atkinson Hyperlegible","IBM Plex Sans Arabic",system-ui,s
 .plan.best .btn-acc{background:#fff;color:#0b0b0f;box-shadow:none}
 @media(max-width:900px){.plans{grid-template-columns:minmax(0,1fr)}}
 </style>
+<style>.price .from{display:block;font-size:15px;font-weight:500;letter-spacing:0;margin-bottom:4px}.price{white-space:nowrap}@media(max-width:420px){.price{white-space:normal}}</style>
 <section class="band center" id="pricing" style="padding-top:0">
   <div class="wrap">
     <h2 class="reveal">Simple et transparent.</h2>
-    <p class="lede reveal" data-simple="Le test est gratuit pour un projet. Vous payez Team pour recevoir les réparations.">Scanner open source, gratuit sur un dépôt. Team pour les correctifs vérifiés.</p>
+    <p class="lede reveal" data-simple="Vous payez chaque mois. Nous réparons le code de votre site, et nous montrons la preuve.">Un abonnement mensuel, pour corriger le code à la source.</p>
     <div class="plans">
-      <div class="plan reveal"><h3>Gratuit</h3><p class="price">0 €</p><p class="muted">pour toujours</p>
-        <ul><li><svg aria-hidden="true"><use href="#i-ok"/></svg>4 personas sur chaque PR</li><li><svg aria-hidden="true"><use href="#i-ok"/></svg>Barrières localisées dans le code</li><li><svg aria-hidden="true"><use href="#i-ok"/></svg>Rapport en commentaire de PR</li><li><svg aria-hidden="true"><use href="#i-ok"/></svg>2 pages testées</li></ul>
-        <a class="btn btn-line" href="#how">Installer</a></div>
-      <div class="plan best reveal"><h3>Team <span class="pill" style="background:#5b34e0;color:#fff">Populaire</span></h3><p class="price">99 € <small>/ mois</small></p><p class="muted">par organisation</p>
-        <ul><li><svg aria-hidden="true"><use href="#i-ok"/></svg>Tout le plan Gratuit</li><li><svg aria-hidden="true"><use href="#i-ok"/></svg>PR brouillon de correctifs vérifiés</li><li><svg aria-hidden="true"><use href="#i-ok"/></svg>Auditeur visuel : alt, focus, ordre RTL</li><li><svg aria-hidden="true"><use href="#i-ok"/></svg>Brouillon de déclaration RGAA</li><li><svg aria-hidden="true"><use href="#i-ok"/></svg>20 pages, dépôts illimités</li></ul>
-        <button class="btn btn-acc" type="button" id="buy-team">Acheter Team</button></div>
-      <div class="plan reveal"><h3>Enterprise</h3><p class="price">Sur devis</p><p class="muted">selon vos dépôts</p>
-        <ul><li><svg aria-hidden="true"><use href="#i-ok"/></svg>Tout le plan Team</li><li><svg aria-hidden="true"><use href="#i-ok"/></svg>Pages illimitées</li><li><svg aria-hidden="true"><use href="#i-ok"/></svg>Sur site, votre clé de modèle IA</li><li><svg aria-hidden="true"><use href="#i-ok"/></svg>Pilote de 4 semaines</li></ul>
-        <a class="btn btn-line" href="#quote">Demander un devis</a></div>
+      <div class="plan reveal"><h3>Team</h3><p class="price"><small class="from">À partir de</small>200 TND <small>/ mois</small></p><p class="muted">Startups, PME</p>
+        <ul><li><svg aria-hidden="true"><use href="#i-ok"/></svg>4 personas sur chaque mise à jour</li><li><svg aria-hidden="true"><use href="#i-ok"/></svg>Correctifs vérifiés, proposés en PR brouillon</li><li><svg aria-hidden="true"><use href="#i-ok"/></svg>Rapport avant / après, en français</li><li><svg aria-hidden="true"><use href="#i-ok"/></svg>Brouillon de déclaration RGAA</li></ul>
+        <button class="btn btn-line" type="button" data-plan="Team">Choisir Team</button></div>
+      <div class="plan best reveal"><h3>Growth / Agency <span class="pill" style="background:#5b34e0;color:#fff">Recommandé</span></h3><p class="price"><small class="from">À partir de</small>500 TND <small>/ mois</small></p><p class="muted">ESN : plusieurs clients, marque blanche</p>
+        <ul><li><svg aria-hidden="true"><use href="#i-ok"/></svg>Tout le plan Team</li><li><svg aria-hidden="true"><use href="#i-ok"/></svg>Plusieurs clients, un seul compte</li><li><svg aria-hidden="true"><use href="#i-ok"/></svg>Rapports à votre marque</li><li><svg aria-hidden="true"><use href="#i-ok"/></svg>Statistiques par client dans l’Espace client</li></ul>
+        <button class="btn btn-acc" type="button" data-plan="Growth / Agency">Choisir Growth</button></div>
+      <div class="plan reveal"><h3>Enterprise</h3><p class="price"><small class="from">Dès</small>700 TND <small>/ mois</small></p><p class="muted">Banques, secteur public</p>
+        <ul><li><svg aria-hidden="true"><use href="#i-ok"/></svg>Tout le plan Growth</li><li><svg aria-hidden="true"><use href="#i-ok"/></svg>Installation chez vous : rien ne sort</li><li><svg aria-hidden="true"><use href="#i-ok"/></svg>Votre propre clé de modèle IA</li><li><svg aria-hidden="true"><use href="#i-ok"/></svg>Pilote de 4 semaines, audit humain sur demande</li></ul>
+        <button class="btn btn-line" type="button" data-plan="Enterprise">Choisir Enterprise</button></div>
     </div>
-    <p class="small" style="margin-top:18px">Prix hors taxes. Carte bancaire (Team) ou devis et bon de commande. Aujourd'hui les correctifs tournent dans votre CI ; notre moteur de correctifs hébergé pour Team est en préparation.</p>
+    <p class="small" style="margin-top:18px">Prix hors taxes, selon le nombre de projets et de pages. Paiement par virement ou bon de commande. Aujourd’hui les correctifs tournent dans votre CI ; la marque blanche et notre moteur de correctifs hébergé sont en préparation.</p>
   </div>
 </section>
 
@@ -504,7 +505,7 @@ pre.code{font:14px/1.7 var(--mono);background:#0b0b0f;color:#e8e8ee;padding:20px
       <div id="quote-sum" tabindex="-1"></div>
       <div class="fld"><label for="q-name">Nom et société</label><input class="in" id="q-name" name="name" autocomplete="name" required aria-describedby="q-name-e"><p class="err" id="q-name-e" hidden>Indiquez votre nom et votre société.</p></div>
       <div class="fld"><label for="q-email">E-mail</label><input class="in" id="q-email" type="email" name="email" autocomplete="email" required aria-describedby="q-email-e"><p class="err" id="q-email-e" hidden>Indiquez un e-mail au format nom@societe.tn.</p></div>
-      <div class="fld"><label for="q-plan">Offre</label><select class="in" id="q-plan" name="plan"><option>Team</option><option>Enterprise</option><option>Pilote 4 semaines</option></select></div>
+      <div class="fld"><label for="q-plan">Offre</label><select class="in" id="q-plan" name="plan"><option>Team</option><option>Growth / Agency</option><option>Enterprise</option><option>Pilote 4 semaines</option></select></div>
       <div class="fld"><label for="q-msg">Votre projet</label><textarea class="in" id="q-msg" name="message" rows="3"></textarea></div>
       <button class="btn btn-ink" type="submit">Envoyer la demande</button>
       <div id="quote-out" role="status" aria-live="polite"></div>
@@ -530,7 +531,6 @@ pre.code{font:14px/1.7 var(--mono);background:#0b0b0f;color:#e8e8ee;padding:20px
       <details><summary>Mon code est-il envoyé chez vous ?</summary><p data-simple="Non. Qally tourne chez vous. Seuls de petits morceaux de code partent vers l&#x27;IA que vous choisissez. En Enterprise, rien ne sort.">Non. L'agent tourne dans votre CI et la licence est vérifiée hors ligne par signature. Seuls les extraits nécessaires aux textes alternatifs partent vers le fournisseur d'IA que vous choisissez, avec votre clé. En Enterprise, tout reste chez vous.</p></details>
       <details><summary>L'IA modifie-t-elle mon code toute seule ?</summary><p data-simple="Non. L&#x27;IA propose seulement. Des règles l&#x27;empêchent de toucher au fonctionnement. Un deuxième robot vérifie. Un humain accepte ou refuse.">Elle propose. Des garde-fous refusent toute modification de logique, d'appel réseau ou de gestionnaire d'événement, un vérificateur séparé reconstruit et reteste l'application, et tout arrive en PR brouillon : un humain fusionne.</p></details>
       <details><summary>Quelles technologies sont prises en charge ?</summary><p data-simple="Qally teste tous les sites web. Il répare le code React et CSS. D&#x27;autres outils viendront ensuite.">Les correctifs couvrent React (JSX) et CSS. Toute application web est testée et reçoit le rapport par persona. GitLab CI et d'autres frameworks arrivent ensuite.</p></details>
-      <details><summary>Le scanner est ouvert : qu'est-ce qui empêche de le copier ?</summary><p data-simple="Rien. Tout le monde peut vérifier le test gratuit. Vous payez pour le service : réparations, mises à jour, aide.">Rien, et c'est voulu : le scanner gratuit doit être vérifiable par tous. Ce que l'on paie, c'est le service autour : correctifs vérifiés, mises à jour des règles, support, audit humain sur demande et, en Enterprise, une installation chez vous sous contrat.</p></details>
       <details><summary>Le menu « Lecture » rend-il ce site accessible ?</summary><p>Non. Il permet seulement à chacun d'ajuster l'affichage à son confort. Un tel menu ne remplace jamais un code corrigé : c'est pour cela que Qally corrige le code, et le prouve.</p></details>
       <details><summary>Pourquoi maintenant ?</summary><p data-simple="Depuis juin 2025, une loi européenne demande des sites accessibles. Les clients en Europe le demandent aussi à leurs prestataires au Maghreb.">Depuis juin 2025, l'European Accessibility Act s'applique à de nombreux services numériques vendus dans l'Union européenne. Les clients européens l'inscrivent dans leurs contrats, y compris avec leurs prestataires au Maghreb.</p></details>
     </div>
@@ -714,7 +714,7 @@ footer .logo{font-size:18px}footer .logo svg{width:24px;height:24px}
   function stagger() { if (reduced()) return; rows.filter((r) => !r.hidden).forEach((r, i) => { r.classList.remove("enter"); void r.offsetWidth; r.style.animationDelay = i * 60 + "ms"; r.classList.add("enter"); }); }
   document.querySelectorAll("[data-f]").forEach((b) => b.addEventListener("click", () => { document.querySelectorAll("[data-f]").forEach((x) => x.setAttribute("aria-pressed", String(x === b))); rows.forEach((r) => (r.hidden = b.dataset.f !== "all" && r.dataset.s !== b.dataset.f)); $("flive").textContent = rows.filter((r) => !r.hidden).length + " barrières affichées."; stagger(); }));
 
-  $("buy-team").addEventListener("click", () => { $("q-plan").value = "Team"; $("quote").scrollIntoView({ behavior: reduced() ? "auto" : "smooth" }); $("q-name").focus({ preventScroll: true }); });
+  document.querySelectorAll("[data-plan]").forEach((b) => b.addEventListener("click", () => { $("q-plan").value = b.dataset.plan; $("quote").scrollIntoView({ behavior: reduced() ? "auto" : "smooth" }); $("q-name").focus({ preventScroll: true }); }));
 
   /* Formulaires */
   function check(form, sid) {
