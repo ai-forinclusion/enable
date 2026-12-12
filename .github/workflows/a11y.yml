@@ -24,7 +24,8 @@ jobs:
     env:
       GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
-      A11Y_MODEL: ${{ vars.A11Y_MODEL || 'claude-sonnet-5-5' }}
+      GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+      A11Y_MODEL: ${{ vars.A11Y_MODEL }}
       A11Y_DATA_SRC: "1"
       CHROME_PATH: /usr/bin/google-chrome
       PR: ${{ github.event.pull_request.number || 'manual' }}

@@ -15,7 +15,7 @@ make scan       # build with data-src → vite preview :4173 → reports/scan.js
 make fix        # BUILD → PERCEIVE → LOCATE → FIX: diffs in reports/fixes/, working tree untouched
 make verify     # … → VERIFY → RETRY → REPORT: reports/pr-body.md + reports/a11y-fix.patch
 make demo       # the pitch run: full loop + persona table + timing
-make test       # babel plugin tests + 45 Python tests
+make test       # babel plugin tests + 46 Python tests
 ```
 
 ## Architecture
@@ -50,7 +50,7 @@ Design choices:
   alt text and icon names go to "needs human" until `ANTHROPIC_API_KEY` is set.
 
 ### GitHub setup
-1. Repository secret `ANTHROPIC_API_KEY` (optional variable `A11Y_MODEL`).
+1. Repository secret `ANTHROPIC_API_KEY` **or** `GEMINI_API_KEY` (Anthropic is used if both are set; optional variable `A11Y_MODEL`, Gemini default `gemini-flash-latest`).
 2. Settings → Actions → General → Workflow permissions: **Read and write**, and tick
    **Allow GitHub Actions to create and approve pull requests** (organization and repository).
    Without it, the run still pushes `a11y-fix/pr-N` and comments a compare link.
