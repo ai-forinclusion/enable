@@ -52,7 +52,7 @@ p{margin:0 0 1em}a{color:inherit}code{font-family:var(--mono)}
 .prefs-pop label{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 0;border-top:1px solid var(--line);font-size:14px;font-weight:500;cursor:pointer}
 .prefs-pop input{width:20px;height:20px;accent-color:var(--acc);flex:none}
 .prefs-pop .reset{margin-top:8px;background:none;border:0;color:var(--acc);font:600 13px var(--body);text-decoration:underline;cursor:pointer;padding:8px 0;min-height:44px}
-.links a{white-space:nowrap}
+.links a{white-space:nowrap;flex:none}
 @media(min-width:821px) and (max-width:1200px){.top nav{gap:18px}.links{gap:18px}.prefs-btn span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}.prefs-btn{width:44px;padding:0;justify-content:center}}
 .top .logo{flex:none}
 @media(max-width:480px){.top nav{gap:6px}.top .btn{padding:10px 14px;font-size:14px}}
@@ -85,7 +85,7 @@ html.pref-font{--body:"Atkinson Hyperlegible","IBM Plex Sans Arabic",system-ui,s
 .top nav{display:flex;align-items:center;gap:32px;height:72px}
 .logo{display:flex;align-items:center;gap:10px;min-height:44px;font:700 22px var(--head);letter-spacing:-.03em;text-decoration:none}
 .logo svg{width:30px;height:30px;color:var(--acc)}
-.links{display:flex;gap:28px;margin-right:auto}
+.links{display:flex;gap:24px;margin-right:auto;min-width:0}
 .links a{text-decoration:none;font-weight:500;font-size:15px;color:var(--mute);padding:12px 0;display:inline-block;min-height:44px;transition:color .2s}.links a:hover{color:var(--ink)}
 .top .btn{min-height:44px;padding:10px 20px;font-size:15px}
 .contact{font-weight:500;font-size:15px;text-decoration:none;display:inline-flex;align-items:center;min-height:44px;padding:0 6px}
@@ -119,7 +119,6 @@ html.pref-font{--body:"Atkinson Hyperlegible","IBM Plex Sans Arabic",system-ui,s
     </div>
     <button class="theme menu-btn" type="button" id="menu-btn" aria-expanded="false" aria-controls="mnav" aria-label="Menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
     <button class="theme" type="button" id="theme" aria-pressed="false" aria-label="Mode sombre"><svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg><svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></g></svg></button>
-    <a class="btn btn-ink" href="#trial">Essai gratuit</a>
   </nav>
   <div class="mnav" id="mnav" hidden><a href="#how">Fonctionnement</a><a href="#features">Fonctionnalités</a><a href="#dashboard">Tableau de bord</a><a href="#pricing">Tarifs</a><a href="#faq">FAQ</a><a href="#quote">Contact</a><a href="client.html">Espace client</a></div>
 </header>
@@ -198,7 +197,7 @@ html.pref-font{--body:"Atkinson Hyperlegible","IBM Plex Sans Arabic",system-ui,s
     <a class="badge-new" href="#features"><b>Nouveau</b>Persona attention et dyslexie<svg aria-hidden="true"><use href="#i-arrow"/></svg></a>
     <h1>Chaque pull request, testée par ceux que <em>vos tests oublient.</em></h1>
     <p class="lede" data-simple="Qally teste votre site comme une personne handicapée. Il répare ce qui est sûr. Il vous montre la preuve.">Qally fait la vraie tâche comme une personne aveugle, au clavier seul, malvoyante ou dyslexique. Il corrige les barrières sûres et ouvre une PR brouillon avec la preuve.</p>
-    <div class="cta"><a class="btn btn-acc" href="#trial">Commencer gratuitement</a><a class="btn btn-line" href="#how">Voir comment ça marche</a></div>
+    <div class="cta"><a class="btn btn-acc" href="#quote">Demander un devis</a><a class="btn btn-line" href="#how">Voir comment ça marche</a></div>
     <div class="cmd"><code id="cmd-text">uses: ai-forinclusion/enable@v1</code><button type="button" id="copy-cmd">Copier</button></div>
 
     <figure class="stage" style="margin-bottom:0" aria-labelledby="stage-cap">
@@ -306,7 +305,7 @@ html.pref-font{--body:"Atkinson Hyperlegible","IBM Plex Sans Arabic",system-ui,s
 </style>
 <section class="band" id="features" style="padding-top:0">
   <div class="wrap">
-    <div class="feat-head reveal"><h2>Des tests qui suivent vos utilisateurs.</h2><div><p>Les scanners listent des règles. Qally vérifie qu'une personne peut finir la tâche, puis prouve chaque correction.</p><a class="btn btn-ink" href="#trial">Essayer sur un dépôt</a></div></div>
+    <div class="feat-head reveal"><h2>Des tests qui suivent vos utilisateurs.</h2><div><p>Les scanners listent des règles. Qally vérifie qu'une personne peut finir la tâche, puis prouve chaque correction.</p><a class="btn btn-ink" href="#quote">Demander un devis</a></div></div>
     <div class="cards">
       <article class="fc fc-ink reveal" id="kb-card"><div class="art" aria-hidden="true"><div class="keys" id="kb"><i></i><i class="on"></i><i></i><i></i></div></div><h3>Parcours au clavier</h3><p>Chaque arrêt Tab relevé : focus visible, ordre, éléments inatteignables.</p></article>
       <article class="fc fc-acc reveal"><div class="art" aria-hidden="true"><div class="wave"><i style="height:24px"></i><i style="height:48px"></i><i style="height:70px"></i><i style="height:40px"></i><i style="height:62px"></i><i style="height:30px"></i><i style="height:54px"></i><i style="height:20px"></i></div></div><h3>Aperçu vocal</h3><p>Écoutez ce qu'entend une personne aveugle, avant et après.</p></article>
@@ -467,7 +466,7 @@ html.pref-font{--body:"Atkinson Hyperlegible","IBM Plex Sans Arabic",system-ui,s
     <div class="plans">
       <div class="plan reveal"><h3>Gratuit</h3><p class="price">0 €</p><p class="muted">pour toujours</p>
         <ul><li><svg aria-hidden="true"><use href="#i-ok"/></svg>4 personas sur chaque PR</li><li><svg aria-hidden="true"><use href="#i-ok"/></svg>Barrières localisées dans le code</li><li><svg aria-hidden="true"><use href="#i-ok"/></svg>Rapport en commentaire de PR</li><li><svg aria-hidden="true"><use href="#i-ok"/></svg>2 pages testées</li></ul>
-        <a class="btn btn-line" href="#trial">Installer</a></div>
+        <a class="btn btn-line" href="#how">Installer</a></div>
       <div class="plan best reveal"><h3>Team <span class="pill" style="background:#5b34e0;color:#fff">Populaire</span></h3><p class="price">99 € <small>/ mois</small></p><p class="muted">par organisation</p>
         <ul><li><svg aria-hidden="true"><use href="#i-ok"/></svg>Tout le plan Gratuit</li><li><svg aria-hidden="true"><use href="#i-ok"/></svg>PR brouillon de correctifs vérifiés</li><li><svg aria-hidden="true"><use href="#i-ok"/></svg>Auditeur visuel : alt, focus, ordre RTL</li><li><svg aria-hidden="true"><use href="#i-ok"/></svg>Brouillon de déclaration RGAA</li><li><svg aria-hidden="true"><use href="#i-ok"/></svg>20 pages, dépôts illimités</li></ul>
         <button class="btn btn-acc" type="button" id="buy-team">Acheter Team</button></div>
@@ -479,7 +478,7 @@ html.pref-font{--body:"Atkinson Hyperlegible","IBM Plex Sans Arabic",system-ui,s
   </div>
 </section>
 
-<!-- ESSAI + DEVIS -->
+<!-- DEVIS -->
 <style>
 .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(32px,5vw,80px);align-items:start}
 .card{background:var(--card);border:1px solid var(--line);border-radius:24px;padding:32px;display:grid;gap:18px;box-shadow:var(--shadow)}
@@ -497,29 +496,6 @@ html.pref-font{--body:"Atkinson Hyperlegible","IBM Plex Sans Arabic",system-ui,s
 pre.code{font:14px/1.7 var(--mono);background:#0b0b0f;color:#e8e8ee;padding:20px;border-radius:16px;overflow-x:auto;margin:24px 0 0}
 @media(max-width:900px){.two{grid-template-columns:minmax(0,1fr)}}
 </style>
-<section class="band" id="trial" style="background:var(--soft)">
-  <div class="wrap two">
-    <div class="reveal"><h2>Votre clé d'essai en dix secondes.</h2><p class="lede" style="margin:0" data-simple="Vous essayez Team pendant 14 jours. Vous copiez la clé dans votre projet. Après 14 jours, vous revenez à la version gratuite.">14 jours de Team. Ajoutez la clé comme secret <code>A11Y_LICENSE</code> ; à l'expiration, l'agent repasse au plan Gratuit.</p>
-<pre class="code" tabindex="0" role="region" aria-label="Exemple de workflow"># .github/workflows/a11y.yml
-on: pull_request
-jobs:
-  a11y:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: ai-forinclusion/enable@v1
-        with:
-          license: ${{ secrets.A11Y_LICENSE }}</pre></div>
-    <form class="card reveal" id="trial-form" novalidate>
-      <h3>Créer votre clé</h3>
-      <div id="trial-sum" tabindex="-1"></div>
-      <div class="fld"><label for="org">Organisation GitHub</label><p class="hint" id="org-h">Valable pour <span id="pattern">acme/*</span></p><input class="in" id="org" name="org" autocomplete="organization" required pattern="[A-Za-z0-9][A-Za-z0-9-]{0,38}" aria-describedby="org-h org-e"><p class="err" id="org-e" hidden>Indiquez le nom de l'organisation, par exemple « acme ».</p></div>
-      <div class="fld"><label for="email">E-mail professionnel</label><input class="in" id="email" type="email" name="email" autocomplete="email" required aria-describedby="email-e"><p class="err" id="email-e" hidden>Indiquez un e-mail au format nom@societe.tn.</p></div>
-      <button class="btn btn-acc" type="submit">Continuer</button>
-      <div id="trial-out" role="status" aria-live="polite"></div>
-    </form>
-  </div>
-</section>
 <section class="band" id="quote">
   <div class="wrap two">
     <div class="reveal"><h2>Un pilote de 4 semaines, sur devis.</h2><p class="lede" style="margin:0" data-simple="On teste un vrai projet pendant 4 semaines. On fixe le but ensemble avant de commencer. Vous recevez une facture.">Pour les ESN, banques et organismes publics : un projet réel, un objectif mesuré convenu à l'avance, une facture et un bon de commande.</p></div>
@@ -575,7 +551,7 @@ jobs:
   <svg class="bg" aria-hidden="true"><use href="#mark"/></svg>
   <h2 id="final-t">Votre prochaine PR, testée par tout le monde.</h2>
   <p>Une ligne dans votre workflow. La première PR corrigée en quelques minutes.</p>
-  <a class="btn" href="#trial">Commencer gratuitement</a>
+  <a class="btn" href="#quote">Demander un devis</a>
 </section>
 
 </main>
@@ -741,16 +717,12 @@ footer .logo{font-size:18px}footer .logo svg{width:24px;height:24px}
   $("buy-team").addEventListener("click", () => { $("q-plan").value = "Team"; $("quote").scrollIntoView({ behavior: reduced() ? "auto" : "smooth" }); $("q-name").focus({ preventScroll: true }); });
 
   /* Formulaires */
-  $("org").addEventListener("input", (e) => { $("pattern").textContent = (e.target.value.trim() || "acme") + "/*"; });
   function check(form, sid) {
     const bad = []; form.querySelectorAll("input[required]").forEach((i) => { const ok = i.checkValidity(); i.setAttribute("aria-invalid", String(!ok)); $(i.id + "-e").hidden = ok; if (!ok) bad.push(i); });
     const s = $(sid); if (!bad.length) { s.innerHTML = ""; return true; }
     s.innerHTML = '<div class="sum">' + (bad.length > 1 ? bad.length + " champs à corriger : " : "1 champ à corriger : ") + bad.map((i) => '<a href="#' + i.id + '">' + esc(form.querySelector('label[for="' + i.id + '"]').textContent) + "</a>").join(", ") + "</div>"; s.focus(); return false;
   }
   async function post(p, d) { const r = await fetch("/api" + p, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(d) }); const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(j.error || "Erreur " + r.status); return j; }
-  $("trial-form").addEventListener("submit", async (e) => { e.preventDefault(); const o = $("trial-out"); if (!check(e.target, "trial-sum")) { o.textContent = ""; return; }
-    if (offline) { o.innerHTML = '<div class="out">Cet aperçu n\'a pas de serveur : la clé est délivrée sur le site déployé.</div>'; return; }
-    o.textContent = "Signature de votre clé…"; try { const j = await post("/trial", { org: $("org").value.trim(), email: $("email").value.trim() }); o.innerHTML = '<div class="out"><b>Clé Team valable jusqu\'au ' + esc(j.expires) + '</b><code style="display:block;overflow-wrap:anywhere;margin-top:8px">' + esc(j.key) + "</code></div>"; } catch (err) { o.innerHTML = '<p class="err">' + esc(err.message) + "</p>"; } });
   $("quote-form").addEventListener("submit", async (e) => { e.preventDefault(); const o = $("quote-out"); if (!check(e.target, "quote-sum")) { o.textContent = ""; return; }
     if (offline) { o.innerHTML = '<div class="out">Cet aperçu n\'a pas de serveur : la demande n\'a pas été envoyée.</div>'; return; }
     try { await post("/quote", Object.fromEntries(new FormData(e.target))); o.innerHTML = '<div class="out">Demande reçue. Nous revenons vers vous par e-mail.</div>'; e.target.reset(); } catch (err) { o.innerHTML = '<p class="err">' + esc(err.message) + "</p>"; } });

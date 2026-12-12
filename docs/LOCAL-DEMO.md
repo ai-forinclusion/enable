@@ -52,7 +52,7 @@ cd /d "%USERPROFILE%\Documents\enable"
 set A11Y_LICENSE_PRIVATE_KEY=<PRIVATE>
 .venv\Scripts\python -m a11y_agent.license issue --org club-horizon --plan team --repos "club-horizon/*" --days 30
 ```
-Shortcut for the video: the "Essai gratuit" form on the site gives a 14-day key at once.
+(The free trial was removed from the site: keys are issued by us, after the quote.)
 
 ## Step 3. The client logs in
 
