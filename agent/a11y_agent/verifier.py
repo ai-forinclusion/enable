@@ -27,7 +27,7 @@ from typing import Any
 from playwright.async_api import async_playwright
 from pydantic import BaseModel, Field
 
-from . import HOME, ROOT, WINDOWS, app_env, llm, tool
+from . import HOME, REPORTS, ROOT, WINDOWS, app_env, llm, tool
 from .browser import launch
 from .fixer import apply_edits, unified
 from .harness import BudgetExceeded, Log, budget
@@ -150,8 +150,10 @@ class Server:
             raise RuntimeError(f"port {port} already in use")
         argv = serve_command(app_dir, port, config or {})
         group: dict[str, Any] = {"creationflags": subprocess.CREATE_NEW_PROCESS_GROUP} if WINDOWS else {"start_new_session": True}  # type: ignore[attr-defined]  # Windows-only
+        REPORTS.mkdir(exist_ok=True)
+        self.log = open(REPORTS / f"preview-{port}.log", "ab")   # why a preview died, if it does
         self.p = subprocess.Popen(argv, cwd=app_dir,
-                                  stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, env=app_env(), **group)
+                                  stdout=self.log, stderr=subprocess.STDOUT, env=app_env(), **group)
         for _ in range(600):   # next start / ng serve can take a while
             if _port_open(port):
                 return
@@ -170,6 +172,7 @@ class Server:
             except ProcessLookupError:
                 pass
         self.p.wait(timeout=10)
+        self.log.close()
         for _ in range(50):
             if not _port_open(self.port):
                 return
@@ -399,12 +402,21 @@ class Verifier:
         err = self.sb.build()
         if err:
             return Eval(False, "build", err)
-        server = self.sb.serve(self.port)
         try:
-            url = f"http://localhost:{self.port}"
+            server = self.sb.serve(self.port)
+        except RuntimeError as ex:
+            return Eval(False, "serve", str(ex)[:300])
+        # static_server binds 127.0.0.1; on Windows "localhost" can resolve to ::1 first
+        host = "127.0.0.1" if self.c.get("static_dir") is not None else "localhost"
+        try:
+            url = f"http://{host}:{self.port}"
             scan = await perceive(self.c, url, prefix=f"{tag}-")
             scan["walks"] = await walk_all(self.c, url)   # re-walk: the personas try the task again
             boxes = await layout_boxes(url, self.c["pages"])
+        except Exception as ex:   # the preview died or refused: these fixes are not verified, so they are dropped
+            alive = server.p.poll() is None
+            return Eval(False, "serve", f"{type(ex).__name__}: {str(ex).splitlines()[0][:200]}"
+                        f" (preview {'running' if alive else 'stopped'}; see reports/preview-{self.port}.log)")
         finally:
             server.terminate()
         before, after = signatures(self.baseline, self.c), signatures(scan, self.c)
