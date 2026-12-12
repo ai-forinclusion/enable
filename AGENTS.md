@@ -59,7 +59,7 @@ Browser: Playwright Chromium, or set `CHROME_PATH` (falls back to system Chrome/
 ## Milestones (user says "go" between each; show output at the end of each)
 - [x] M1 demo-app + data-src plugin + perceiver, `make scan`
 - [x] M2 locator + parallel per-file fixers + guardrails + memory, `make fix`
-- [ ] M3 verifier (build, rescan, layout, critic, retry loop) + reporter PR body
+- [x] M3 verifier (build, rescan, layout, critic, retry loop) + reporter PR body
 - [ ] M4 walker (3 personas) + auditor + voice preview + statement draft (RGAA + ACR)
 - [ ] M5 GitHub Action opens a real draft PR (< 90 s), README architecture, `make demo`
 

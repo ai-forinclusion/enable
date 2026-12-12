@@ -46,6 +46,7 @@ class FileFix(BaseModel):
     backend: Literal["llm", "rules"]
     findings: list[str]
     fixed: list[str] = []
+    also: dict[str, list[str]] = {}   # finding id -> other findings fixed by the same edit
     diff: str
     edits: list[Edit]
     skipped: list[dict[str, str]] = []

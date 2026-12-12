@@ -40,6 +40,15 @@ class RunState:
         self.entry(fid)["attempts"].append({"diff": diff, "exact_error": error})
         self.save()
 
+    def fail_last(self, fid: str, error: str) -> None:
+        """The verifier found the last attempt wrong: attach the exact error to it."""
+        a = self.entry(fid)["attempts"]
+        if a and a[-1]["exact_error"] is None:
+            a[-1]["exact_error"] = error
+        else:
+            a.append({"diff": "", "exact_error": error})
+        self.save()
+
     def last(self, fid: str) -> dict[str, Any] | None:
         a = self.entry(fid)["attempts"]
         return a[-1] if a else None

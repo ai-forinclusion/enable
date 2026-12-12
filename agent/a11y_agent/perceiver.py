@@ -111,11 +111,11 @@ async def tab_walk(page: Page, max_tabs: int = 40) -> list[dict[str, Any]]:
     return stops
 
 
-async def perceive_page(page: Page, base_url: str, spec: dict[str, Any]) -> dict[str, Any]:
+async def perceive_page(page: Page, base_url: str, spec: dict[str, Any], prefix: str = "") -> dict[str, Any]:
     t0 = time.time()
     url = base_url.rstrip("/") + spec["path"]
     await page.goto(url, wait_until="networkidle")
-    shot = REPORTS / f"{spec['id']}.png"
+    shot = REPORTS / f"{prefix}{spec['id']}.png"
     await page.screenshot(path=str(shot), full_page=True)
     aria = await page.locator("body").aria_snapshot()
 
@@ -152,7 +152,7 @@ async def perceive_page(page: Page, base_url: str, spec: dict[str, Any]) -> dict
     return result
 
 
-async def perceive(config: dict[str, Any], base_url: str | None = None) -> dict[str, Any]:
+async def perceive(config: dict[str, Any], base_url: str | None = None, prefix: str = "") -> dict[str, Any]:
     t0 = time.time()
     base = base_url or config["base_url"]
     async with async_playwright() as pw:
@@ -162,7 +162,7 @@ async def perceive(config: dict[str, Any], base_url: str | None = None) -> dict[
             pages = []
             for spec in config["pages"]:
                 page = await ctx.new_page()
-                pages.append(await perceive_page(page, base, spec))
+                pages.append(await perceive_page(page, base, spec, prefix))
                 await page.close()
         finally:
             await browser.close()

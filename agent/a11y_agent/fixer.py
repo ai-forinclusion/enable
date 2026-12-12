@@ -230,7 +230,7 @@ async def fix_file(file: str, findings: list[Finding], use_llm: bool, mem: RepoM
         state.record(fid, diff, None)
     final = guardrails.check(file, text, after) if kept else {"ok": False, "problems": ["no edit kept"]}
     log("file_fixed", file=file, backend=backend, edits=len(kept), rejected=len(rejected), skipped=len(skipped))
-    return FileFix(file=file, backend=backend, findings=[f.id for f in findings], fixed=fixed, diff=diff, edits=kept,
+    return FileFix(file=file, backend=backend, findings=[f.id for f in findings], fixed=fixed, also={k: v for k, v in merged.items() if k in {e.finding_id for e in kept}}, diff=diff, edits=kept,
                    skipped=skipped, guardrails={"final": final, "rejected": rejected}, error=error)
 
 

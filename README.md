@@ -4,7 +4,7 @@ GitHub Action that, on every pull request, tests a web app the way disabled user
 accessibility barriers with AI, verifies every fix independently, and opens a draft PR with evidence.
 Built for **Arabic and French**, right-to-left pages included.
 
-> Status: **M2 done** — perceiver (`make scan`), locator, per-file parallel fixers, Babel guardrails, memory (`make fix`).
+> Status: **M3 done** — `make verify`: fixers → independent verifier (worktree, build, rescan, ±4 px layout, critic) → retry → draft PR body.
 > The Node prototype that already runs on PRs lives in `legacy/node-agent/` (and on `main`).
 
 ## Quick start
@@ -13,6 +13,7 @@ Built for **Arabic and French**, right-to-left pages included.
 make setup      # npm + demo-app + Python venv (agent)
 make scan       # build with data-src → vite preview :4173 → reports/scan.json
 make fix        # BUILD → PERCEIVE → LOCATE → FIX: diffs in reports/fixes/, working tree untouched
+make verify     # … → VERIFY → RETRY → REPORT: reports/pr-body.md + reports/a11y-fix.patch
 make test       # babel plugin tests + 32 Python tests
 ```
 

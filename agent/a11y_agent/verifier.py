@@ -1,0 +1,383 @@
+"""VERIFY: a separate agent that does not trust the fixers.
+
+In a git worktree it applies the candidate diffs (git apply --check first), builds the app
+(blocking), serves it on :4174, rescans it, re-runs the Tab walk and checks the layout
+(bounding boxes of every element: block if one moved more than 4 px). An LLM critic then
+reviews each diff. A fix is KEPT only if: its violation is gone, no new violation appeared,
+the build is OK, the layout is OK and the critic is OK. Every drop carries its exact error,
+which memory.py hands back to the fixer for one retry.
+"""
+from __future__ import annotations
+
+import asyncio
+import json
+import os
+import shutil
+import signal
+import socket
+import subprocess
+import tempfile
+import time
+from collections import Counter
+from dataclasses import dataclass, field
+from pathlib import Path
+from typing import Any
+
+from pydantic import BaseModel, Field
+from playwright.async_api import async_playwright
+
+from . import REPORTS, ROOT
+from . import llm
+from .browser import launch
+from .fixer import apply_edits, unified
+from .harness import BudgetExceeded, Log, budget
+from .memory import RunState
+from .models import Edit, FileFix, Finding
+from .perceiver import perceive
+
+log = Log("verifier")
+WT = ROOT / ".a11y-tmp" / "worktree"
+LAYOUT_TOLERANCE_PX = 4
+
+JS_BOXES = """() => Array.from(document.querySelectorAll('[data-src]')).filter(el => {
+  const s = getComputedStyle(el); return s.display !== 'none' && s.visibility !== 'hidden'; })
+  .map(el => { const r = el.getBoundingClientRect();
+    return { src: el.getAttribute('data-src'), tag: el.tagName.toLowerCase(),
+             box: [r.x, r.y, r.width, r.height].map(Math.round) }; })"""
+
+
+class CriticVerdict(BaseModel):
+    approve: bool
+    risk: str = Field(pattern="^(low|medium|high)$")
+    concerns: list[str] = Field(default_factory=list, max_length=5)
+
+
+CRITIC_SYSTEM = """You review ONE accessibility fix (a unified diff) in a React + TypeScript app.
+You did not write it. Approve only if it truly fixes the stated finding for disabled users, keeps
+visible behaviour identical, and its text (alt, labels) is accurate, specific and in the page language.
+Reject vague alt text ("image", file names), ARIA where native HTML would do, or anything that could
+mislead a screen reader user."""
+
+
+@dataclass
+class Unit:
+    """The smallest thing the verifier keeps or drops: the edits for one finding (plus findings they also fix)."""
+    file: str
+    finding_ids: list[str]
+    edits: list[Edit]
+    diff: str
+    backend: str
+    checks: dict[str, Any] = field(default_factory=dict)
+    status: str = "candidate"
+    error: str | None = None
+
+
+def units_from(fixes: list[FileFix]) -> list[Unit]:
+    out = []
+    for ff in fixes:
+        if not ff.edits:
+            continue
+        before = (ROOT / ff.file).read_text(encoding="utf-8")
+        groups: dict[str, list[Edit]] = {}
+        for e in ff.edits:
+            groups.setdefault(e.finding_id, []).append(e)
+        for fid, edits in groups.items():
+            after, _ = apply_edits(before, edits)
+            ids = [fid] + ff.also.get(fid, [])  # findings fixed by the same edit travel with it
+            out.append(Unit(ff.file, ids, edits, unified(ff.file, before, after), ff.backend))
+    return out
+
+
+def _port_open(port: int) -> bool:
+    with socket.socket() as s:
+        return s.connect_ex(("127.0.0.1", port)) == 0
+
+
+class Server:
+    """`vite preview` in its own process group, so stopping it really frees the port."""
+
+    def __init__(self, app_dir: Path, port: int) -> None:
+        self.port = port
+        if _port_open(port):
+            raise RuntimeError(f"port {port} already in use")
+        vite = app_dir / "node_modules" / ".bin" / "vite"
+        self.p = subprocess.Popen([str(vite), "preview", "--port", str(port), "--strictPort"], cwd=app_dir,
+                                  stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True)
+        for _ in range(150):
+            if _port_open(port):
+                return
+            if self.p.poll() is not None:
+                break
+            time.sleep(0.1)
+        self.terminate()
+        raise RuntimeError(f"preview did not start on :{port}")
+
+    def terminate(self) -> None:
+        try:
+            os.killpg(self.p.pid, signal.SIGTERM)
+        except ProcessLookupError:
+            pass
+        self.p.wait(timeout=10)
+        for _ in range(50):
+            if not _port_open(self.port):
+                return
+            time.sleep(0.1)
+
+
+class Sandbox:
+    """A git worktree mirroring the current working tree of the app; reset before each evaluation."""
+
+    def __init__(self, config: dict[str, Any]) -> None:
+        self.c = config
+        self.app = WT / config["app_dir"]
+
+    def create(self) -> None:
+        if WT.exists():
+            subprocess.run(["git", "worktree", "remove", "--force", str(WT)], cwd=ROOT, capture_output=True)
+            shutil.rmtree(WT, ignore_errors=True)
+        subprocess.run(["git", "worktree", "prune"], cwd=ROOT, capture_output=True)
+        r = subprocess.run(["git", "worktree", "add", "--detach", str(WT), "HEAD"], cwd=ROOT, capture_output=True, text=True)
+        if r.returncode != 0:
+            raise RuntimeError(f"git worktree add failed: {r.stderr}")
+        for nm in (ROOT / "node_modules", ROOT / self.c["app_dir"] / "node_modules"):
+            link = WT / nm.relative_to(ROOT)
+            if nm.exists() and not link.exists():
+                link.symlink_to(nm, target_is_directory=True)
+
+    def reset(self) -> None:
+        """Mirror the working tree's app sources (not node_modules/dist) into the worktree."""
+        src = ROOT / self.c["app_dir"]
+        for item in src.iterdir():
+            if item.name in ("node_modules", "dist"):
+                continue
+            dst = self.app / item.name
+            if dst.is_dir() and not dst.is_symlink():
+                shutil.rmtree(dst)
+            elif dst.exists():
+                dst.unlink()
+            (shutil.copytree if item.is_dir() else shutil.copy2)(item, dst)
+
+    def apply(self, unit: Unit) -> str | None:
+        with tempfile.NamedTemporaryFile("w", suffix=".patch", delete=False, encoding="utf-8") as f:
+            f.write(unit.diff)
+        try:
+            chk = subprocess.run(["git", "apply", "--check", "--recount", f.name], cwd=WT, capture_output=True, text=True)
+            if chk.returncode != 0:
+                return "git apply --check failed: " + chk.stderr.strip()[-600:]
+            subprocess.run(["git", "apply", "--recount", f.name], cwd=WT, check=True, capture_output=True)
+            return None
+        finally:
+            os.unlink(f.name)
+
+    def build(self) -> str | None:
+        env = {**os.environ, "A11Y_DATA_SRC": "1"}
+        r = subprocess.run(["npm", "run", "build"], cwd=self.app, env=env, capture_output=True, text=True)
+        return None if r.returncode == 0 else "build failed: " + (r.stdout + r.stderr).strip()[-1500:]
+
+    def serve(self, port: int) -> "Server":
+        return Server(self.app, port)
+
+    def patch(self) -> str:
+        return subprocess.run(["git", "diff", "--", self.c["app_dir"]], cwd=WT, capture_output=True, text=True).stdout
+
+    def remove(self) -> None:
+        subprocess.run(["git", "worktree", "remove", "--force", str(WT)], cwd=ROOT, capture_output=True)
+
+
+async def layout_boxes(base_url: str, pages: list[dict[str, Any]]) -> dict[str, list[dict[str, Any]]]:
+    async with async_playwright() as pw:
+        b = await launch(pw)
+        try:
+            ctx = await b.new_context(viewport={"width": 1100, "height": 900})
+            out = {}
+            for p in pages:
+                page = await ctx.new_page()
+                await page.goto(base_url.rstrip("/") + p["path"], wait_until="networkidle")
+                out[p["id"]] = await page.evaluate(JS_BOXES)
+                await page.close()
+            return out
+        finally:
+            await b.close()
+
+
+def layout_problems(before: dict[str, list], after: dict[str, list]) -> list[str]:
+    problems = []
+    for pid, a in before.items():
+        b = after.get(pid, [])
+        if len(a) != len(b):
+            problems.append(f"{pid}: {len(a)} → {len(b)} elements")
+            continue
+        for x, y in zip(a, b):
+            d = max(abs(i - j) for i, j in zip(x["box"], y["box"]))
+            if d > LAYOUT_TOLERANCE_PX:
+                problems.append(f"{pid}: <{y['tag']}> {y['src']} moved/resized by {d}px {x['box']} → {y['box']}")
+    return problems
+
+
+def _src_file(config: dict[str, Any], data_src: str | None) -> str | None:
+    return f"{config['app_dir']}/{data_src.rpartition(':')[0]}" if data_src else None
+
+
+def signatures(scan: dict[str, Any], config: dict[str, Any]) -> Counter:
+    """What is wrong, per (rule, file or page): used to spot NEW violations."""
+    c: Counter = Counter()
+    for p in scan["pages"]:
+        for v in p["axe"]["violations"]:
+            for n in v["nodes"]:
+                c[(v["rule"], _src_file(config, n["data_src"]) or p["id"])] += 1
+        for i in p["lang_issues"]:
+            c[(i["rule"], p["id"])] += 1
+        for u in p["unreachable_clickables"]:
+            c[("clickable-not-focusable", _src_file(config, u["data_src"]) or p["id"])] += 1
+    return c
+
+
+def still_there(f: Finding, scan: dict[str, Any], config: dict[str, Any]) -> bool:
+    """Is this finding's violation still present after the fix? (same rule, same source line ±2 / same page)."""
+    target = f.data.get("element_src") or f.data_src
+    tfile, _, tline = (target or "").rpartition(":")
+    def near(ds: str | None) -> bool:
+        if not ds or not tline.isdigit():
+            return False
+        file, _, line = ds.rpartition(":")
+        return file == tfile and line.isdigit() and abs(int(line) - int(tline)) <= 2
+    for p in scan["pages"]:
+        if p["id"] not in f.pages:
+            continue
+        if f.source == "lang":
+            if any(i["rule"] == f.rule for i in p["lang_issues"]):
+                return True
+        elif f.rule == "clickable-not-focusable":
+            if any(near(u["data_src"]) for u in p["unreachable_clickables"]):
+                return True
+        elif any(v["rule"] == f.rule and any(near(n["data_src"]) for n in v["nodes"]) for v in p["axe"]["violations"]):
+            return True
+    return False
+
+
+@dataclass
+class Eval:
+    ok: bool
+    stage: str
+    error: str | None = None
+    scan: dict[str, Any] | None = None
+    new: list[str] = field(default_factory=list)
+    layout: list[str] = field(default_factory=list)
+
+
+class Verifier:
+    def __init__(self, config: dict[str, Any], findings: list[Finding], baseline: dict[str, Any], port: int = 4174) -> None:
+        self.c = config
+        self.findings = {f.id: f for f in findings}
+        self.baseline = baseline
+        self.port = port
+        self.sb = Sandbox(config)
+        self.base_boxes: dict[str, list] | None = None
+        self.evals = 0
+
+    async def evaluate(self, units: list[Unit], tag: str) -> Eval:
+        self.evals += 1
+        self.sb.reset()
+        for u in units:
+            err = self.sb.apply(u)
+            if err:
+                return Eval(False, "apply", f"{u.file}: {err}")
+        err = self.sb.build()
+        if err:
+            return Eval(False, "build", err)
+        server = self.sb.serve(self.port)
+        try:
+            url = f"http://localhost:{self.port}"
+            scan = await perceive(self.c, url, prefix=f"{tag}-")
+            boxes = await layout_boxes(url, self.c["pages"])
+        finally:
+            server.terminate()
+        before, after = signatures(self.baseline, self.c), signatures(scan, self.c)
+        new = [f"{rule} on {where}: {before[(rule, where)]} → {n}" for (rule, where), n in after.items() if n > before[(rule, where)]]
+        lay = layout_problems(self.base_boxes or {}, boxes)
+        ok = not new and not lay
+        return Eval(ok, "rescan" if new else ("layout" if lay else "ok"),
+                    "; ".join(new + lay) or None, scan, new, lay)
+
+    async def critic(self, u: Unit) -> dict[str, Any]:
+        if not llm.enabled():
+            return {"status": "not_run", "reason": "no ANTHROPIC_API_KEY"}
+        fs = [self.findings[i] for i in u.finding_ids if i in self.findings]
+        text = "\n".join(f"Finding {f.id}: {f.rule} (WCAG {', '.join(f.wcag)}) {f.help}" for f in fs)
+        try:
+            v = await llm.ask_json(CriticVerdict, CRITIC_SYSTEM,
+                                   [{"type": "text", "text": f"{text}\n\nDiff:\n{u.diff}"}], budget("critic", self.c.get("budgets")), log)
+            return {"status": "ok" if v.approve else "rejected", **v.model_dump()}
+        except (llm.LLMFailed, BudgetExceeded) as e:
+            return {"status": "failed", "reason": str(e)}
+        except Exception as e:
+            return {"status": "failed", "reason": f"{type(e).__name__}: {e}"}
+
+    async def run(self, units: list[Unit], state: RunState) -> dict[str, Any]:
+        t0 = time.time()
+        self.sb.create()
+        try:
+            self.base_boxes = await layout_boxes(self.c["base_url"], self.c["pages"])
+            # 1. Each unit on its own: apply, build, rescan, layout. Isolates who breaks what.
+            together = await self.evaluate(units, "verify-all") if units else Eval(True, "ok", scan=self.baseline)
+            if together.ok:
+                passing = list(units)
+                for u in units:
+                    u.checks.update(apply="ok", build="ok", no_new_violation="ok", layout="ok")
+            else:
+                log("all_together_failed", stage=together.stage, error=together.error)
+                passing = []
+                for u in units:
+                    e = await self.evaluate([u], "verify-one")
+                    u.checks.update(apply="ok" if e.stage != "apply" else "failed", build="ok" if e.stage not in ("apply", "build") else ("failed" if e.stage == "build" else "-"),
+                                    no_new_violation="failed" if e.new else "ok", layout="failed" if e.layout else "ok")
+                    if e.ok:
+                        passing.append(u)
+                    else:
+                        u.status, u.error = "dropped", f"{e.stage}: {e.error}"
+            # 2. Critic reviews every diff that survived, in parallel.
+            verdicts = await asyncio.gather(*(self.critic(u) for u in passing))
+            kept = []
+            for u, v in zip(passing, verdicts):
+                u.checks["critic"] = v
+                if v["status"] in ("ok", "not_run"):
+                    kept.append(u)
+                else:
+                    u.status, u.error = "dropped", f"critic: {'; '.join(v.get('concerns') or [v.get('reason', '')])}"
+            # 3. Final build with everything kept; every kept fix must make its own violation disappear.
+            final = await self.evaluate(kept, "after") if kept else Eval(True, "ok", scan=self.baseline)
+            if not final.ok:   # interaction between fixes: refuse all rather than ship something unverified
+                for u in kept:
+                    u.status, u.error = "dropped", f"combined run failed at {final.stage}: {final.error}"
+                kept, final = [], Eval(True, "ok", scan=self.baseline)
+            for u in list(kept):
+                gone = {fid: not still_there(self.findings[fid], final.scan, self.c) for fid in u.finding_ids if fid in self.findings}
+                u.checks["violation_gone"] = gone
+                if not all(gone.values()):
+                    u.status, u.error = "dropped", "violation still present after the fix: " + ", ".join(k for k, g in gone.items() if not g)
+                    kept.remove(u)
+            if any(u.status == "dropped" and "violation still present" in (u.error or "") for u in units):
+                final = await self.evaluate(kept, "after") if kept else Eval(True, "ok", scan=self.baseline)
+            for u in kept:
+                u.status = "kept"
+            patch = ""
+            if kept:
+                self.sb.reset()
+                for u in kept:
+                    self.sb.apply(u)
+                patch = self.sb.patch()
+            for u in units:
+                for fid in u.finding_ids:
+                    if u.status == "kept":
+                        state.set_status(fid, "fixed")
+                    else:
+                        state.fail_last(fid, u.error or "dropped")
+            res = {"duration_s": round(time.time() - t0, 1), "evaluations": self.evals,
+                   "units": [{"file": u.file, "finding_ids": u.finding_ids, "backend": u.backend, "status": u.status,
+                              "error": u.error, "checks": u.checks, "diff": u.diff} for u in units],
+                   "after_scan": final.scan, "patch": patch}
+            log("verified", kept=sum(u.status == "kept" for u in units), dropped=sum(u.status == "dropped" for u in units),
+                evaluations=self.evals, seconds=res["duration_s"])
+            return res
+        finally:
+            self.sb.remove()

@@ -2,8 +2,8 @@
 
 BUILD → PERCEIVE → WALK → AUDIT → LOCATE → FIX → VERIFY → (RETRY → FIX | REPORT)
 
-M2 implements BUILD, PERCEIVE, LOCATE, FIX. WALK/AUDIT (M4) and VERIFY/REPORT (M3) are
-explicit "not implemented yet" states, so the log never pretends they ran.
+WALK/AUDIT arrive in M4 and are explicit "not implemented yet" states, so the log never pretends they ran.
+RETRY sends the findings the verifier dropped back to their fixer once (previous diff + exact error).
 """
 from __future__ import annotations
 
@@ -23,6 +23,10 @@ from .fixer import fix_all
 from .harness import Log
 from .locator import locate
 from .perceiver import perceive, summary
+from .memory import RunState
+from .reporter import pr_body
+from .verifier import Server, Verifier, units_from
+from . import llm
 
 log = Log("orchestrator")
 
@@ -43,7 +47,7 @@ class Run:
         self.stop_after = stop_after
         self.skip_build = skip_build
         self.ctx: dict[str, Any] = {"timings": {}}
-        self.preview: subprocess.Popen | None = None
+        self.preview: Server | None = None
 
     # -- states ---------------------------------------------------------------------
     def build(self) -> S:
@@ -55,14 +59,10 @@ class Run:
                 return S.FAILED
         port = int(self.c["base_url"].rsplit(":", 1)[1].split("/")[0])
         if not _port_open(port):
-            self.preview = subprocess.Popen(["npx", "vite", "preview", "--port", str(port), "--strictPort"],
-                                            cwd=ROOT / self.c["app_dir"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-            for _ in range(100):
-                if _port_open(port):
-                    break
-                time.sleep(0.1)
-            else:
-                self.ctx["error"] = f"preview did not start on :{port}"
+            try:
+                self.preview = Server(ROOT / self.c["app_dir"], port)
+            except RuntimeError as e:
+                self.ctx["error"] = str(e)
                 return S.FAILED
         return S.PERCEIVE
 
@@ -88,7 +88,11 @@ class Run:
         return S.FIX
 
     def fix(self) -> S:
-        fixes = asyncio.run(fix_all(self.ctx["findings"], overrides=self.c.get("budgets")))
+        todo = self.ctx.get("retry") or self.ctx["findings"]
+        fixes = asyncio.run(fix_all(todo, overrides=self.c.get("budgets")))
+        if self.ctx.get("retry"):
+            done = {f.file for f in fixes}
+            fixes = [f for f in self.ctx["fixes"] if f.file not in done] + fixes
         self.ctx["fixes"] = fixes
         out = REPORTS / "fixes"
         out.mkdir(exist_ok=True)
@@ -99,17 +103,47 @@ class Run:
         return S.VERIFY
 
     def verify(self) -> S:
-        log("not_implemented", state="VERIFY", milestone="M3")
+        v = Verifier(self.c, self.ctx["findings"], self.ctx["scan"])
+        res = asyncio.run(v.run(units_from(self.ctx["fixes"]), RunState()))
+        res["skipped"] = {s["finding_id"]: s["reason"] for f in self.ctx["fixes"] for s in f.skipped}
+        self.ctx["verification"] = res
+        (REPORTS / "verification.json").write_text(json.dumps(res, ensure_ascii=False, indent=2), encoding="utf-8")
+        (REPORTS / "a11y-fix.patch").write_text(res["patch"], encoding="utf-8")
+        for u in res["units"]:
+            print(f"  {'KEPT   ' if u['status'] == 'kept' else 'DROPPED'} {u['file']} {','.join(u['finding_ids'])}"
+                  + (f"  ← {u['error'][:140]}" if u["error"] else ""))
+        return S.RETRY
+
+    def retry(self) -> S:
+        state = RunState()
+        fx = {f.id: f for f in self.ctx["findings"]}
+        again = []
+        for u in self.ctx["verification"]["units"]:
+            if u["status"] == "kept":
+                continue
+            for fid in u["finding_ids"]:
+                stop = state.should_stop(fid)
+                if stop:
+                    state.set_status(fid, "needs_human", stop)
+                elif fid in fx:
+                    again.append(fx[fid])
+        if again and not self.ctx.get("retried"):
+            self.ctx["retried"] = True
+            self.ctx["retry"] = again
+            log("retry", findings=[f.id for f in again])
+            return S.FIX
         return S.REPORT
 
     def report(self) -> S:
-        log("not_implemented", state="REPORT", milestone="M3")
+        body = pr_body(self.ctx["scan"], self.ctx["verification"], self.ctx["findings"],
+                       model=llm.model() if llm.enabled() else None)
+        (REPORTS / "pr-body.md").write_text(body, encoding="utf-8")
         return S.DONE
 
     # -- loop -----------------------------------------------------------------------
     def run(self) -> S:
         handlers = {S.BUILD: self.build, S.PERCEIVE: self.perceive, S.WALK: self.walk, S.AUDIT: self.audit,
-                    S.LOCATE: self.locate, S.FIX: self.fix, S.VERIFY: self.verify, S.REPORT: self.report}
+                    S.LOCATE: self.locate, S.FIX: self.fix, S.VERIFY: self.verify, S.RETRY: self.retry, S.REPORT: self.report}
         state = S.BUILD
         try:
             while state not in (S.DONE, S.FAILED):

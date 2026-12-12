@@ -2,7 +2,7 @@
 PY ?= .venv/bin/python
 export A11Y_DATA_SRC := 1
 
-.PHONY: setup build-scan scan fix test clean
+.PHONY: setup build-scan scan fix verify test clean
 
 setup:                      ## install everything (Node tooling, demo app, Python agent)
 	npm install
@@ -19,6 +19,10 @@ scan: build-scan            ## PERCEIVE: axe + ARIA snapshot + lang/dir + Tab wa
 fix:                        ## BUILD → PERCEIVE → LOCATE → FIX (diffs in reports/fixes/, working tree untouched)
 	$(PY) -m a11y_agent.orchestrator --until FIX
 	$(PY) -m a11y_agent.show_fixes
+
+verify:                     ## full loop: … FIX → VERIFY (worktree, build, :4174, rescan, layout, critic) → RETRY → REPORT
+	$(PY) -m a11y_agent.orchestrator --until REPORT
+	@echo; echo "PR body: reports/pr-body.md · patch: reports/a11y-fix.patch"
 
 test:                       ## unit + smoke tests
 	cd babel-plugin-data-src && node --test
