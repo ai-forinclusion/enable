@@ -6,3 +6,6 @@ demo-app/dist/
 reports/
 !reports/.gitkeep
 .a11y-tmp/
+
+# Local Netlify folder
+.netlify
