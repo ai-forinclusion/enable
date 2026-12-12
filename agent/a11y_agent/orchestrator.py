@@ -10,9 +10,12 @@ from __future__ import annotations
 import argparse
 import asyncio
 import json
+import os
 import subprocess
+import sys
 import time
 from enum import Enum
+from pathlib import Path
 from typing import Any
 
 from . import REPORTS, ROOT, app_env, llm, tool
@@ -181,11 +184,25 @@ class Run:
                 self.preview.terminate()
 
 
+def rerun_in(repo: Path, rest: list[str]) -> int:
+    """ROOT is fixed at import time, so run the agent again with A11Y_REPO pointing at the other project."""
+    if not (repo / "a11y.config.json").is_file():
+        print(f"{repo}: no a11y.config.json (copy the one from this repo and set app_dir, src_dir, pages)")
+        return 2
+    if subprocess.run(["git", "rev-parse", "--git-dir"], cwd=repo, capture_output=True).returncode != 0:
+        print(f"{repo}: not a git repository (fixes are tested in a git worktree)")
+        return 2
+    return subprocess.run([sys.executable, "-m", "a11y_agent.orchestrator", *rest], env={**os.environ, "A11Y_REPO": str(repo)}).returncode
+
+
 def main() -> None:
     ap = argparse.ArgumentParser(description="A11y Agent orchestrator")
     ap.add_argument("--until", default="REPORT", choices=[s.value for s in S])
     ap.add_argument("--skip-build", action="store_true")
+    ap.add_argument("--repo", help="folder of the project to check and fix (a git repo with a11y.config.json); default: this repo")
     a = ap.parse_args()
+    if a.repo and Path(a.repo).resolve() != ROOT:
+        raise SystemExit(rerun_in(Path(a.repo).resolve(), ["--until", a.until] + (["--skip-build"] if a.skip_build else [])))
     REPORTS.mkdir(exist_ok=True)
     for f in ("agent-log.jsonl", "run_state.json"):
         (REPORTS / f).unlink(missing_ok=True)

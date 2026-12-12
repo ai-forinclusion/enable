@@ -25,7 +25,7 @@ from typing import Any
 from playwright.async_api import async_playwright
 from pydantic import BaseModel, Field
 
-from . import ROOT, WINDOWS, app_env, llm, tool
+from . import HOME, ROOT, WINDOWS, app_env, llm, tool
 from .browser import launch
 from .fixer import apply_edits, unified
 from .harness import BudgetExceeded, Log, budget
@@ -35,7 +35,7 @@ from .perceiver import perceive
 from .walker import walk_all
 
 log = Log("verifier")
-WT = ROOT / ".a11y-tmp" / "worktree"
+WT = HOME / ".a11y-tmp" / "worktree"   # outside the checked repo, so it never shows up in its git status
 LAYOUT_TOLERANCE_PX = 4
 RENAMED_SIZE_TOLERANCE_PX = 12
 

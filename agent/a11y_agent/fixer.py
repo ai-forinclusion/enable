@@ -234,7 +234,8 @@ def _image_part(f: Finding) -> list[dict[str, Any]]:
     m = re.search(r'src="([^"]+)"', f.element_html)
     if not m:
         return []
-    p = ROOT / "demo-app" / "public" / m.group(1).lstrip("/")
+    app_dir = json.loads((ROOT / "a11y.config.json").read_text(encoding="utf-8"))["app_dir"]
+    p = ROOT / app_dir / "public" / m.group(1).lstrip("/")
     if not p.exists():
         return []
     if p.suffix == ".svg":
