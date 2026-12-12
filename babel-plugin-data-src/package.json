@@ -1,0 +1,9 @@
+{
+  "name": "babel-plugin-data-src",
+  "version": "1.0.0",
+  "description": "Adds data-src=\"file:line\" to every JSX element so A11y Agent can map a DOM node back to its source line",
+  "type": "module",
+  "main": "index.js",
+  "scripts": { "test": "node --test" },
+  "license": "MIT"
+}

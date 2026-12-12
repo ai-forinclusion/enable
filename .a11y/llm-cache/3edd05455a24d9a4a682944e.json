@@ -1,0 +1,5 @@
+{
+ "provider": "gemini",
+ "model": "gemini-flash-lite-latest",
+ "text": "{\"approve\": true, \"risk\": \"low\", \"concerns\": []}"
+}

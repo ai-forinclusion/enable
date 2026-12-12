@@ -1,0 +1,5 @@
+{
+ "provider": "gemini",
+ "model": "gemini-flash-lite-latest",
+ "text": "{\"approve\": false, \"risk\": \"high\", \"concerns\": [\"The page language appears to be French (based on the finding description), but the added aria-label is in Arabic ('إغلاق'), which violates the requirement for the text to be in the page language.\"]}"
+}

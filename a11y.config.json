@@ -1,0 +1,100 @@
+{
+  "app_dir": "demo-app",
+  "src_dir": "demo-app/src",
+  "base_url": "http://localhost:4173",
+  "pages": [
+    {
+      "id": "inscription",
+      "path": "/inscription",
+      "title": "Inscription universitaire",
+      "task": {
+        "goal": "S'inscrire en Faculté des sciences : nom Amira Ben Salah, CIN 09876543, puis valider et obtenir la confirmation.",
+        "success_text": "Inscription enregistrée",
+        "steps": [
+          {
+            "do": "fill",
+            "role": "textbox",
+            "name": "Nom",
+            "label": "Nom et prénom",
+            "value": "Amira Ben Salah"
+          },
+          {
+            "do": "fill",
+            "role": "textbox",
+            "name": "CIN",
+            "label": "Numéro de CIN",
+            "value": "09876543"
+          },
+          {
+            "do": "select",
+            "role": "combobox",
+            "name": "Faculté",
+            "label": "Faculté",
+            "value": "fst"
+          },
+          {
+            "do": "press",
+            "role": "button",
+            "name": "Valider",
+            "label": "Valider l'inscription"
+          }
+        ]
+      }
+    },
+    {
+      "id": "facture",
+      "path": "/facture",
+      "title": "دفع فاتورة",
+      "task": {
+        "goal": "ادفع فاتورة الكهرباء: المرجع 123456789012، المبلغ 87.450، وافق على الشروط في نافذة الشروط، ثم ادفع واحصل على التأكيد.",
+        "success_text": "تم الدفع",
+        "steps": [
+          {
+            "do": "fill",
+            "role": "textbox",
+            "name": "مرجع",
+            "label": "مرجع الفاتورة",
+            "value": "123456789012"
+          },
+          {
+            "do": "fill",
+            "role": "textbox",
+            "name": "المبلغ",
+            "label": "المبلغ",
+            "value": "87.450"
+          },
+          {
+            "do": "press",
+            "role": "button",
+            "name": "شروط",
+            "label": "اقرأ شروط الدفع"
+          },
+          {
+            "do": "check",
+            "role": "checkbox",
+            "name": "نوافق",
+            "label": "نوافق على الشروط"
+          },
+          {
+            "do": "leave_dialog"
+          },
+          {
+            "do": "press",
+            "role": "button",
+            "name": "^ادفع$",
+            "label": "ادفع"
+          }
+        ]
+      }
+    }
+  ],
+  "walker": {
+    "driver": "scripted",
+    "personas": [
+      "blind",
+      "keyboard",
+      "low_vision"
+    ],
+    "max_steps": 25
+  }
+}

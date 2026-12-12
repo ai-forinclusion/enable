@@ -1,0 +1,5 @@
+{
+ "provider": "gemini",
+ "model": "gemini-flash-lite-latest",
+ "text": "{\"edits\": [], \"skipped\": [{\"finding_id\": \"keyboard-trap-83194c8e\", \"reason\": \"Fixing the keyboard trap and escape key handling requires changing JavaScript logic and event handling which is prohibited by rules.\"}]}"
+}

@@ -1,0 +1,5 @@
+{
+ "provider": "gemini",
+ "model": "gemini-flash-lite-latest",
+ "text": "{\n  \"edits\": [\n    {\n      \"finding_id\": \"button-name-ee76ce20\",\n      \"line\": 12,\n      \"old\": \"<button type=\\\"button\\\" className=\\\"icon-btn\\\" onClick={() => alert('Aucune notification')}>\",\n      \"new\": \"<button type=\\\"button\\\" className=\\\"icon-btn\\\" aria-label=\\\"Notifications\\\" onClick={() => alert('Aucune notification')}>\",\n      \"why\": \"Add an aria-label to give the icon-only notification button a discernible name.\"\n    }\n  ],\n  \"skipped\": []\n}"
+}

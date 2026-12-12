@@ -1,0 +1,25 @@
+* { box-sizing: border-box; }
+body { margin: 0; font-family: "Segoe UI", Tahoma, Arial, sans-serif; background: #eef3f6; color: #1d2b33; }
+.topnav { display: flex; gap: 20px; padding: 12px 28px; background: #0b4f6c; }
+.topnav a { color: #fff; font-weight: 600; }
+.card { max-width: 680px; margin: 28px auto; background: #fff; border-radius: 14px; padding: 28px 32px; box-shadow: 0 6px 24px rgba(11,79,108,.12); }
+.rtl { direction: rtl; text-align: right; }
+.brand { display: flex; gap: 16px; align-items: center; margin-bottom: 18px; }
+.logo { width: 64px; height: 64px; }
+h1 { margin: 0; font-size: 24px; color: #0b4f6c; }
+.sub { margin: 4px 0 0; color: #4a6572; }
+.form { display: flex; flex-direction: column; gap: 6px; margin-top: 18px; }
+.form label, .lbl { font-weight: 600; margin-top: 10px; }
+input, select { padding: 10px 12px; font-size: 16px; border: 1.5px solid #9fb6c1; border-radius: 8px; font-family: inherit; }
+input[type=checkbox] { width: 20px; height: 20px; }
+.hint { margin: 2px 0 0; font-size: 13px; color: #b4bcc2; }
+.facture { width: 260px; margin-top: 16px; }
+.btn { align-self: flex-start; margin-top: 16px; display: inline-block; border: none; font: inherit; font-size: 17px; font-weight: 600; background: #0b4f6c; color: #fff; padding: 12px 26px; border-radius: 10px; cursor: pointer; }
+.link { align-self: flex-start; background: none; border: none; padding: 0; margin-top: 12px; color: #0b4f6c; text-decoration: underline; font: inherit; cursor: pointer; }
+.resultat { margin-top: 18px; font-size: 18px; font-weight: 600; }
+.overlay { position: fixed; inset: 0; background: rgba(0,0,0,.45); display: flex; align-items: center; justify-content: center; }
+.modal { position: relative; background: #fff; border-radius: 12px; padding: 24px 28px; width: 420px; direction: rtl; text-align: right; }
+.close { position: absolute; top: 8px; left: 12px; font: inherit; font-size: 26px; line-height: 1; background: none; border: 0; padding: 0; color: inherit; cursor: pointer; }
+.check { display: flex; gap: 10px; align-items: center; font-weight: 600; }
+:focus-visible { outline: 3px solid #f2b134; outline-offset: 2px; }
+.icon-btn { margin-inline-start: auto; background: none; border: 0; cursor: pointer; padding: 2px; }

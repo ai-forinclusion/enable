@@ -1,39 +1,92 @@
-# ♿ A11y Agent
+# ♿ A11y Agent (v2)
 
-> « Aujourd'hui, une étudiante aveugle ne peut pas s'inscrire à l'université en ligne. Après un commit, elle peut — et on le prouve. »
+[![CI](https://github.com/ai-forinclusion/enable/actions/workflows/ci.yml/badge.svg)](https://github.com/ai-forinclusion/enable/actions/workflows/ci.yml) [![A11y Agent](https://github.com/ai-forinclusion/enable/actions/workflows/a11y.yml/badge.svg)](https://github.com/ai-forinclusion/enable/actions/workflows/a11y.yml) ![ruff](https://img.shields.io/badge/lint-ruff-informational) ![mypy](https://img.shields.io/badge/types-mypy-informational)
 
-A11y Agent teste chaque pull request **comme le ferait une personne aveugle ou qui navigue au clavier**, corrige ce qui peut l'être sans risque, fait vérifier les corrections par un **second agent indépendant**, puis ouvre une PR avec les preuves avant/après. Pensé pour l'**arabe et le français**, pages RTL comprises.
+GitHub Action that, on every pull request, tests a web app the way disabled users would, fixes safe
+accessibility barriers with AI, verifies every fix independently, and opens a draft PR with evidence.
+Built for **Arabic and French**, right-to-left pages included.
 
-AI for Inclusion Hackathon, Tunis, décembre 2026 — pistes T1 (accessibilité numérique) et T4 (barrières numériques).
+> Status: **M5 done**: `.github/workflows/a11y.yml` runs on every PR and opens a draft PR with the verified fixes and evidence. `make demo` runs the full loop locally in about 60 s.
+> The Node prototype that already runs on PRs lives in `legacy/node-agent/` (and on `main`).
 
-## Comment ça marche
-
-```
-PR ouverte ──► 1. Agent de tâche ──► 2. Correcteur ──► 3. Vérificateur indépendant ──► 4. Preuves
-               clavier seul +       éditions minimes     rejoue la tâche, compare      commentaire PR, PR de
-               arbre d'accessibilité  du code source      axe, diff pixel, relit l'IA   correctifs, brouillon RGAA
-```
-
-1. **Agent de tâche** (`src/audit.mjs`) — ouvre le site dans Chromium et réalise une vraie tâche (`tasks/*.json`) en n'utilisant que ce qu'un lecteur d'écran expose (rôle + nom accessible) et les touches Tab / Entrée / Espace. Il enregistre ce que NVDA annoncerait à chaque Tab, lance axe-core et des contrôles propres à l'arabe et au français (`lang`, `dir="rtl"`, passages en français).
-2. **Correcteur** (`src/fix.mjs`) — modifie le **code source** par éditions chirurgicales (pas de reformatage) : langue et sens de lecture, champs reliés à leur étiquette visible, `<div>` cliquable → `<button>`, messages de statut `role="status"`, passages `lang="fr"`. Les textes alternatifs d'images sont rédigés en arabe et en français par un LLM (Claude, vision) et toujours marqués « à relire ».
-3. **Vérificateur** (`src/verify.mjs`) — ne fait pas confiance au correcteur : il rejoue la tâche, refuse toute régression axe, compare le rendu pixel par pixel (les voyants ne doivent rien voir changer) et juge les textes IA.
-4. **Preuves** (`src/report.mjs`, `src/rgaa.mjs`) — commentaire de PR, rapport HTML (avec « Écouter avant / après »), et **brouillon de déclaration d'accessibilité RGAA 4.1** : critères mesurés pré-remplis, critères manuels marqués pour un auditeur humain.
-
-## Lancer en local
+## Quick start
 
 ```bash
-npm install
-npx playwright install chromium     # ou CHROME_PATH=/chemin/vers/chrome
-npm run demo                        # rapport dans report/index.html
-export ANTHROPIC_API_KEY=...        # optionnel : textes alternatifs AR/FR par Claude
+make setup      # npm + demo-app + Python venv (agent)
+make scan       # build with data-src → vite preview :4173 → reports/scan.json
+make fix        # BUILD → PERCEIVE → LOCATE → FIX: diffs in reports/fixes/, working tree untouched
+make verify     # … → VERIFY → RETRY → REPORT: reports/pr-body.md + reports/a11y-fix.patch
+make demo       # the pitch run: full loop + persona table + timing
+make lint       # ruff + mypy (also in CI on every PR)
+make test       # babel plugin tests + 46 Python tests
 ```
 
-Sur le site de démo (`demo-site/`, une inscription universitaire fictive) : **0/7 étapes avant → 7/7 après**, 0,00 % de pixels modifiés.
+## Architecture
 
-## Sur GitHub
+```
+ pull_request ──► .github/workflows/a11y.yml
+                   build (data-src="file:line") ► vite preview :4173 ► orchestrator ► draft PR a11y-fix/pr-N
+                                                                      │
+ orchestrator.py: plain state machine, no LLM                         ▼
+ BUILD ► PERCEIVE ► WALK ► AUDIT ► LOCATE ► FIX ► VERIFY ─┬─► REPORT
+           │          │       │       │       │      │    └─► RETRY (max 2, same error twice = needs human) ─► FIX
+           │          │       │       │       │      └ verifier.py: git worktree ► git apply --check ► npm build
+           │          │       │       │       │         ► serve :4174 ► rescan + re-walk ► layout ±4 px ► LLM critic
+           │          │       │       │       └ fixer.py: one fixer per FILE, in parallel; unified diff;
+           │          │       │       │         guardrails.py (Babel AST before/after) rejects unsafe edits
+           │          │       │       └ locator.py: data-src ► text ► class ► id; 0 or >1 matches = needs human
+           │          │       └ auditor.py: vision LLM only for alt quality, visible focus, RTL focus order
+           │          └ walker.py: blind (ARIA only) / keyboard-only / low vision (200 %, 320 px), keys only
+           └ perceiver.py: Playwright + axe-core + ARIA snapshot + lang/dir + Tab walk
+ harness.py: per-agent budgets (time, tokens, attempts), path allowlist (demo-app/src), JSONL log
+ memory.py:  run_state.json (attempts, exact errors) · repo_memory.json (brand palette, conventions, refused fixes)
+ reporter.py / statement.py: PR body, voice preview, draft statement (RGAA + WCAG table, conformance "non déterminé")
+```
 
-`.github/workflows/a11y-agent.yml` s'exécute à chaque PR : commentaire avec preuves, PR de correctifs vers la branche de la PR, et check rouge tant que la tâche est bloquée. Configuration : `a11y-agent.config.json` (site + tâche). Secret optionnel : `ANTHROPIC_API_KEY`.
+Design choices:
+- **Deterministic spine, LLM at the edges.** The orchestrator, guardrails, success checks and verifier are code.
+  The LLM proposes (fixes, alt text, next key) and every answer is strict JSON validated by pydantic, retried once, then marked failed.
+- **The fixer never grades itself.** A fix is kept only if, in a fresh worktree, the build passes, the violation is gone,
+  nothing new appears, the layout moves ≤ 4 px, and a separate critic agrees.
+- **Honest output.** Measured numbers only. Never "compliant", "100 %" or "certified"; what was not tested says so.
+- **Works without a key.** Rules cover labels, div→button, lang/dir, contrast (nearest brand color) and status messages;
+  alt text and icon names go to "needs human" until `ANTHROPIC_API_KEY` is set.
 
-## Ce que l'outil ne prétend pas
+### Replay mode (safe live demo)
+Every AI answer is saved in `.a11y/llm-cache/` (keyed by the exact prompt). `A11Y_LLM_CACHE=replay make demo`
+replays a recorded run with no key and no network to the model; a prompt that changed is a miss and is reported as such.
+The report always says how many answers were live and how many were replayed. `A11Y_LLM_CACHE=off` disables it.
 
-Il ne remplace pas un audit : il mesure 11 critères RGAA sur 106 et l'écrit. Les choix de design (contrastes) et la pertinence des textes restent à un humain.
+### GitHub setup
+1. Repository secret `ANTHROPIC_API_KEY` **or** `GEMINI_API_KEY` (Anthropic is used if both are set; optional variable `A11Y_MODEL`, Gemini default `gemini-3.6-flash`; free tier allows about 20 calls a day per model, one run uses about 15).
+2. Settings → Actions → General → Workflow permissions: **Read and write**, and tick
+   **Allow GitHub Actions to create and approve pull requests** (organization and repository).
+   Without it, the run still pushes `a11y-fix/pr-N` and comments a compare link.
+
+## Layout
+
+| Path | What |
+|---|---|
+| `demo-app/` | React + Vite + TS. `/inscription` (FR) and `/facture` (AR, دفع فاتورة) with planted barriers |
+| `babel-plugin-data-src/` | Adds `data-src="src/…tsx:line"` to every host JSX element (scan/CI builds only, `A11Y_DATA_SRC=1`) |
+| `agent/a11y_agent/perceiver.py` | PERCEIVE: axe-core, ARIA snapshot, lang/dir checks, Tab walk, unreachable clickables, screenshot |
+| `agent/a11y_agent/orchestrator.py` | Plain state machine (no LLM): BUILD → PERCEIVE → WALK → AUDIT → LOCATE → FIX → VERIFY → REPORT |
+| `agent/a11y_agent/locator.py` | DOM node → `file:line` via `data-src`; fallback text → class → id; 0 or >1 match → needs human; contrast → CSS rule |
+| `agent/a11y_agent/fixer.py` | One fixer per file, all files in parallel. `llm` backend (strict JSON, pydantic, retry once) or `rules` backend without a key. Contrast is always math on the brand palette |
+| `agent/a11y_agent/guardrails.py` | Babel AST before/after (node). Allows attributes, div/span→button/a, CSS values. Rejects aria-hidden on focusable, role none/presentation on interactive, tabIndex>0, added/removed elements, text, handlers, imports, JS logic |
+| `agent/a11y_agent/memory.py` | `reports/run_state.json` (attempts, exact errors, max 2, same error twice → stop) and `.a11y/repo_memory.json` (palette, conventions, refused fixes) |
+| `agent/a11y_agent/harness.py` | JSONL log, per-agent budgets (time, tokens, attempts), path allowlist (`demo-app/src` only) |
+| `a11y.config.json` | App dir, base URL, pages to test |
+
+## Planted barriers (demo app)
+
+| Page | Barrier | Detected by (M1) |
+|---|---|---|
+| both | Icon-only notifications button, no accessible name (`App.tsx`) | axe `button-name` |
+| Inscription | Logo `<img>` without `alt` | axe `image-alt` |
+| Inscription | CIN input without label | axe `label` |
+| Inscription | Low-contrast help text | axe `color-contrast` |
+| Inscription | Clickable `<div>` as submit button | Tab walk: `clickable-not-focusable` |
+| Facture | Arabic content, `<html lang="fr">`, no `dir="rtl"` (RTL from CSS only) | `lang-mismatch`, `dir-missing` |
+| Facture | Bill image without `alt`, amount input without label | axe `image-alt`, `label` |
+| Facture | Terms modal traps Tab, ignores Escape, close is a `<div>` | walker (M4); planted-trap test guards it |
