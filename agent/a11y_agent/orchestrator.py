@@ -259,8 +259,14 @@ def main() -> None:
         (REPORTS / f).unlink(missing_ok=True)
     config = json.loads((ROOT / "a11y.config.json").read_text(encoding="utf-8"))
     run = Run(config, S(a.until), a.skip_build)
-    end = run.run()
-    print(f"\n{end.value} · timings {run.ctx['timings']}")
+    engine = os.environ.get("A11Y_ENGINE", "native")
+    if engine == "langgraph":            # same handlers, run by LangGraph's runtime (pip install langgraph)
+        from .graph import run_graph
+        end = run_graph(run)
+    else:
+        end = run.run()
+    log("engine", engine=engine)
+    print(f"\n{end.value} · engine {engine} · timings {run.ctx['timings']}")
     if end == S.FAILED:
         print(run.ctx.get("error"))
         raise SystemExit(1)

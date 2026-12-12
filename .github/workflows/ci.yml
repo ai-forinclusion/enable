@@ -32,7 +32,7 @@ jobs:
           npm ci --no-audit --no-fund
           (cd demo-app && npm ci --no-audit --no-fund)
           (cd site && npm ci --no-audit --no-fund)
-          pip install -q -e "agent[dev,llm]" ruff mypy
+          pip install -q -e "agent[dev,llm,graph]" ruff mypy
       - name: Lint (ruff) and types (mypy)
         run: make lint PY=$(which python)
       - name: Build the demo app (with data-src)

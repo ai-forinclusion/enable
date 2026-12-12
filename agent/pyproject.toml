@@ -8,6 +8,7 @@ dependencies = ["playwright>=1.50", "pydantic>=2.7", "pynacl>=1.5"]
 [project.optional-dependencies]
 llm = ["anthropic>=0.40"]
 dev = ["pytest>=8"]
+graph = ["langgraph>=1.0"]
 
 [build-system]
 requires = ["setuptools>=68"]
