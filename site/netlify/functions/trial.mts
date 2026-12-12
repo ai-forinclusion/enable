@@ -1,6 +1,6 @@
 // POST /api/trial {org, email} → a 14-day Team key for <org>/*. One trial per organization.
-import { getStore } from "@netlify/blobs";
 import { issue } from "../../lib/license.mts";
+import { createTrial, findTrial, type Trial } from "../../lib/db.mts";
 
 const ORG = /^[A-Za-z0-9][A-Za-z0-9-]{0,38}$/;
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -15,12 +15,16 @@ export default async (req: Request) => {
   if (!ORG.test(org)) return json(400, { error: "Nom d'organisation GitHub invalide." });
   if (!EMAIL.test(email)) return json(400, { error: "Adresse e-mail invalide." });
 
-  const store = getStore("a11y-trials");
-  const id = org.toLowerCase();
-  const prev = await store.get(id, { type: "json" }) as { key: string; expires: string; repos: string[] } | null;
-  if (prev) return json(200, { key: prev.key, expires: prev.expires, repos: prev.repos, reused: true });
+  const reused = (t: Trial) => json(200, { key: t.key, expires: t.expires, repos: t.repos, reused: true });
+  try {
+    const prev = await findTrial(org);
+    if (prev) return reused(prev);
 
-  const lic = issue(priv, org, "team", [`${org}/*`], 14);
-  await store.setJSON(id, { ...lic, email, at: new Date().toISOString() });
-  return json(200, { key: lic.key, expires: lic.expires, repos: lic.repos });
+    const lic = issue(priv, org, "team", [`${org}/*`], 14);
+    if (!(await createTrial(org, email, lic))) return reused((await findTrial(org))!);   // another request won the race
+    return json(200, { key: lic.key, expires: lic.expires, repos: lic.repos });
+  } catch (e) {
+    console.error("trial:", e);
+    return json(503, { error: "Base de données indisponible. Réessayez plus tard." });
+  }
 };

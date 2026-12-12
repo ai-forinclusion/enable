@@ -3,7 +3,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import nacl from "tweetnacl";
 import { issue, verify, covers } from "./license.mts";
-import { clean, totals } from "../netlify/functions/stats.mts";
+import { clean } from "../netlify/functions/stats.mts";
 
 const kp = nacl.sign.keyPair();
 const priv = Buffer.from(kp.secretKey.slice(0, 32)).toString("base64url");
@@ -34,6 +34,4 @@ test("stats keep numbers only, for repos the key covers", () => {
   assert.equal(run.issues, 5); assert.equal(run.pr, 7);
   assert.equal(clean({ repo: "evil/app", issues: 1 }, lic), null);
   assert.equal(clean({ repo: "acme/app", issues: -4 }, lic)!.issues, 0);
-  const t = totals([run, { ...run, repo: "acme/b", seconds: 10 }]);
-  assert.deepEqual([t.runs, t.repos, t.fixed, t.median_seconds], [2, 2, 6, 10]);
 });

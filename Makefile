@@ -34,7 +34,7 @@ lint:                       ## ruff + mypy on the agent
 
 test:                       ## unit + smoke tests
 	cd babel-plugin-data-src && node --test
-	cd site && node --test --experimental-strip-types lib/license.test.mts
+	cd site && npm test
 	./scripts/with-preview.sh $(PY) -m a11y_agent.perceiver >/dev/null
 	./scripts/with-preview.sh $(PY) -m pytest -q agent/tests
 
