@@ -13,7 +13,7 @@ import json
 import re
 import time
 from pathlib import Path
-from typing import Any
+from typing import Any, Literal
 
 from playwright.async_api import Page, async_playwright
 
@@ -111,10 +111,11 @@ async def tab_walk(page: Page, max_tabs: int = 40) -> list[dict[str, Any]]:
     return stops
 
 
-async def perceive_page(page: Page, base_url: str, spec: dict[str, Any], prefix: str = "") -> dict[str, Any]:
+async def perceive_page(page: Page, base_url: str, spec: dict[str, Any], prefix: str = "",
+                        wait: Literal["load", "domcontentloaded", "networkidle", "commit"] = "networkidle") -> dict[str, Any]:
     t0 = time.time()
     url = base_url.rstrip("/") + spec["path"]
-    await page.goto(url, wait_until="networkidle")
+    await page.goto(url, wait_until=wait)
     shot = REPORTS / f"{prefix}{spec['id']}.png"
     await page.screenshot(path=str(shot), full_page=True)
     aria = await page.locator("body").aria_snapshot()
@@ -137,7 +138,7 @@ async def perceive_page(page: Page, base_url: str, spec: dict[str, Any], prefix:
                            "wcag": wcag_from_tags(v["tags"]), "help_url": v["helpUrl"], "nodes": nodes})
 
     info = await page.evaluate(JS_LANG)
-    await page.goto(url, wait_until="networkidle")
+    await page.goto(url, wait_until=wait)
     tabs = await tab_walk(page)
     unreachable = await page.evaluate(JS_UNREACHABLE)
     result = {
