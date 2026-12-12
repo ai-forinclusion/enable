@@ -1,0 +1,32 @@
+{
+  "app_dir": ".",
+  "src_dir": ".",
+  "base_url": "http://localhost:4173",
+  "build": null,
+  "static_dir": ".",
+  "pages": [
+    {
+      "id": "accueil", "path": "/index.html", "title": "Club Horizon (FR)",
+      "task": {
+        "goal": "Rejoindre le club : nom Amira Ben Salah, e-mail amira@example.tn, puis valider.",
+        "success_text": "Inscription enregistrée",
+        "steps": [
+          {"do": "fill", "role": "textbox", "name": "Nom", "label": "Nom et prénom", "value": "Amira Ben Salah"},
+          {"do": "fill", "role": "textbox", "name": "e-mail", "label": "Adresse e-mail", "value": "amira@example.tn"},
+          {"do": "press", "role": "button", "name": "S'inscrire", "label": "S'inscrire au club"}
+        ]
+      }
+    },
+    {
+      "id": "arabe", "path": "/ar.html", "title": "نادي الأفق (AR)",
+      "task": {
+        "goal": "الانضمام إلى النادي: الاسم أميرة بن صالح ثم التسجيل.",
+        "success_text": "تم التسجيل",
+        "steps": [
+          {"do": "fill", "role": "textbox", "name": "الاسم", "label": "الاسم واللقب", "value": "أميرة بن صالح"},
+          {"do": "press", "role": "button", "name": "التسجيل", "label": "التسجيل في النادي"}
+        ]
+      }
+    }
+  ]
+}

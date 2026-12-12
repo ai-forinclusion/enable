@@ -1,0 +1,21 @@
+* { box-sizing: border-box; }
+body { margin: 0; font-family: system-ui, "Segoe UI", Tahoma, sans-serif; color: #1d2b33; background: #ffffff; line-height: 1.5; }
+a, button, input { outline: none; }
+a:focus, button:focus, input:focus { outline: none; }
+.top { background: #0b4f6c; color: #fff; padding: 12px 24px; display: flex; justify-content: space-between; align-items: center; }
+.top a { color: #fff; margin-left: 16px; text-decoration: none; }
+.brand { font-weight: 700; font-size: 20px; }
+.icons a { display: inline-flex; width: 28px; height: 28px; align-items: center; justify-content: center; }
+.icons svg { width: 20px; height: 20px; fill: #fff; }
+.hero { padding: 40px 24px; background: #f2f6f8; }
+.hero h1 { margin: 0 0 8px; font-size: 32px; }
+.muted { color: #a9b4ba; }
+.news { padding: 24px; display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
+.card { border: 1px solid #dde5ea; border-radius: 10px; padding: 16px; }
+.card .more { color: #0e6a91; }
+.join { padding: 24px; max-width: 520px; }
+.join .field { display: block; margin: 12px 0 4px; font-weight: 600; }
+.join input { width: 100%; padding: 10px 12px; border: 1.5px solid #9fb6c1; border-radius: 8px; font: inherit; }
+.join button { margin-top: 16px; padding: 10px 20px; border: 0; border-radius: 8px; background: #0b4f6c; color: #fff; font: inherit; cursor: pointer; }
+.ok { margin-top: 12px; color: #157347; font-weight: 600; }
+footer { padding: 16px 24px; border-top: 1px solid #dde5ea; }

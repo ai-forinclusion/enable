@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>نادي الأفق · نادٍ طلابي (موقع تجريبي وهمي)</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <span class="brand">نادي الأفق</span>
+  <nav>
+    <a href="ar.html">الرئيسية</a>
+    <a href="index.html">Français</a>
+    <span class="icons">
+      <a href="#facebook"><svg viewBox="0 0 24 24"><path d="M14 8h3V4h-3c-2.8 0-4 1.7-4 4v2H7v4h3v8h4v-8h3l1-4h-4V8c0-.6.4-1 1-1z"/></svg></a>
+      <a href="#recherche"><svg viewBox="0 0 24 24"><path d="M10 2a8 8 0 0 1 6.3 12.9l5.4 5.4-1.4 1.4-5.4-5.4A8 8 0 1 1 10 2zm0 2a6 6 0 1 0 0 12 6 6 0 0 0 0-12z"/></svg></a>
+    </span>
+  </nav>
+</header>
+<main>
+  <section class="hero">
+    <h1>مرحبا بكم في نادي الأفق</h1>
+    <p class="muted">ورشات وخرجات وتعاون بين الطلبة. التسجيل مفتوح للسنة الجامعية 2026–2027.</p>
+  </section>
+  <section class="join">
+    <h2>الانضمام إلى النادي</h2>
+    <form id="join" onsubmit="event.preventDefault(); document.getElementById('ok').hidden = false;">
+      <span class="field">الاسم واللقب</span>
+      <input type="text" id="nom" name="nom">
+      <button type="submit">التسجيل في النادي</button>
+      <p id="ok" class="ok" hidden>تم التسجيل</p>
+    </form>
+  </section>
+</main>
+<footer><p class="muted">نادي الأفق · موقع تجريبي وهمي أُنجز لهاكاثون AI for Inclusion.</p></footer>
+</body>
+</html>
