@@ -43,7 +43,8 @@ RENAMED_SIZE_TOLERANCE_PX = 12
 
 # Elements are keyed by data-src; an app built without it is keyed by DOM position (child indices), which a
 # div → button rename keeps and an added/removed element changes.
-JS_BOXES = """() => { const tagged = document.querySelectorAll('[data-src]');
+JS_BOXES = """() => { document.getAnimations().forEach(a => { try { a.cancel(); } catch (e) {} });   // looping motion would move boxes between two measures
+  const tagged = document.querySelectorAll('[data-src]');
   const els = tagged.length ? Array.from(tagged)
     : Array.from(document.body.querySelectorAll('*')).filter(el => !['SCRIPT', 'STYLE', 'NOSCRIPT', 'TEMPLATE'].includes(el.tagName));
   const path = el => { const p = []; for (let e = el; e && e !== document.body; e = e.parentElement)
