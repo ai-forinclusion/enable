@@ -38,7 +38,7 @@ BUILD → PERCEIVE → WALK → AUDIT → LOCATE → FIX → VERIFY → (RETRY |
   added/removed elements, visible text, handlers, imports, JS logic.
 - `verifier.py` git worktree → git apply --check → npm build → :4174 → rescan → layout (±4px) → LLM critic.
 - `memory.py` run_state (max 2 attempts, same error twice → needs human) + repo memory.
-- `harness.py` JSONL log, per-agent budgets (time, tokens, attempts), path allowlist (`demo-app/src` only).
+- `harness.py` JSONL log, per-agent budgets (time, tokens, attempts), path allowlist (`src_dir` in `a11y.config.json`, `demo-app/src` here).
 - M4: `walker.py` (LLM, keyboard-only, 25 steps max; personas blind / keyboard-only / low-vision 200% zoom
   320px), `auditor.py` (vision LLM only for alt quality, visible focus, RTL focus order). M3: `reporter.py`.
 

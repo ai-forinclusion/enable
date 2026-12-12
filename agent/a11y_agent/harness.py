@@ -2,7 +2,7 @@
 
 Every agent runs inside a Budget (wall time, LLM tokens, attempts). An agent that exceeds
 its budget stops with BudgetExceeded and the finding is marked "needs human". No agent may
-write outside ALLOWED_ROOTS (demo-app/src only).
+write outside ALLOWED_ROOTS ("src_dir" in a11y.config.json).
 """
 from __future__ import annotations
 
@@ -14,7 +14,19 @@ from typing import Any
 
 from . import REPORTS, ROOT
 
-ALLOWED_ROOTS = [ROOT / "demo-app" / "src"]
+
+def _allowed_roots(config: Path = ROOT / "a11y.config.json") -> list[Path]:
+    """The app's source folder from a11y.config.json ("src_dir"): the only place an agent may write."""
+    src = json.loads(config.read_text(encoding="utf-8")).get("src_dir") if config.exists() else None
+    if not src:
+        raise RuntimeError(f"{config}: set \"src_dir\" (the folder the agent may edit)")
+    root = (ROOT / src).resolve()
+    if not root.is_relative_to(ROOT.resolve()) or root == ROOT.resolve():
+        raise RuntimeError(f"src_dir {src!r} must be a folder inside the repository, not the repository itself")
+    return [root]
+
+
+ALLOWED_ROOTS = _allowed_roots()
 
 
 class Log:
