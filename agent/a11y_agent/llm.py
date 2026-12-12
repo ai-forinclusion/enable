@@ -206,7 +206,8 @@ async def _post_json(url: str, body: dict[str, Any], headers: dict[str, str]) ->
     import urllib.error
     import urllib.request
     req = urllib.request.Request(url, data=json.dumps(body).encode(), method="POST",
-                                 headers={"content-type": "application/json", **headers})
+                                 # Groq sits behind Cloudflare, which refuses Python's default user agent (403, error 1010)
+                                 headers={"content-type": "application/json", "user-agent": "a11y-agent/1.0", **headers})
 
     def call() -> dict[str, Any]:
         with urllib.request.urlopen(req, timeout=90) as r:
@@ -217,7 +218,8 @@ async def _post_json(url: str, body: dict[str, Any], headers: dict[str, str]) ->
                 return await asyncio.to_thread(call)
         except urllib.error.HTTPError as e:
             if e.code not in RETRY_STATUS or wait is None:
-                raise
+                detail = e.read()[:300].decode("utf-8", "replace")
+                raise LLMFailed(f"HTTP {e.code}: {detail}") from e
             ra = e.headers.get("retry-after")
             await asyncio.sleep(float(ra) if ra and ra.replace(".", "").isdigit() else wait)
     raise LLMFailed("unreachable")
