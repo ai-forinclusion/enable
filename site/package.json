@@ -2,8 +2,15 @@
   "name": "a11y-agent-site",
   "private": true,
   "type": "module",
+  "scripts": {
+    "db:migrate": "node --env-file-if-exists=.env --experimental-strip-types db/migrate.mts",
+    "test": "node --test --experimental-strip-types lib/license.test.mts lib/db.test.mts"
+  },
   "dependencies": {
-    "@netlify/blobs": "^8.1.0",
+    "@neondatabase/serverless": "^1.2.2",
     "tweetnacl": "^1.0.3"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "^0.6.3"
   }
 }
