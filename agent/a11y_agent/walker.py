@@ -51,8 +51,14 @@ JS_FOCUS = """() => { const el = document.activeElement;
            data_src: __src(el),
            dialog_src: __src(dialog) }; }"""
 
-JS_LIVE = """(text) => { const all = Array.from(document.querySelectorAll('body *')).filter(e =>
-    e.children.length === 0 ? e.textContent.includes(text) : Array.from(e.childNodes).some(n => n.nodeType === 3 && n.textContent.includes(text)));
+JS_LIVE = """(text) => {
+  // only text a person can perceive: a confirmation already in the DOM but hidden is not a success
+  const shown = e => !e.closest('[hidden],[aria-hidden="true"]') &&
+    (e.checkVisibility ? e.checkVisibility({checkVisibilityCSS: true})
+                       : e.getClientRects().length > 0 && getComputedStyle(e).visibility !== 'hidden');
+  const all = Array.from(document.querySelectorAll('body *')).filter(e =>
+    (e.children.length === 0 ? e.textContent.includes(text) : Array.from(e.childNodes).some(n => n.nodeType === 3 && n.textContent.includes(text)))
+    && shown(e));
   const el = all[0]; if (!el) return null;
   return { announced: !!el.closest('[aria-live]:not([aria-live="off"]),[role=status],[role=alert],output'),
            data_src: __src(el) }; }"""
@@ -97,6 +103,7 @@ class Walk:
         self.path: list[dict[str, Any]] = []
         self.findings: list[dict[str, Any]] = []
         self.steps = 0
+        self.blocked: str | None = None   # why the scripted walk stopped before its last step
 
     # --- observation & keys ------------------------------------------------------------
     async def focus(self) -> dict[str, Any] | None:
@@ -188,17 +195,25 @@ class Walk:
                       f"La seule sortie « {c['text']} » est un élément cliquable que le clavier n'atteint pas.", c["data_src"])
         return False
 
+    def block(self, step: dict[str, Any], why: str) -> None:
+        self.blocked = f"bloquée à l'étape « {step.get('label', step.get('name', step['do']))} » : {why}"
+
     async def scripted(self) -> None:
         for step in self.task["steps"]:
             if self.steps >= self.max_steps:
-                return
+                return self.block(step, f"limite de {self.max_steps} touches atteinte")
             if step["do"] == "leave_dialog":
                 if not await self.leave_dialog():
-                    return
+                    return self.block(step, "piège clavier, impossible de quitter la fenêtre")
                 continue
             t = await self.target(step)
-            if not t or not await self.reach(t, step):
-                return
+            if not t:
+                field = step["role"] in ("textbox", "combobox", "spinbutton", "searchbox", "checkbox", "radio")
+                return self.block(step, ("champ sans nom" if field else "élément sans nom") + " pour le lecteur d'écran"
+                                  if self.persona == "blind" else "introuvable à l'écran")
+            if not await self.reach(t, step):
+                return self.block(step, "jamais atteint avec Tab" if self.steps < self.max_steps
+                                  else f"limite de {self.max_steps} touches atteinte")
             if step["do"] == "fill":
                 await self.type(step["value"])
             elif step["do"] == "select":
@@ -266,12 +281,12 @@ class Walk:
             if driver == "llm" and self.task.get("steps"):   # AI unavailable: replay the written steps instead
                 log("walk_fallback_scripted", page=self.page_id, persona=self.persona, error=error[:200])
                 await self.page.reload(wait_until="networkidle")
-                self.steps, self.path, self.findings = 0, [], []
+                self.steps, self.path, self.findings, self.blocked = 0, [], [], None
                 driver, error, note = "scripted", None, "IA indisponible : étapes écrites rejouées"
                 await self.scripted()
         await self.page.wait_for_timeout(200)
         live = await self.page.evaluate(JS_LIVE, self.task["success_text"])
-        success = bool(live)
+        success = bool(live) and not self.blocked
         if success and self.persona == "blind" and not live["announced"]:
             self.find("status-not-announced", ["4.1.3"], "La confirmation s'affiche mais le lecteur d'écran ne l'annonce pas.",
                       live["data_src"], "serious")
@@ -285,7 +300,7 @@ class Walk:
             if overflow > 4:
                 self.find("reflow", ["1.4.10"], f"Défilement horizontal de {overflow}px à 320 px de large.", None, "serious")
         return {"page": self.page_id, "persona": self.persona, "driver": driver, "success": success,
-                "announced": bool(live and live["announced"]), "steps": self.steps, "error": error, "note": note,
+                "announced": bool(live and live["announced"]), "steps": self.steps, "error": error, "blocked": self.blocked, "note": note,
                 "duration_s": round(time.time() - t0, 2), "findings": self.findings, "distractions": distractions,
                 "spoken": [p["focus"]["announced"] for p in self.path if p.get("focus") and p["key"] in ("Tab", "Shift+Tab")],
                 "path": self.path}
@@ -349,7 +364,7 @@ def summary(walks: list[dict[str, Any]]) -> str:
     lines = []
     for w in walks:
         lines.append(f"{w['page']:<12} {w['persona']:<11} [{w['driver']}] {'✅ réussi' if w['success'] else '❌ bloqué'}"
-                     f" en {w['steps']} touches" + (f" · {w['error']}" if w["error"] else "") + (f" · {w['note']}" if w.get("note") else "")
+                     f" en {w['steps']} touches" + (f" · {w['error']}" if w["error"] else "") + (f" · {w['blocked']}" if w.get("blocked") else "") + (f" · {w['note']}" if w.get("note") else "")
                      + (f" · {len(w['distractions'])} gêne(s) de lecture/attention" if w.get("distractions") else ""))
         for f in w["findings"]:
             lines.append(f"     {f['rule']:<24} WCAG {','.join(f['wcag']):<10} {f['data_src'] or '?'} — {f['message'][:90]}")
