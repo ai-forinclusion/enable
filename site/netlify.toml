@@ -1,5 +1,6 @@
+# Only public/ is served. Never publish this folder itself: it holds .env (database password, signing keys).
 [build]
-  publish = "."
+  publish = "public"
   functions = "netlify/functions"
 
 [[redirects]]
@@ -13,8 +14,8 @@
     X-Content-Type-Options = "nosniff"
     Referrer-Policy = "strict-origin-when-cross-origin"
 
-# Local run (`npx netlify-cli dev`): serve this folder as a static site, functions on /api/*.
+# Local run (`npx netlify-cli dev`): serve public/ as a static site, functions on /api/*.
 [dev]
   framework = "#static"
-  publish = "."
+  publish = "public"
   port = 8888

@@ -34,13 +34,13 @@ Create the tables: `cd site && npm run db:migrate`
 
 ```bat
 cd /d "%USERPROFILE%\Documents\enable\site"
-npx netlify-cli dev --port 8888 --functions netlify/functions
+npx netlify-cli dev --port 8888 --functions netlify/functions --internal-disable-edge-functions
 ```
 On Windows, netlify dev may not read `site\.env` or find the functions by itself. In PowerShell, load the file
 first and pass `--functions` (you should see "Loaded function quote / stats / trial"):
 ```powershell
-Get-Content .env | ForEach-Object { if ($_ -match '^([A-Z0-9_]+)=(.*)$') { Set-Item "env:$($matches[1])" $matches[2].Trim() } }
-npx netlify-cli dev --port 8888 --functions netlify/functions
+Get-Content .env | ForEach-Object { if ($_ -match '^([A-Z0-9_]+)=(.*)$') { Set-Item "env:$($matches[1])" $matches[2].Trim().Trim('"', "'") } }
+npx netlify-cli dev --port 8888 --functions netlify/functions --internal-disable-edge-functions
 ```
 Open http://localhost:8888. The `/api/*` functions run locally and write to Neon.
 
