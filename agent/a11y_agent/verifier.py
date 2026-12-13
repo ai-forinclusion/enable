@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import asyncio
 import os
+import re
 import shlex
 import shutil
 import signal
@@ -344,17 +345,27 @@ def signatures(scan: dict[str, Any], config: dict[str, Any]) -> Counter:
     return c
 
 
+def _same_el(a: str | None, b: str | None) -> bool:
+    """Same element without data-src: same markup, or same visible text (a fix may change the tag, e.g. span -> label)."""
+    if not a or not b:
+        return False
+    text = lambda h: " ".join(re.sub(r"<[^>]+>", " ", h).split())
+    return a == b or (bool(text(a)) and text(a) == text(b))
+
+
 def still_there(f: Finding, scan: dict[str, Any], config: dict[str, Any]) -> bool:
     """Is this finding's violation still present after the fix? (same rule, same source line ±2 / same page)."""
     target = f.data.get("element_src") or f.data_src
     tfile, _, tline = (target or "").rpartition(":")
     def near(ds: str | None) -> bool:
+        if ds and target and ds == target:   # same pseudo-location (e.g. "html:<p>…" for plain HTML)
+            return True
         if not ds or not tline.isdigit():
             return False
         file, _, line = ds.rpartition(":")
         return file == tfile and line.isdigit() and abs(int(line) - int(tline)) <= 2
     if f.source == "walker":
-        return any(wf["rule"] == f.rule and (near(wf["data_src"]) or (not tline and wf["page"] in f.pages))
+        return any(wf["rule"] == f.rule and (near(wf["data_src"]) or ((not tline or not wf.get("data_src")) and wf["page"] in f.pages))
                    for w in scan.get("walks", []) for wf in w["findings"])
     for p in scan["pages"]:
         if p["id"] not in f.pages:
@@ -363,13 +374,14 @@ def still_there(f: Finding, scan: dict[str, Any], config: dict[str, Any]) -> boo
             if any(i["rule"] == f.rule for i in p["lang_issues"]):
                 return True
         elif f.source == "reading":
-            if any(r["rule"] == f.rule and (near(r["data_src"]) or not tline) for r in p.get("reading_issues", [])):
+            if any(r["rule"] == f.rule and (near(r["data_src"]) or not tline or not r.get("data_src")) for r in p.get("reading_issues", [])):
                 return True
         elif f.rule == "clickable-not-focusable":
             if any(near(u["data_src"]) for u in p["unreachable_clickables"]):
                 return True
-        elif any(v["rule"] == f.rule and any(near(n["data_src"]) for n in v["nodes"]) for v in p["axe"]["violations"]):
-            return True
+        elif any(v["rule"] == f.rule and any(near(n["data_src"]) or (not n.get("data_src") and _same_el(n.get("html"), f.element_html))
+                                             for n in v["nodes"]) for v in p["axe"]["violations"]):
+            return True   # no data-src (plain HTML): same rule on the same element markup = still there
     return False
 
 

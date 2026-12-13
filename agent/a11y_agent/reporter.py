@@ -39,6 +39,16 @@ NOT_AUTOMATED = [
 ]
 
 
+
+def _where(f: Any) -> str:
+    """Where a finding is: file:line when located, else the element's markup (cut), else its pages."""
+    if f.file:
+        return f"`{f.file}:{f.line}`"
+    html = " ".join((getattr(f, "element_html", None) or "").split())
+    if html:
+        return "`" + (html[:70] + "…" if len(html) > 70 else html).replace("`", "'") + "` (page " + ", ".join(f.pages) + ")"
+    return "page " + ", ".join(f.pages)
+
 def counts(scan: dict[str, Any]) -> dict[str, dict[str, int]]:
     out = {}
     for p in scan["pages"]:
@@ -188,7 +198,7 @@ def pr_body(before: dict[str, Any], verification: dict[str, Any], findings: list
         L += ["### ♻️ Résolus par un autre correctif", ""]
         for f in findings:
             if f.id in other:
-                L.append(f"- `{f.rule}` · `{f.file}:{f.line}` (WCAG {', '.join(f.wcag)}) — {f.help} → absent au re-parcours.")
+                L.append(f"- `{f.rule}` · {_where(f)} (WCAG {', '.join(f.wcag)}) — {f.help} → absent au re-parcours.")
         L.append("")
     needs = [f for f in findings if f.id not in fixed_ids and f.id not in other]
     L += [f"### 👤 À traiter par un humain ({len(needs)})", ""]
@@ -199,7 +209,7 @@ def pr_body(before: dict[str, Any], verification: dict[str, Any], findings: list
     skipped = verification.get("skipped", {})
     for f in needs:
         why = reason.get(f.id) or skipped.get(f.id) or f.reason or ("pas de correctif proposé" if f.id not in tried_ids else "")
-        L.append(f"- [ ] `{f.rule}` · `{f.file}:{f.line}` · WCAG {', '.join(f.wcag)} — {why}")
+        L.append(f"- [ ] `{f.rule}` · {_where(f)} · WCAG {', '.join(f.wcag)} — {why}")
     ev = os.environ.get("A11Y_EVIDENCE_URL", "").rstrip("/")   # set by CI: where reports/ is committed on the fix branch
     link = (lambda f, t: f"[{t}]({ev}/{f})") if ev else (lambda f, t: f"{t} : `reports/{f}`")
     stmt = (link("statement.md", "Brouillon de déclaration d'accessibilité (RGAA + tableau ACR)") if statement
