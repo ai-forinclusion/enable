@@ -3,8 +3,9 @@ import asyncio
 
 from playwright.async_api import async_playwright
 
+from a11y_agent import walker
 from a11y_agent.browser import SRC_HELPER, launch
-from a11y_agent.walker import Walk
+from a11y_agent.walker import Action, Walk
 
 TASK = {"goal": "S'inscrire", "success_text": "Inscription OK",
         "steps": [{"do": "fill", "role": "textbox", "name": "Nom", "label": "Nom", "value": "Amira"},
@@ -16,7 +17,7 @@ LABELED = """<main><form onsubmit="event.preventDefault(); document.getElementBy
   <label>Nom <input></label> <button>Envoyer</button></form><p id="ok" role="status"></p></main>"""
 
 
-def walk(html: str, persona: str = "blind") -> dict:
+def walk(html: str, persona: str = "blind", driver: str = "scripted", max_steps: int = 40) -> dict:
     async def go():
         async with async_playwright() as pw:
             b = await launch(pw)
@@ -25,7 +26,7 @@ def walk(html: str, persona: str = "blind") -> dict:
                 await ctx.add_init_script(SRC_HELPER)
                 page = await ctx.new_page()
                 await page.set_content(html)
-                return await Walk(page, persona, TASK, "t").run("scripted", 40)
+                return await Walk(page, persona, TASK, "t").run(driver, max_steps)
             finally:
                 await b.close()
     return asyncio.run(go())
@@ -42,3 +43,12 @@ def test_labeled_field_and_status_message_succeed():
     w = walk(LABELED)
     assert w["success"] and w["announced"] and w["error"] is None and w["blocked"] is None
     assert w["steps"] > 0
+
+
+def test_llm_driver_does_not_stop_on_hidden_confirmation(monkeypatch):
+    async def tab(*a, **kw):
+        return Action(action="tab", reason="chercher le champ Nom")
+    monkeypatch.setattr(walker.llm, "ask_json", tab)
+    w = walk(UNLABELED, driver="llm", max_steps=3)
+    assert w["steps"] == 3, "the hidden <p> must not end the walk after the first key"
+    assert not w["success"]

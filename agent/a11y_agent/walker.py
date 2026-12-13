@@ -263,7 +263,7 @@ class Walk:
                 await self.type(a.text or "")
             else:
                 await self.key({"tab": "Tab", "shift_tab": "Shift+Tab", "enter": "Enter", "space": "Space", "escape": "Escape"}[a.action], a.reason)
-            if await self.page.get_by_text(self.task["success_text"]).count():
+            if await self.page.evaluate(JS_LIVE, self.task["success_text"]):   # visible text only, as in run()
                 return
 
     # --- run --------------------------------------------------------------------------
