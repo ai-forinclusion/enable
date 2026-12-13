@@ -45,6 +45,18 @@ Your project needs `a11y.config.json` and the line-tagging plugin in `vite.confi
 Outputs: `draft-pr-url`, `agent-seconds`, `reports-dir`. The run's report is also written to the job summary.
 `.github/workflows/action-selftest.yml` runs the action on a separate copy of the demo app on every change to it.
 
+## Démo : Club Horizon
+
+A fictional student-club site in plain HTML (Arabic RTL + French), with barriers on purpose: `demos/club-site/`.
+Real run of the agent, rules only (no AI key), 4 personas:
+
+| Avant | Après l'agent | Copie entièrement corrigée |
+|---|---|---|
+| ![Avant](demos/club-site/resultats/avant.png) | ![Après l'agent](demos/club-site/resultats/apres-agent.png) | ![Copie corrigée](demos/club-site/resultats/apres-corrige.png) |
+
+- **Après l'agent**: the agent's verified fixes only ([rapport](demos/club-site/resultats/rapport.md), [patch](demos/club-site/resultats/a11y-fix.patch)). Most of them are heard, not seen: field labels, page language and direction, the success message announced to screen readers.
+- **Copie entièrement corrigée** (`demos/club-site-corrige/`): the agent's fixes, plus the items left to a human fixed by hand, plus a personal "Lecture" display menu. Measured: 0 axe violations, 8/8 persona tasks succeed.
+
 ## Architecture
 
 ```

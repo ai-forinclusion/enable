@@ -1,0 +1,62 @@
+diff --git a/site/fr.html b/site/fr.html
+index 79bf60c..9675ecf 100644
+--- a/site/fr.html
++++ b/site/fr.html
+@@ -39,12 +39,12 @@
+       <h2>Rejoindre le club</h2>
+       <div class="body">
+         <form id="join" onsubmit="event.preventDefault(); document.getElementById('ok').hidden = false;">
+-          <span class="field">Nom et prénom</span>
++          <label class="field" for="nom">Nom et prénom</label>
+           <input type="text" id="nom" name="nom">
+-          <span class="field">Adresse e-mail</span>
++          <label class="field" for="email">Adresse e-mail</label>
+           <input type="email" id="email" name="email">
+           <button type="submit">S'inscrire au club</button>
+-          <p id="ok" class="ok" hidden>Inscription enregistrée</p>
++          <p role="status" id="ok" class="ok" hidden>Inscription enregistrée</p>
+         </form>
+       </div>
+     </section>
+diff --git a/site/index.html b/site/index.html
+index 3b2acd1..400fa5c 100644
+--- a/site/index.html
++++ b/site/index.html
+@@ -1,5 +1,5 @@
+ <!DOCTYPE html>
+-<html>
++<html lang="ar" dir="rtl">
+ <head>
+ <meta charset="utf-8">
+ <meta name="viewport" content="width=device-width, initial-scale=1">
+@@ -55,12 +55,12 @@
+         <div class="join">
+           <h3>الانضمام إلى النادي</h3>
+           <form id="join" onsubmit="event.preventDefault(); document.getElementById('ok').hidden = false;">
+-            <span class="field">الاسم واللقب</span>
++            <label class="field" for="nom">الاسم واللقب</label>
+             <input type="text" id="nom" name="nom">
+-            <span class="field">البريد الإلكتروني</span>
++            <label class="field" for="email">البريد الإلكتروني</label>
+             <input type="email" id="email" name="email">
+             <button type="submit">التسجيل في النادي</button>
+-            <p id="ok" class="ok" hidden>تم التسجيل</p>
++            <p role="status" id="ok" class="ok" hidden>تم التسجيل</p>
+           </form>
+         </div>
+       </div>
+diff --git a/site/style.css b/site/style.css
+index e04c644..8484eb1 100644
+--- a/site/style.css
++++ b/site/style.css
+@@ -9,8 +9,8 @@ a { color: #0e6a91; text-decoration: none; }
+ .topbar { background: #0b4f6c; color: #fff; font-size: 14px; }
+ .topbar .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; min-height: 36px; }
+ .topbar a { display: inline-block; color: #fff; margin: 0 10px; }
+-.muted { color: #a9b4ba; }
+-.topbar .muted { color: #7fa7b8; }
++.muted { color: #4a6572; }
++.topbar .muted { color: #ffffff; }
+ .head { display: flex; flex-wrap: wrap; gap: 8px; justify-content: space-between; align-items: center; padding: 8px; }
+ .logo { display: flex; align-items: center; gap: 12px; }
+ .logo .mark { width: 52px; height: 52px; border-radius: 50%; background: #f2b134; display: grid; place-items: center; font-weight: 700; color: #0b4f6c; font-size: 22px; }
