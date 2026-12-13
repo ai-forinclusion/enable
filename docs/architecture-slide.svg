@@ -1,0 +1,92 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1920 1080" width="1920" height="1080" role="img" aria-labelledby="t d" font-family="Segoe UI, Arial, sans-serif">
+<title id="t">Architecture de Qally, version présentation</title>
+<desc id="d">À gauche, le site en trois tiers. À droite, un orchestrateur reçoit la pull request, appelle sept sous-agents et produit une PR brouillon avec preuves. Les sous-agents passent par une passerelle IA ; le vérificateur renvoie ses erreurs aux correcteurs par la mémoire partagée.</desc>
+<defs><marker id="v" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4.5" markerHeight="4.5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#5b34e0"/></marker><marker id="g" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4.5" markerHeight="4.5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#55565f"/></marker><marker id="r" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4.5" markerHeight="4.5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#c4271b"/></marker></defs><rect width="1920" height="1080" fill="#fff"/>
+<text x="60" y="78" font-size="42" font-weight="700" fill="#0b0b0f" text-anchor="start">Qally : un orchestrateur, sept sous-agents</text>
+<rect x="60" y="120" width="400" height="860" rx="20" fill="#fafafc" stroke="#d5d5dc" stroke-width="2"/>
+<text x="260" y="168" font-size="27" font-weight="700" fill="#0b0b0f" text-anchor="middle">Site Qally · 3-tiers</text>
+<rect x="90" y="200" width="340" height="170" rx="16" fill="#fff" stroke="#c9c9d1" stroke-width="2"/>
+<text x="260" y="278" font-size="28" font-weight="700" fill="#0b0b0f" text-anchor="middle">Présentation</text>
+<text x="260" y="316" font-size="23" font-weight="400" fill="#55565f" text-anchor="middle">Navigateur</text>
+<rect x="90" y="470" width="340" height="170" rx="16" fill="#fff" stroke="#c9c9d1" stroke-width="2"/>
+<text x="260" y="548" font-size="28" font-weight="700" fill="#0b0b0f" text-anchor="middle">Logique métier</text>
+<text x="260" y="586" font-size="23" font-weight="400" fill="#55565f" text-anchor="middle">Fonctions Netlify</text>
+<rect x="90" y="740" width="340" height="170" rx="16" fill="#fff" stroke="#c9c9d1" stroke-width="2"/>
+<text x="260" y="818" font-size="28" font-weight="700" fill="#0b0b0f" text-anchor="middle">Données</text>
+<text x="260" y="856" font-size="23" font-weight="400" fill="#55565f" text-anchor="middle">Neon PostgreSQL</text>
+<path d="M260 374V466" fill="none" stroke="#55565f" stroke-width="3.5" marker-end="url(#g)" marker-start="url(#g)"/>
+<path d="M260 644V736" fill="none" stroke="#55565f" stroke-width="3.5" marker-end="url(#g)" marker-start="url(#g)"/>
+<rect x="630" y="120" width="1230" height="860" rx="20" fill="#fafafc" stroke="#d5d5dc" stroke-width="2"/>
+<text x="1245" y="168" font-size="27" font-weight="700" fill="#0b0b0f" text-anchor="middle">Composante IA · dans la CI GitHub du client</text>
+<rect x="650" y="200" width="330" height="76" rx="16" fill="#fff" stroke="#c9c9d1" stroke-width="2"/>
+<text x="815" y="247" font-size="26" font-weight="700" fill="#0b0b0f" text-anchor="middle">Pull request</text>
+<rect x="1510" y="200" width="330" height="76" rx="16" fill="#fff" stroke="#c9c9d1" stroke-width="2"/>
+<text x="1675" y="247" font-size="26" font-weight="700" fill="#0b0b0f" text-anchor="middle">PR brouillon + preuves</text>
+<path d="M815 280V326" fill="none" stroke="#55565f" stroke-width="3.5" marker-end="url(#g)"/>
+<path d="M1675 330V284" fill="none" stroke="#55565f" stroke-width="3.5" marker-end="url(#g)"/>
+<rect x="650" y="330" width="1190" height="112" rx="16" fill="#17171c" stroke="#17171c" stroke-width="2"/>
+<text x="1245" y="380" font-size="32" font-weight="700" fill="#fff" text-anchor="middle">Orchestrateur</text>
+<text x="1245" y="417" font-size="23" font-weight="400" fill="#fff" text-anchor="middle">Du code, pas une IA, décide de chaque étape</text>
+<path d="M466 385H644" fill="none" stroke="#55565f" stroke-width="3.5" marker-end="url(#g)" marker-start="url(#g)" stroke-dasharray="10 8"/>
+<text x="545" y="340" font-size="20" font-weight="600" fill="#55565f" text-anchor="middle">clé de</text>
+<text x="545" y="364" font-size="20" font-weight="600" fill="#55565f" text-anchor="middle">licence</text>
+<text x="545" y="418" font-size="20" font-weight="600" fill="#55565f" text-anchor="middle">chiffres</text>
+<text x="545" y="442" font-size="20" font-weight="600" fill="#55565f" text-anchor="middle">des runs</text>
+<rect x="650" y="500" width="158" height="170" rx="14" fill="#fff" stroke="#c9c9d1" stroke-width="2"/>
+<path d="M729 448V494" fill="none" stroke="#55565f" stroke-width="3.5" marker-end="url(#g)" marker-start="url(#g)"/>
+<text x="729" y="550" font-size="23" font-weight="700" fill="#0b0b0f" text-anchor="middle">Percepteur</text>
+<text x="729" y="596" font-size="21" font-weight="400" fill="#33343b" text-anchor="middle">scanne</text>
+<text x="729" y="624" font-size="21" font-weight="400" fill="#33343b" text-anchor="middle">la page</text>
+<rect x="822" y="500" width="158" height="170" rx="14" fill="#f1edff" stroke="#5b34e0" stroke-width="2"/>
+<path d="M901 448V494" fill="none" stroke="#55565f" stroke-width="3.5" marker-end="url(#g)" marker-start="url(#g)"/>
+<text x="901" y="550" font-size="23" font-weight="700" fill="#4522bd" text-anchor="middle">Testeur</text>
+<text x="901" y="596" font-size="21" font-weight="400" fill="#33343b" text-anchor="middle">4 personas</text>
+<text x="901" y="624" font-size="21" font-weight="400" fill="#33343b" text-anchor="middle">au clavier</text>
+<rect x="994" y="500" width="158" height="170" rx="14" fill="#f1edff" stroke="#5b34e0" stroke-width="2"/>
+<path d="M1073 448V494" fill="none" stroke="#55565f" stroke-width="3.5" marker-end="url(#g)" marker-start="url(#g)"/>
+<text x="1073" y="550" font-size="23" font-weight="700" fill="#4522bd" text-anchor="middle">Auditeur</text>
+<text x="1073" y="596" font-size="21" font-weight="400" fill="#33343b" text-anchor="middle">regarde</text>
+<text x="1073" y="624" font-size="21" font-weight="400" fill="#33343b" text-anchor="middle">les images</text>
+<rect x="1166" y="500" width="158" height="170" rx="14" fill="#f1edff" stroke="#5b34e0" stroke-width="2"/>
+<path d="M1245 448V494" fill="none" stroke="#55565f" stroke-width="3.5" marker-end="url(#g)" marker-start="url(#g)"/>
+<text x="1245" y="550" font-size="23" font-weight="700" fill="#4522bd" text-anchor="middle">Localisateur</text>
+<text x="1245" y="596" font-size="21" font-weight="400" fill="#33343b" text-anchor="middle">trouve fichier</text>
+<text x="1245" y="624" font-size="21" font-weight="400" fill="#33343b" text-anchor="middle">et ligne</text>
+<rect x="1338" y="500" width="158" height="170" rx="14" fill="#f1edff" stroke="#5b34e0" stroke-width="2"/>
+<path d="M1417 448V494" fill="none" stroke="#55565f" stroke-width="3.5" marker-end="url(#g)" marker-start="url(#g)"/>
+<text x="1417" y="550" font-size="23" font-weight="700" fill="#4522bd" text-anchor="middle">Correcteurs</text>
+<text x="1417" y="596" font-size="21" font-weight="400" fill="#33343b" text-anchor="middle">un par fichier,</text>
+<text x="1417" y="624" font-size="21" font-weight="400" fill="#33343b" text-anchor="middle">en parallèle</text>
+<rect x="1510" y="500" width="158" height="170" rx="14" fill="#f1edff" stroke="#5b34e0" stroke-width="2"/>
+<path d="M1589 448V494" fill="none" stroke="#55565f" stroke-width="3.5" marker-end="url(#g)" marker-start="url(#g)"/>
+<text x="1589" y="550" font-size="23" font-weight="700" fill="#4522bd" text-anchor="middle">Vérificateur</text>
+<text x="1589" y="596" font-size="21" font-weight="400" fill="#33343b" text-anchor="middle">reconstruit</text>
+<text x="1589" y="624" font-size="21" font-weight="400" fill="#33343b" text-anchor="middle">et reteste</text>
+<rect x="1682" y="500" width="158" height="170" rx="14" fill="#f1edff" stroke="#5b34e0" stroke-width="2"/>
+<path d="M1761 448V494" fill="none" stroke="#55565f" stroke-width="3.5" marker-end="url(#g)" marker-start="url(#g)"/>
+<text x="1761" y="550" font-size="23" font-weight="700" fill="#4522bd" text-anchor="middle">Rapporteur</text>
+<text x="1761" y="596" font-size="21" font-weight="400" fill="#33343b" text-anchor="middle">rédige</text>
+<text x="1761" y="624" font-size="21" font-weight="400" fill="#33343b" text-anchor="middle">les preuves</text>
+<path d="M863 672V722" fill="none" stroke="#5b34e0" stroke-width="3.5"/>
+<path d="M1035 672V722" fill="none" stroke="#5b34e0" stroke-width="3.5"/>
+<path d="M1207 672V722" fill="none" stroke="#5b34e0" stroke-width="3.5"/>
+<path d="M1379 672V722" fill="none" stroke="#5b34e0" stroke-width="3.5"/>
+<path d="M1551 672V722" fill="none" stroke="#5b34e0" stroke-width="3.5"/>
+<path d="M1723 672V722" fill="none" stroke="#5b34e0" stroke-width="3.5"/>
+<path d="M1723 722H830V794" fill="none" stroke="#5b34e0" stroke-width="3.5" marker-end="url(#v)"/>
+<path d="M1623 672V794" fill="none" stroke="#c4271b" stroke-width="3.5" marker-end="url(#r)"/>
+<path d="M1451 798V676" fill="none" stroke="#c4271b" stroke-width="3.5" marker-end="url(#r)"/>
+<text x="1537.0" y="768" font-size="21" font-weight="700" fill="#c4271b" text-anchor="middle">erreur exacte</text>
+<rect x="650" y="800" width="620" height="150" rx="16" fill="#f1edff" stroke="#5b34e0" stroke-width="2"/>
+<text x="960" y="862" font-size="28" font-weight="700" fill="#4522bd" text-anchor="middle">Passerelle IA</text>
+<text x="960" y="902" font-size="23" font-weight="400" fill="#0b0b0f" text-anchor="middle">Claude, Groq ou Gemini · réponses validées</text>
+<rect x="1310" y="800" width="530" height="150" rx="16" fill="#fff" stroke="#c9c9d1" stroke-width="2"/>
+<text x="1575" y="862" font-size="28" font-weight="700" fill="#0b0b0f" text-anchor="middle">Mémoire partagée</text>
+<text x="1575" y="902" font-size="23" font-weight="400" fill="#55565f" text-anchor="middle">essais, erreurs, palette de marque</text>
+<path d="M60 1028h44" stroke="#5b34e0" stroke-width="5"/>
+<text x="118" y="1036" font-size="22" font-weight="400" fill="#55565f" text-anchor="start">Appel possible à l’IA</text>
+<path d="M390 1028h44" stroke="#c4271b" stroke-width="5"/>
+<text x="448" y="1036" font-size="22" font-weight="400" fill="#55565f" text-anchor="start">Retour d’erreur, un second essai</text>
+<path d="M820 1028h44" stroke="#55565f" stroke-width="5"/>
+<text x="878" y="1036" font-size="22" font-weight="400" fill="#55565f" text-anchor="start">Échange de données sans IA</text>
+</svg>

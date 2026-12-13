@@ -1,15 +1,13 @@
 # A11y Agent — context for AI assistants and teammates
 
 AI for Inclusion hackathon (Tunis, Paris Dauphine Tunis · EY · UNDP), Dec 11–13 2026.
-**Code freeze: Sunday Dec 13, 11:00 (UTC+1).** Pitch 5 min + 4 min Q&A. Projects must be built on site:
-make real commits, never rewrite history.
+Projects must be built on site: make real commits, never rewrite history.
 
 ## Product
 A GitHub Action that, on every pull request, tests a web app the way disabled users would, fixes safe
 accessibility barriers with AI, verifies every fix independently, and opens a **draft** PR with evidence.
 Edge vs existing scanners: persona task-completion testing, Arabic/French + RTL, a verifier separate from
-the fixers, coded guardrails. Pitch line: "A blind student cannot register at university online today.
-After one commit, she can, and we prove it."
+the fixers, coded guardrails.
 
 ## Honesty rules (non-negotiable)
 - Never print "compliant", "conforme", "100%" or "certified". Report measured numbers only.
@@ -26,7 +24,7 @@ After one commit, she can, and we prove it."
 | `.a11y/repo_memory.json` | Brand palette, conventions, refused fixes |
 | `reports/` | Generated: scan.json, findings.json, fix.json, fixes/*.diff, run_state.json, agent-log.jsonl |
 | `regard/` | Regard browser extension (B2C, Manifest V3, no build step). Separate from the agent; linked by `site/netlify/functions/regard.mts` |
-| `legacy/node-agent/` | v1 Node prototype (still live on `main`); fallback demo only |
+| `site/` | Netlify site: `public/` (only folder served), API functions, Neon schema |
 
 ## Pipeline (orchestrator.py, plain state machine, no LLM decides flow)
 BUILD → PERCEIVE → WALK → AUDIT → LOCATE → FIX → VERIFY → (RETRY | REPORT)
@@ -58,7 +56,7 @@ make test    # babel plugin tests + Python tests (needs no API key)
 ```
 Browser: Playwright Chromium, or set `CHROME_PATH` (falls back to system Chrome/Edge).
 
-## Milestones (user says "go" between each; show output at the end of each)
+## Milestones
 - [x] M1 demo-app + data-src plugin + perceiver, `make scan`
 - [x] M2 locator + parallel per-file fixers + guardrails + memory, `make fix`
 - [x] M3 verifier (build, rescan, layout, critic, retry loop) + reporter PR body
@@ -66,11 +64,10 @@ Browser: Playwright Chromium, or set `CHROME_PATH` (falls back to system Chrome/
 - [x] M5 GitHub Action opens a real draft PR (< 90 s), README architecture, `make demo`
 
 ## Conventions
-- Branch `v2` is the rebuild; `main` keeps the working v1 demo until v2 is better.
 - Commit small, real, timestamped commits. No force-push, no history rewrite.
-- Repo: github.com/ai-forinclusion/enable (private).
+- Repo: github.com/ai-forinclusion/enable.
 
-## Claude cost controls (user has a $10 API budget)
+## Claude cost controls
 - `llm.ask_json(..., tier=)`: "cheap" = Haiku 5.5 (walker steps, simplifier, Amira), "smart" = Sonnet 5.5 (fixer, critic, auditor).
 - System prompt cached (`cache_control`), thinking off, hard cap per run `A11Y_MAX_USD` (default 0.40 $): past it, rules only.
 - Every live answer is recorded in `.a11y/llm-cache`; rehearse with `A11Y_LLM_CACHE=replay make demo` ($0).
