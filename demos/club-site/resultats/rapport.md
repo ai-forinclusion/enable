@@ -1,6 +1,6 @@
 ## ♿ A11y Agent — correctifs d'accessibilité vérifiés
 
-**11 problème(s) corrigé(s) et vérifié(s)** sur 23 détecté(s) automatiquement · 12 laissé(s) à un humain · vérification en 24.4 s (2 build(s) + re-scan).
+**12 problème(s) corrigé(s) et vérifié(s)** sur 27 détecté(s) automatiquement · 15 laissé(s) à un humain · vérification en 24.1 s (2 build(s) + re-scan).
 
 > Ces chiffres ne mesurent que ce que les outils automatiques savent tester. Conformité : **non déterminée, audit complet requis.**
 
@@ -9,7 +9,7 @@
 | Page | Erreurs axe | dont critiques | Langue / sens | Cliquables hors clavier | Arrêts Tab |
 |---|---|---|---|---|---|
 | `accueil` | 7 → **4** ✅ | 5 → **3** ✅ | 2 → **0** ✅ | 0 → **0** | 40 → **40** |
-| `francais` | 8 → **3** ✅ | 4 → **2** ✅ | 0 → **0** | 0 → **0** | 22 → **22** |
+| `francais` | 14 → **8** ✅ | 4 → **2** ✅ | 0 → **0** | 0 → **0** | 22 → **22** |
 
 ### 🧑‍🦯 La vraie tâche, par persona (clavier seul)
 
@@ -28,7 +28,7 @@ _Pilote des parcours : scripted (rejeu déterministe des étapes, sans LLM). La 
 
 ### 🎯 Priorités pour l'utilisateur
 
-**2 bloquant(s)** · 14 gênant(s) · 5 mineur(s) — « bloquant » = un parcours de persona a échoué dessus (mesuré).
+**2 bloquant(s)** · 18 gênant(s) · 5 mineur(s) — « bloquant » = un parcours de persona a échoué dessus (mesuré).
 
 | # | Niveau | Problème | Où | Pourquoi ça compte |
 |---|---|---|---|---|
@@ -43,7 +43,7 @@ _Pilote des parcours : scripted (rejeu déterministe des étapes, sans LLM). La 
 
 _Niveaux mesurés par les parcours ; ordre par règles, sans IA._
 
-### ✅ Correctifs gardés (9)
+### ✅ Correctifs gardés (10)
 
 #### `site/index.html` — dir-missing, html-has-lang, lang-mismatch
 - **Qui était bloqué :** <html> element must have a lang attribute
@@ -121,6 +121,26 @@ _Niveaux mesurés par les parcours ; ordre par règles, sans IA._
  .head { display: flex; flex-wrap: wrap; gap: 8px; justify-content: space-between; align-items: center; padding: 8px; }
  .logo { display: flex; align-items: center; gap: 12px; }
  .logo .mark { width: 52px; height: 52px; border-radius: 50%; background: #f2b134; display: grid; place-items: center; font-weight: 700; color: #0b4f6c; font-size: 22px; }
+```
+
+#### `site/style.css` — color-contrast
+- **Qui était bloqué :** Personne malvoyante : texte trop pâle pour être lu
+- **WCAG :** 1.4.3 Contraste (minimum) · pages : francais
+- **Preuve :** avant, `color-contrast` sur `site/fr.html:18` ; après re-scan : `color-contrast-4feb4b53` absent ✅
+- **Vérifications :** build ok · aucune nouvelle erreur ok · mise en page ±4 px ok · critique IA ⚠️ indisponible (replay: no recorded answer (95de08501dbec0f06830a11a)), correctif par règle gardé sur les seules mesures · correcteur `rules`
+
+```diff
+--- a/site/style.css
++++ b/site/style.css
+@@ -15,7 +15,7 @@
+ .logo { display: flex; align-items: center; gap: 12px; }
+ .logo .mark { width: 52px; height: 52px; border-radius: 50%; background: #f2b134; display: grid; place-items: center; font-weight: 700; color: #0b4f6c; font-size: 22px; }
+ .logo .name { margin: 0; font-size: 22px; font-weight: 700; color: #0b4f6c; line-height: 1.2; }
+-.archive { background: #8fc1ab; color: #e8f3ee; padding: 6px 12px; border-radius: 4px; font-weight: 700; }
++.archive { background: #8fc1ab; color: #1d2b33; padding: 6px 12px; border-radius: 4px; font-weight: 700; }
+ .tools { background: #eef3f6; border-radius: 6px; display: flex; justify-content: space-between; align-items: center; padding: 6px 10px; flex-wrap: wrap; gap: 6px; }
+ .tools .links a { margin-inline-start: 12px; color: #1d2b33; display: inline-flex; gap: 6px; align-items: center; }
+ .size button { background: #fff; color: #c3ccd1; border: 1px solid #e6ecef; padding: 2px 8px; font: inherit; cursor: pointer; }
 ```
 
 #### `site/style.css` — color-contrast
@@ -230,15 +250,18 @@ _Niveaux mesurés par les parcours ; ordre par règles, sans IA._
 - `button-name` · `site/index.html:20` (WCAG 4.1.2) — Buttons must have discernible text → absent au re-parcours.
 - `image-alt` · `site/index.html:39` (WCAG 1.1.1) — Images must have alternative text → absent au re-parcours.
 - `link-name` · `site/index.html:30` (WCAG 2.4.4, 4.1.2) — Links must have discernible text → absent au re-parcours.
+- `color-contrast` · `site/style.css:40` (WCAG 1.4.3) — Elements must meet minimum color contrast ratio thresholds → absent au re-parcours.
 - `image-alt` · `site/fr.html:29` (WCAG 1.1.1) — Images must have alternative text → absent au re-parcours.
 - `link-name` · `site/fr.html:24` (WCAG 2.4.4, 4.1.2) — Links must have discernible text → absent au re-parcours.
 - `line-height-tight` · `site/index.html:45` (WCAG 1.4.8) — Interligne de 1.25 : les lignes se mélangent (recommandé : 1,5). → absent au re-parcours.
 - `line-height-tight` · `site/index.html:48` (WCAG 1.4.8) — Interligne de 1.25 : les lignes se mélangent (recommandé : 1,5). → absent au re-parcours.
 - `line-height-tight` · `site/fr.html:35` (WCAG 1.4.8) — Interligne de 1.25 : les lignes se mélangent (recommandé : 1,5). → absent au re-parcours.
 
-### 👤 À traiter par un humain (4)
+### 👤 À traiter par un humain (6)
 
 - [ ] `image-alt` · `None:None` · WCAG 1.1.1 — 10 matches by attribute src: ambiguous
+- [ ] `color-contrast` · `None:None` · WCAG 1.4.3 — no CSS rule sets this color
+- [ ] `color-contrast` · `None:None` · WCAG 1.4.3 — no CSS rule sets this color
 - [ ] `line-height-tight` · `None:None` · WCAG 1.4.8 — page-level: no single line to change
 - [ ] `name-missing` · `None:None` · WCAG 4.1.2, 1.3.1 — no data-src for this element
 - [ ] `name-missing` · `None:None` · WCAG 4.1.2, 1.3.1 — no data-src for this element
@@ -267,7 +290,7 @@ _Récit construit uniquement sur les faits mesurés par le parcours (réussite, 
 
 ### 🔍 Non vérifié automatiquement
 
-- **Auditeur vision (qualité des alt, focus visible, ordre RTL)** — non exécuté (failed) : accueil: replay: no recorded answer (edc20c3c4c4e91e9832db32a); francais: replay: no recorded answer (8f9b3830653c71a4c35a0541)
+- **Auditeur vision (qualité des alt, focus visible, ordre RTL)** — non exécuté (failed) : accueil: replay: no recorded answer (3715b3a29b0dc6a481825d44); francais: replay: no recorded answer (671297fb6ff9e9652460e252)
 - **1.1.1** — Pertinence des textes alternatifs proposés (relecture humaine)
 - **1.3.1** — Structure et relations au-delà des étiquettes de formulaire
 - **2.4.3** — Ordre de focus cohérent au-delà des parcours testés
@@ -278,27 +301,27 @@ _Récit construit uniquement sur les faits mesurés par le parcours (réussite, 
 <details><summary>Journal de l'agent</summary>
 
 ```
-perceiver    page               {"page": "francais", "violations": 2, "lang_issues": 0, "unreachable": 0, "tab_stops": 22, "reading": 1, "duration_s": 2.39}
-walker       walk               {"page": "francais", "persona": "low_vision", "driver": "scripted", "success": true, "steps": 24, "findings": []}
-walker       walk               {"page": "francais", "persona": "attention", "driver": "scripted", "success": true, "steps": 24, "findings": []}
+perceiver    page               {"page": "francais", "violations": 3, "lang_issues": 0, "unreachable": 0, "tab_stops": 22, "reading": 1, "duration_s": 2.45}
 walker       walk               {"page": "francais", "persona": "keyboard", "driver": "scripted", "success": true, "steps": 24, "findings": []}
+walker       walk               {"page": "francais", "persona": "attention", "driver": "scripted", "success": true, "steps": 24, "findings": []}
+walker       walk               {"page": "francais", "persona": "low_vision", "driver": "scripted", "success": true, "steps": 24, "findings": []}
 walker       walk               {"page": "francais", "persona": "blind", "driver": "scripted", "success": true, "steps": 24, "findings": ["status-not-announced"]}
 walker       walk               {"page": "accueil", "persona": "keyboard", "driver": "scripted", "success": true, "steps": 39, "findings": []}
 walker       walk               {"page": "accueil", "persona": "low_vision", "driver": "scripted", "success": true, "steps": 39, "findings": []}
+walker       walk               {"page": "accueil", "persona": "attention", "driver": "scripted", "success": true, "steps": 39, "findings": []}
 walker       walk               {"page": "accueil", "persona": "blind", "driver": "scripted", "success": true, "steps": 39, "findings": ["status-not-announced"]}
-walker       walk               {"page": "accueil", "persona": "attention", "driver": "scripted", "success": true, "steps": 39, "findings": []}
-perceiver    page               {"page": "accueil", "violations": 3, "lang_issues": 0, "unreachable": 0, "tab_stops": 40, "reading": 3, "duration_s": 2.77}
-perceiver    page               {"page": "francais", "violations": 2, "lang_issues": 0, "unreachable": 0, "tab_stops": 22, "reading": 1, "duration_s": 2.46}
-walker       walk               {"page": "francais", "persona": "low_vision", "driver": "scripted", "success": true, "steps": 24, "findings": []}
-walker       walk               {"page": "francais", "persona": "attention", "driver": "scripted", "success": true, "steps": 24, "findings": []}
+perceiver    page               {"page": "accueil", "violations": 3, "lang_issues": 0, "unreachable": 0, "tab_stops": 40, "reading": 3, "duration_s": 2.65}
+perceiver    page               {"page": "francais", "violations": 3, "lang_issues": 0, "unreachable": 0, "tab_stops": 22, "reading": 1, "duration_s": 2.48}
 walker       walk               {"page": "francais", "persona": "keyboard", "driver": "scripted", "success": true, "steps": 24, "findings": []}
+walker       walk               {"page": "francais", "persona": "attention", "driver": "scripted", "success": true, "steps": 24, "findings": []}
 walker       walk               {"page": "francais", "persona": "blind", "driver": "scripted", "success": true, "steps": 24, "findings": ["status-not-announced"]}
-walker       walk               {"page": "accueil", "persona": "attention", "driver": "scripted", "success": true, "steps": 39, "findings": []}
+walker       walk               {"page": "francais", "persona": "low_vision", "driver": "scripted", "success": true, "steps": 24, "findings": []}
 walker       walk               {"page": "accueil", "persona": "keyboard", "driver": "scripted", "success": true, "steps": 39, "findings": []}
 walker       walk               {"page": "accueil", "persona": "low_vision", "driver": "scripted", "success": true, "steps": 39, "findings": []}
+walker       walk               {"page": "accueil", "persona": "attention", "driver": "scripted", "success": true, "steps": 39, "findings": []}
 walker       walk               {"page": "accueil", "persona": "blind", "driver": "scripted", "success": true, "steps": 39, "findings": ["status-not-announced"]}
-verifier     verified           {"kept": 7, "dropped": 0, "evaluations": 2, "seconds": 24.5}
-graph        exit               {"state": "VERIFY", "next": "RETRY", "seconds": 24.52}
+verifier     verified           {"kept": 8, "dropped": 0, "evaluations": 2, "seconds": 24.4}
+graph        exit               {"state": "VERIFY", "next": "RETRY", "seconds": 24.38}
 graph        enter              {"state": "RETRY"}
 locator      located            {"finding": "status-not-announced-8a3d258b", "file": "site/index.html", "line": 63, "how": "source search (walker)"}
 locator      located            {"finding": "status-not-announced-a1201c18", "file": "site/fr.html", "line": 47, "how": "source search (walker)"}
@@ -310,28 +333,28 @@ fixer        file_fixed         {"file": "site/index.html", "backend": "rules", 
 fixer        file_fixed         {"file": "site/fr.html", "backend": "rules", "edits": 1, "rejected": 0, "skipped": 0}
 graph        exit               {"state": "FIX", "next": "VERIFY", "seconds": 0.04}
 graph        enter              {"state": "VERIFY"}
-perceiver    page               {"page": "accueil", "violations": 3, "lang_issues": 0, "unreachable": 0, "tab_stops": 40, "reading": 3, "duration_s": 2.74}
-perceiver    page               {"page": "francais", "violations": 2, "lang_issues": 0, "unreachable": 0, "tab_stops": 22, "reading": 1, "duration_s": 2.43}
+perceiver    page               {"page": "accueil", "violations": 3, "lang_issues": 0, "unreachable": 0, "tab_stops": 40, "reading": 3, "duration_s": 2.62}
+perceiver    page               {"page": "francais", "violations": 3, "lang_issues": 0, "unreachable": 0, "tab_stops": 22, "reading": 1, "duration_s": 2.42}
 walker       walk               {"page": "francais", "persona": "keyboard", "driver": "scripted", "success": true, "steps": 24, "findings": []}
-walker       walk               {"page": "francais", "persona": "attention", "driver": "scripted", "success": true, "steps": 24, "findings": []}
 walker       walk               {"page": "francais", "persona": "low_vision", "driver": "scripted", "success": true, "steps": 24, "findings": []}
-walker       walk               {"page": "francais", "persona": "blind", "driver": "scripted", "success": true, "steps": 24, "findings": []}
-walker       walk               {"page": "accueil", "persona": "keyboard", "driver": "scripted", "success": true, "steps": 39, "findings": []}
-walker       walk               {"page": "accueil", "persona": "attention", "driver": "scripted", "success": true, "steps": 39, "findings": []}
-walker       walk               {"page": "accueil", "persona": "low_vision", "driver": "scripted", "success": true, "steps": 39, "findings": []}
-walker       walk               {"page": "accueil", "persona": "blind", "driver": "scripted", "success": true, "steps": 39, "findings": []}
-perceiver    page               {"page": "accueil", "violations": 3, "lang_issues": 0, "unreachable": 0, "tab_stops": 40, "reading": 3, "duration_s": 2.64}
-perceiver    page               {"page": "francais", "violations": 2, "lang_issues": 0, "unreachable": 0, "tab_stops": 22, "reading": 1, "duration_s": 2.4}
-walker       walk               {"page": "francais", "persona": "low_vision", "driver": "scripted", "success": true, "steps": 24, "findings": []}
-walker       walk               {"page": "francais", "persona": "keyboard", "driver": "scripted", "success": true, "steps": 24, "findings": []}
 walker       walk               {"page": "francais", "persona": "attention", "driver": "scripted", "success": true, "steps": 24, "findings": []}
 walker       walk               {"page": "francais", "persona": "blind", "driver": "scripted", "success": true, "steps": 24, "findings": []}
-walker       walk               {"page": "accueil", "persona": "keyboard", "driver": "scripted", "success": true, "steps": 39, "findings": []}
 walker       walk               {"page": "accueil", "persona": "low_vision", "driver": "scripted", "success": true, "steps": 39, "findings": []}
+walker       walk               {"page": "accueil", "persona": "keyboard", "driver": "scripted", "success": true, "steps": 39, "findings": []}
 walker       walk               {"page": "accueil", "persona": "attention", "driver": "scripted", "success": true, "steps": 39, "findings": []}
 walker       walk               {"page": "accueil", "persona": "blind", "driver": "scripted", "success": true, "steps": 39, "findings": []}
-verifier     verified           {"kept": 9, "dropped": 0, "evaluations": 2, "seconds": 24.4}
-graph        exit               {"state": "VERIFY", "next": "RETRY", "seconds": 48.89}
+perceiver    page               {"page": "accueil", "violations": 3, "lang_issues": 0, "unreachable": 0, "tab_stops": 40, "reading": 3, "duration_s": 2.63}
+perceiver    page               {"page": "francais", "violations": 3, "lang_issues": 0, "unreachable": 0, "tab_stops": 22, "reading": 1, "duration_s": 2.41}
+walker       walk               {"page": "francais", "persona": "attention", "driver": "scripted", "success": true, "steps": 24, "findings": []}
+walker       walk               {"page": "francais", "persona": "keyboard", "driver": "scripted", "success": true, "steps": 24, "findings": []}
+walker       walk               {"page": "francais", "persona": "low_vision", "driver": "scripted", "success": true, "steps": 24, "findings": []}
+walker       walk               {"page": "francais", "persona": "blind", "driver": "scripted", "success": true, "steps": 24, "findings": []}
+walker       walk               {"page": "accueil", "persona": "low_vision", "driver": "scripted", "success": true, "steps": 39, "findings": []}
+walker       walk               {"page": "accueil", "persona": "keyboard", "driver": "scripted", "success": true, "steps": 39, "findings": []}
+walker       walk               {"page": "accueil", "persona": "attention", "driver": "scripted", "success": true, "steps": 39, "findings": []}
+walker       walk               {"page": "accueil", "persona": "blind", "driver": "scripted", "success": true, "steps": 39, "findings": []}
+verifier     verified           {"kept": 10, "dropped": 0, "evaluations": 2, "seconds": 24.1}
+graph        exit               {"state": "VERIFY", "next": "RETRY", "seconds": 48.46}
 graph        enter              {"state": "RETRY"}
 graph        exit               {"state": "RETRY", "next": "REPORT", "seconds": 0.0}
 graph        enter              {"state": "REPORT"}
