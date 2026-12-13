@@ -34,7 +34,7 @@ a { color: #0e6a91; text-decoration: none; }
 .item h3 { margin: 0 0 2px; font-size: 16px; color: #0e6a91; }
 .item .new { display: inline-block; background: #0b4f6c; color: #fff; font-size: 14px; padding: 0 8px; border-radius: 10px; }
 .side .tile { display: block; background: #eef3f6; border: 1px solid #dde5ea; text-align: center; padding: 12px; font-size: 19px; color: #0b4f6c; margin-bottom: 8px; }
-.side .phone { background: #3f86a8; color: #fff; }
+.side .phone { background: #2f6f8f; color: #fff; }
 .join { background: #f6f9fb; border: 1px solid #dde5ea; padding: 6px 10px; margin-top: 8px; }
 .join h3 { margin: 0; font-size: 16px; color: #0e6a91; }
 .join .field { display: block; margin: 6px 0 2px; font-weight: 700; }

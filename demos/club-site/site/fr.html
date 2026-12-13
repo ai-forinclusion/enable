@@ -14,43 +14,65 @@
 </div></header>
 <main class="wrap" id="main">
   <div class="head">
-    <div class="logo"><span class="mark">H</span><h1 class="name">Université Horizon<br><small>Portail des inscriptions</small></h1></div>
-    <a class="archive" href="#archive">Archives du site</a>
+    <div class="logo"><span class="mark">UH</span><h1 class="name">Université Horizon<br><small>Portail des inscriptions</small></h1></div>
+    <div class="headtools">
+      <input type="search" id="q" placeholder="Rechercher..." aria-label="Rechercher sur le site">
+      <button type="button" class="icon" id="search-btn"><svg viewBox="0 0 24 24" width="18" height="18"><circle cx="10" cy="10" r="6" fill="none" stroke="#fff" stroke-width="2.5"/><path d="M15 15l5 5" stroke="#fff" stroke-width="2.5"/></svg></button>
+      <a class="archive" href="#archive">Archives du site</a>
+    </div>
   </div>
   <div class="tools">
     <div class="links">
       <a href="#events"><img src="icon.svg" alt="">Calendrier des inscriptions</a>
-      <a href="#posts"><img src="icon.svg" alt="">Pièces à fournir</a>
+      <a href="#rules"><img src="icon.svg" alt="">Pièces à fournir</a>
+      <a href="#guides"><img src="icon.svg" alt="">Guide de l'étudiant</a>
+      <a href="#posts"><img src="icon.svg" alt="">Filières</a>
       <a href="#rss"><img src="icon.svg"></a>
+      <a href="#results"><img src="icon.svg" alt="">Résultats d'orientation</a>
+      <a href="#contests"><img src="icon.svg" alt="">Bourses</a>
     </div>
-    <div class="size"><button type="button">A-</button> <button type="button">A</button> <button type="button">A+</button></div>
+    <div class="size"><button type="button">A-</button><button type="button">A</button><button type="button">A+</button></div>
   </div>
-  <nav class="menu" aria-label="Menu principal"><a href="#news">Actualités</a><a href="#inscription">Inscription</a><a href="#filieres">Filières</a><a href="#bourses">Bourses</a><a href="#logement">Logement</a></nav>
-  <img class="banner" src="banner.svg">
+  <nav class="menu" aria-label="Menu principal">
+    <a href="#news">Actualités</a><a href="#inscription">Inscription</a><a href="#filieres">Filières</a><a href="#bourses">Bourses</a><a href="#logement">Logement universitaire</a><a href="#biblio">Bibliothèque</a><a href="#vie">Vie étudiante</a><a href="#intl">Relations internationales</a>
+  </nav>
+  <img class="banner" src="banner-fr.svg">
+  <div class="ribbon"><span>Nouveau</span><p class="muted">Les inscriptions universitaires 2026-2027 sont ouvertes jusqu'au 10 janvier</p></div>
   <div class="cols">
     <section class="box">
-      <h2>Actualités</h2>
+      <h2>Actualités <button type="button" class="fold" aria-label="Replier les actualités"><svg viewBox="0 0 10 10" width="10" height="10"><path d="M1 7l4-4 4 4" fill="none" stroke="#fff" stroke-width="1.6"/></svg></button></h2>
       <div class="body">
-        <div class="item"><h3>Calendrier</h3><p>Inscriptions du 2 au 10 janvier, selon la filière. <a href="#atelier">Cliquez ici</a></p></div>
-        <div class="item"><h3>Communiqué</h3><p class="muted">La journée d'accueil des nouveaux étudiants aura lieu le 15 janvier.</p></div>
+        <div class="item"><h3>Calendrier des inscriptions</h3><p>Dates d'inscription par filière, du 2 au 10 janvier. <a href="#n12">Calendrier complet (PDF)</a></p><span class="new">Nouveau</span></div>
+        <div class="item"><h3>Résultats de l'orientation universitaire</h3><ul><li>Liste des admis, session principale 2026 - <a href="#res1">cliquez ici</a></li><li>Liste des admis, session complémentaire - <a href="#res2">cliquez ici</a></li></ul><span class="new">Nouveau</span></div>
+        <div class="item"><h3>Pièces à fournir</h3><p>Carte d'identité, diplôme du baccalauréat et une photo d'identité. <a href="#atelier">cliquez ici</a></p></div>
+        <div class="item"><h3>Communiqué</h3><p class="muted">L'université informe les nouveaux étudiants que la journée d'accueil aura lieu le 15 janvier à 10 h. <a href="#com">Communiqué</a></p></div>
       </div>
     </section>
-    <section class="box join">
-      <h2>Inscription en ligne</h2>
+    <section class="box" id="join-box">
+      <h2>Inscription en ligne <button type="button" class="fold" aria-label="Replier l'inscription en ligne"><svg viewBox="0 0 10 10" width="10" height="10"><path d="M1 7l4-4 4 4" fill="none" stroke="#fff" stroke-width="1.6"/></svg></button></h2>
       <div class="body">
-        <form id="join" onsubmit="event.preventDefault(); document.getElementById('ok').hidden = false;">
-          <span class="field">Nom et prénom</span>
-          <input type="text" id="nom" name="nom">
-          <span class="field">Adresse e-mail</span>
-          <input type="email" id="email" name="email">
-          <button type="submit">Valider mon inscription</button>
-          <p id="ok" class="ok" hidden>Inscription enregistrée</p>
-        </form>
+        <p><b>Inscription en première année</b><br>Les nouveaux étudiants s'inscrivent en ligne, puis déposent leur dossier papier à la faculté dans la semaine qui suit.</p>
+        <div class="join">
+          <h3>Formulaire d'inscription</h3>
+          <form id="join" onsubmit="event.preventDefault(); document.getElementById('ok').hidden = false;">
+            <span class="field">Nom et prénom</span>
+            <input type="text" id="nom" name="nom">
+            <span class="field">Adresse e-mail</span>
+            <input type="email" id="email" name="email">
+            <button type="submit">Valider mon inscription</button>
+            <p id="ok" class="ok" hidden>Inscription enregistrée</p>
+          </form>
+        </div>
       </div>
     </section>
-    <aside class="side"><a class="tile" href="#etudiant">Espace étudiant</a></aside>
+    <aside class="side">
+      <a class="tile" href="#etudiant">Espace étudiant</a>
+      <a class="tile" href="#encadrant">Espace enseignants</a>
+      <a class="tile phone" href="#tel">Téléphone 71 000 000<br><small>Service des affaires étudiantes</small></a>
+      <div class="share"><button type="button" class="icon" aria-label="Partager"><svg viewBox="0 0 24 24" width="16" height="16"><circle cx="6" cy="12" r="2.5" fill="#fff"/><circle cx="18" cy="6" r="2.5" fill="#fff"/><circle cx="18" cy="18" r="2.5" fill="#fff"/><path d="M8 11l8-4M8 13l8 4" stroke="#fff" stroke-width="1.5"/></svg></button><button type="button" class="icon" aria-label="Imprimer"><svg viewBox="0 0 24 24" width="16" height="16"><path d="M6 9V3h12v6M6 17H4v-7h16v7h-2M7 14h10v7H7z" fill="none" stroke="#fff" stroke-width="1.6"/></svg></button></div>
+    </aside>
   </div>
 </main>
-<footer class="wrap"><p class="muted">Université Horizon · site de démonstration fictif, créé pour le hackathon AI for Inclusion. Sans lien avec une institution réelle.</p></footer>
+<footer class="wrap"><p class="muted">Université Horizon · site de démonstration fictif réalisé pour le hackathon AI for Inclusion. Aucun lien avec un établissement réel.</p></footer>
 </body>
 </html>

@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 220" width="1200" height="220">
+  <defs><linearGradient id="g" x1="0" x2="1"><stop offset="0" stop-color="#d7e7ef"/><stop offset=".55" stop-color="#3f86a8"/><stop offset="1" stop-color="#0b4f6c"/></linearGradient></defs>
+  <rect width="1200" height="220" fill="url(#g)"/>
+  <circle cx="160" cy="120" r="70" fill="#f2b134" opacity=".55"/><circle cx="270" cy="80" r="40" fill="#fff" opacity=".35"/>
+  <circle cx="360" cy="150" r="55" fill="#fff" opacity=".25"/><rect x="430" y="60" width="160" height="110" rx="14" fill="#fff" opacity=".2"/>
+  <text x="1160" y="110" text-anchor="end" font-family="Tahoma, sans-serif" font-size="46" font-weight="700" fill="#fff">Université Horizon</text>
+  <text x="1160" y="160" text-anchor="end" font-family="Tahoma, sans-serif" font-size="26" fill="#e6f1f6">Inscriptions universitaires 2026-2027</text>
+</svg>
