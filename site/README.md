@@ -1,10 +1,12 @@
 # A11y Agent sales site
 
-Static page (`index.html`) + three Netlify functions, backed by Neon PostgreSQL (`db/schema.sql`, all SQL in `lib/db.mts`):
+Static page (`index.html`) + four Netlify functions, backed by Neon PostgreSQL (`db/schema.sql`, all SQL in `lib/db.mts`):
 - `POST /api/trial {org, email}` → a 14-day **Team** key for `<org>/*`, signed in the exact format the agent verifies
-  (`agent/a11y_agent/license.py`). One trial per organization (table `trials`).
+  (`agent/a11y_agent/license.py`). One trial per organization (table `trials`): a second request gets 409, never the existing key.
 - `POST /api/quote {name, email, plan, message}` → stored in table `quotes`.
 - `POST /api/stats` (one run's numbers) and `GET /api/stats` (totals + last 50 runs), license key as Bearer token → table `runs`.
+- `POST /api/regard`, license key as Bearer token → a Regard Plus code for the organization's people, valid 30 days at most
+  and never longer than the license. Nothing is stored. A code can be shared and cannot be revoked: no per-seat limit yet.
 
 ## Database
 ```bash
@@ -21,6 +23,8 @@ cd site && npm install
 netlify deploy --prod                         # first time: netlify init
 netlify env:set A11Y_LICENSE_PRIVATE_KEY <PRIVATE>
 netlify env:set DATABASE_URL <NEON CONNECTION STRING>
+netlify env:set REGARD_LICENSE_PRIVATE_JWK <content of ~/.regard/license-private.jwk>
+npm run regard:zip                            # before each deploy: builds regard-extension.zip from the last commit
 ```
 Card payments: create a Stripe Payment Link for Team and paste it in `CFG.stripeTeamLink` in `index.html`.
 Until then "Acheter Team" opens the quote form. Without the env var, `/api/trial` answers 503 and the page says so.

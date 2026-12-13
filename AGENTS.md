@@ -25,6 +25,7 @@ After one commit, she can, and we prove it."
 | `a11y.config.json` | App dir, base URL (:4173), pages |
 | `.a11y/repo_memory.json` | Brand palette, conventions, refused fixes |
 | `reports/` | Generated: scan.json, findings.json, fix.json, fixes/*.diff, run_state.json, agent-log.jsonl |
+| `regard/` | Regard browser extension (B2C, Manifest V3, no build step). Separate from the agent; linked by `site/netlify/functions/regard.mts` |
 | `legacy/node-agent/` | v1 Node prototype (still live on `main`); fallback demo only |
 
 ## Pipeline (orchestrator.py, plain state machine, no LLM decides flow)

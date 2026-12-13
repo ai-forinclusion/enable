@@ -487,6 +487,28 @@ html.pref-font{--body:"Atkinson Hyperlegible","IBM Plex Sans Arabic",system-ui,s
   </div>
 </section>
 
+<!-- REGARD -->
+<style>
+.rg{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(32px,5vw,80px);align-items:center}
+.rg .lede{margin:0 0 28px}.rg .row{display:flex;gap:12px;flex-wrap:wrap}
+.rg ul{list-style:none;margin:0;padding:32px;display:grid;gap:20px;border:1px solid var(--line);border-radius:24px;background:var(--card);box-shadow:var(--shadow)}
+.rg li{color:var(--mute);font-size:16px}.rg li b{display:block;color:var(--ink);font:600 18px var(--head)}
+@media(max-width:900px){.rg{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band" id="regard" style="padding-top:0">
+  <div class="wrap rg">
+    <div class="reveal"><h2>Regard, pour la personne qui lit.</h2>
+      <p class="lede" data-simple="Qally répare votre site. Regard aide chaque personne à lire toutes les pages. Regard Plus est compris dans votre licence.">Qally corrige votre site à la source. Regard, notre extension pour Chrome et Edge, aide chaque personne à lire les autres pages aussi. Regard Plus est inclus dans votre licence.</p>
+      <div class="row"><a class="btn btn-ink" href="#quote">Demander un devis</a><a class="btn btn-line" href="client.html">Déjà client : obtenir un code</a></div></div>
+    <ul class="reveal">
+      <li><b>Suivi du regard</b>Une webcam suffit : le paragraphe lu s’éclaire, le reste s’efface.</li>
+      <li><b>Lecture à voix haute</b>En français et en arabe, avec le mot prononcé surligné.</li>
+      <li><b>Texte des images</b>Une affiche ou un document scanné devient un texte lisible.</li>
+      <li><b>Vie privée</b>Les images de la caméra sont analysées sur l’ordinateur et ne sont jamais envoyées.</li>
+    </ul>
+  </div>
+</section>
+
 <!-- TARIFS -->
 <style>
 .plans{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;margin-top:56px;text-align:left;align-items:stretch}
@@ -513,7 +535,7 @@ html.pref-font{--body:"Atkinson Hyperlegible","IBM Plex Sans Arabic",system-ui,s
     <p class="lede reveal" data-simple="Nous testons votre site, nous réparons le code, et nous montrons la preuve.">Un service qui teste votre site et corrige le code à la source.</p>
     <div class="plans">
       <div class="plan reveal"><h3>Team</h3><p class="price"><small class="from">À partir de</small>200 TND</p><p class="muted">Startups, PME</p>
-        <ul><li><svg aria-hidden="true"><use href="#i-ok"/></svg>4 personas sur chaque mise à jour</li><li><svg aria-hidden="true"><use href="#i-ok"/></svg>Correctifs vérifiés, proposés en PR brouillon</li><li><svg aria-hidden="true"><use href="#i-ok"/></svg>Rapport avant / après, en français</li><li><svg aria-hidden="true"><use href="#i-ok"/></svg>Brouillon de déclaration RGAA</li></ul>
+        <ul><li><svg aria-hidden="true"><use href="#i-ok"/></svg>4 personas sur chaque mise à jour</li><li><svg aria-hidden="true"><use href="#i-ok"/></svg>Correctifs vérifiés, proposés en PR brouillon</li><li><svg aria-hidden="true"><use href="#i-ok"/></svg>Rapport avant / après, en français</li><li><svg aria-hidden="true"><use href="#i-ok"/></svg>Brouillon de déclaration RGAA</li><li><svg aria-hidden="true"><use href="#i-ok"/></svg>Regard Plus inclus pour vos équipes</li></ul>
         <button class="btn btn-line" type="button" data-plan="Team">Choisir Team</button></div>
       <div class="plan best reveal"><h3>Growth / Agency</h3><p class="price"><small class="from">À partir de</small>500 TND</p><p class="muted">ESN : plusieurs clients, marque blanche</p>
         <ul><li><svg aria-hidden="true"><use href="#i-ok"/></svg>Tout le plan Team</li><li><svg aria-hidden="true"><use href="#i-ok"/></svg>Plusieurs clients, un seul compte</li><li><svg aria-hidden="true"><use href="#i-ok"/></svg>Rapports à votre marque</li><li><svg aria-hidden="true"><use href="#i-ok"/></svg>Statistiques par client dans l’Espace client</li></ul>

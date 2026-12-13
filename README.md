@@ -130,6 +130,7 @@ This repo ships a demo Team license for `ai-forinclusion/*` (expires 2027-12-12)
 | `agent/a11y_agent/memory.py` | `reports/run_state.json` (attempts, exact errors, max 2, same error twice → stop) and `.a11y/repo_memory.json` (palette, conventions, refused fixes) |
 | `agent/a11y_agent/harness.py` | JSONL log, per-agent budgets (time, tokens, attempts), path allowlist (`src_dir` in `a11y.config.json`, `demo-app/src` here) |
 | `a11y.config.json` | App dir, base URL, pages to test |
+| `regard/` | Regard, the browser extension for readers (B2C): eye tracking, reading aloud, OCR. Included for licensed organizations through `site/` (`POST /api/regard`). Not part of the Action |
 
 ## Planted barriers (demo app)
 

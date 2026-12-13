@@ -1,0 +1,2 @@
+# GitHub archives skip this folder: clients download the Action on every run and do not need the 35 MB extension.
+/regard export-ignore
