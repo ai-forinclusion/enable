@@ -39,6 +39,11 @@ _SEMS: dict[int, Any] = {}
 RETRY_STATUS = {429, 500, 503}
 
 
+def _waits(quick: bool) -> tuple[int | None, ...]:
+    """Back-off before each retry (None = give up). quick: another provider is next, so retry once and move on."""
+    return (2, None) if quick else (2, 5, 10, 20, None)
+
+
 def _sem():
     """At most A11Y_LLM_CONCURRENCY calls in flight (free tiers rate-limit hard)."""
     import asyncio
@@ -145,7 +150,8 @@ async def _raw(sys: str, messages: list[dict[str, Any]], max_tokens: int, client
         errors: list[str] = []
         for i, source in enumerate(chain):
             try:
-                text, tokens = await (_groq if source == "groq" else _gemini)(sys, messages, max_tokens)
+                text, tokens = await (_groq if source == "groq" else _gemini)(sys, messages, max_tokens,
+                                                                                 quick=i + 1 < len(chain))
                 break
             except Exception as e:   # HTTP 413/429/5xx, timeout: try the next provider, then the caller falls back to rules
                 errors.append(f"{source}: {type(e).__name__}: {str(e)[:200]}")
@@ -175,7 +181,7 @@ def model(tier: str = "smart", prov: str | None = None) -> str:
     return m or DEFAULT_MODEL
 
 
-async def _gemini(sys: str, messages: list[dict[str, Any]], max_tokens: int) -> tuple[str, int]:
+async def _gemini(sys: str, messages: list[dict[str, Any]], max_tokens: int, quick: bool = False) -> tuple[str, int]:
     """Same content blocks as the Anthropic call (text + base64 images), sent to Gemini's REST API."""
     import asyncio
     import urllib.request
@@ -204,7 +210,7 @@ async def _gemini(sys: str, messages: list[dict[str, Any]], max_tokens: int) -> 
         with urllib.request.urlopen(req, timeout=90) as r:
             return json.loads(r.read())
     import urllib.error
-    for wait in (2, 5, 10, 20, None):   # back off on rate limits / overload, then give up
+    for wait in _waits(quick):   # back off on rate limits / overload, then give up
         try:
             async with _sem():
                 data = await asyncio.to_thread(call)
@@ -213,13 +219,13 @@ async def _gemini(sys: str, messages: list[dict[str, Any]], max_tokens: int) -> 
             if e.code not in RETRY_STATUS or wait is None:
                 raise
             ra = e.headers.get("retry-after")
-            await asyncio.sleep(float(ra) if ra and ra.isdigit() else wait)
+            await asyncio.sleep(float(ra) if ra and ra.isdigit() and not quick else wait)
     cand = (data.get("candidates") or [{}])[0]
     text = "".join(p.get("text", "") for p in cand.get("content", {}).get("parts", []))
     return text, int(data.get("usageMetadata", {}).get("totalTokenCount", 0))
 
 
-async def _post_json(url: str, body: dict[str, Any], headers: dict[str, str]) -> dict[str, Any]:
+async def _post_json(url: str, body: dict[str, Any], headers: dict[str, str], quick: bool = False) -> dict[str, Any]:
     """POST with back-off on rate limits / overload (free tiers), at most A11Y_LLM_CONCURRENCY in flight."""
     import asyncio
     import urllib.error
@@ -231,7 +237,7 @@ async def _post_json(url: str, body: dict[str, Any], headers: dict[str, str]) ->
     def call() -> dict[str, Any]:
         with urllib.request.urlopen(req, timeout=90) as r:
             return json.loads(r.read())
-    for wait in (2, 5, 10, 20, None):
+    for wait in _waits(quick):
         try:
             async with _sem():
                 return await asyncio.to_thread(call)
@@ -240,11 +246,11 @@ async def _post_json(url: str, body: dict[str, Any], headers: dict[str, str]) ->
                 detail = e.read()[:300].decode("utf-8", "replace")
                 raise LLMFailed(f"HTTP {e.code}: {detail}") from e
             ra = e.headers.get("retry-after")
-            await asyncio.sleep(float(ra) if ra and ra.replace(".", "").isdigit() else wait)
+            await asyncio.sleep(float(ra) if ra and ra.replace(".", "").isdigit() and not quick else wait)
     raise LLMFailed("unreachable")
 
 
-async def _groq(sys: str, messages: list[dict[str, Any]], max_tokens: int) -> tuple[str, int]:
+async def _groq(sys: str, messages: list[dict[str, Any]], max_tokens: int, quick: bool = False) -> tuple[str, int]:
     """Groq's OpenAI-compatible chat API: text + base64 images as data URLs, JSON mode."""
     seen = 0
 
@@ -264,7 +270,7 @@ async def _groq(sys: str, messages: list[dict[str, Any]], max_tokens: int) -> tu
             "messages": [{"role": "system", "content": sys}] + [{"role": m["role"], "content": parts(m["content"])} for m in messages]}
     base = os.environ.get("A11Y_LLM_BASE_URL")
     url = base.rstrip("/") + "/chat/completions" if base else GROQ_URL
-    data = await _post_json(url, body, {"authorization": f"Bearer {os.environ['GROQ_API_KEY']}"})
+    data = await _post_json(url, body, {"authorization": f"Bearer {os.environ['GROQ_API_KEY']}"}, quick=quick)
     text = ((data.get("choices") or [{}])[0].get("message") or {}).get("content") or ""
     return text, int((data.get("usage") or {}).get("total_tokens", 0))
 

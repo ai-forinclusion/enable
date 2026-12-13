@@ -21,7 +21,7 @@ def setup(monkeypatch, tmp_path, keys, fail=()):
     calls = []
 
     def fake(name):
-        async def call(sys, messages, max_tokens):
+        async def call(sys, messages, max_tokens, quick=False):
             calls.append(name)
             if name in fail:
                 raise llm.LLMFailed("HTTP 429: rate limited")
@@ -80,3 +80,44 @@ def test_claude_still_first(monkeypatch, tmp_path):
     assert llm.providers("critic") == ["anthropic", "gemini", "groq"]
     monkeypatch.setitem(llm.SPENT, "dead_key", 1)
     assert llm.providers() == ["groq", "gemini"]
+
+
+def http_setup(monkeypatch, keys):
+    """Fake urlopen (Gemini always 429 with retry-after 30, Groq answers) and an instant asyncio.sleep."""
+    import io
+    import json
+    import urllib.error
+    import urllib.request
+    for k in ("ANTHROPIC_API_KEY", "GROQ_API_KEY", "GEMINI_API_KEY", "A11Y_MODEL", "A11Y_LLM_BASE_URL"):
+        monkeypatch.delenv(k, raising=False)
+    for k in keys:
+        monkeypatch.setenv(f"{k.upper()}_API_KEY", "test")
+    calls, sleeps = [], []
+
+    def urlopen(req, timeout=None):
+        if "generateContent" in req.full_url:
+            calls.append("gemini")
+            raise urllib.error.HTTPError(req.full_url, 429, "Too Many Requests", {"retry-after": "30"}, io.BytesIO())
+        calls.append("groq")
+        body = json.dumps({"choices": [{"message": {"content": '{"ok": true}'}}], "usage": {"total_tokens": 5}})
+        return io.BytesIO(body.encode())
+
+    async def sleep(s):
+        sleeps.append(s)
+    monkeypatch.setattr(urllib.request, "urlopen", urlopen)
+    monkeypatch.setattr(asyncio, "sleep", sleep)
+    return calls, sleeps
+
+
+def test_gemini_429_moves_on_quickly(monkeypatch, tmp_path):
+    calls, sleeps = http_setup(monkeypatch, ["groq", "gemini"])
+    assert ask(tmp_path / "log.jsonl", role="critic").ok
+    assert calls == ["gemini", "gemini", "groq"], "one quick retry, then the other provider"
+    assert sleeps == [2], "retry-after is ignored when another provider is next"
+
+
+def test_one_key_keeps_long_backoff(monkeypatch, tmp_path):
+    calls, sleeps = http_setup(monkeypatch, ["gemini"])
+    with pytest.raises(llm.LLMFailed):
+        ask(tmp_path / "log.jsonl", role="critic")
+    assert calls == ["gemini"] * 5 and sleeps == [30.0] * 4, "all retries, honouring retry-after"
