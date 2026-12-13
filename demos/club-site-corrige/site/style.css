@@ -1,5 +1,5 @@
 * { box-sizing: border-box; }
-body { direction: rtl; margin: 0; font-family: Tahoma, "Segoe UI", Arial, sans-serif; color: #1d2b33; background: #ffffff; font-size: 16px; line-height: 1.5; }
+body { direction: rtl; margin: 0; font-family: Tahoma, "Segoe UI", Arial, sans-serif; color: #1d2b33; background: #ffffff; font-size: 17px; line-height: 1.6; }
 a:focus-visible, button:focus-visible, input:focus-visible { outline: 3px solid #f2b134; outline-offset: 2px; }
 .skip { position: absolute; inset-inline-start: 8px; top: -60px; background: #0b4f6c; color: #fff; padding: 8px 12px; z-index: 10; }
 .skip:focus { top: 8px; }
@@ -26,17 +26,17 @@ a { color: #0e6a91; text-decoration: none; }
 .ribbon p { margin: 0; }
 .ribbon span { background: #d1242f; color: #fff; padding: 4px 22px; font-weight: 700; }
 .cols { display: grid; grid-template-columns: 1.3fr 1fr 0.8fr; gap: 12px; margin: 10px 0; }
-.box h2 { margin: 0; background: #0e5f80; color: #fff; font-size: 16px; padding: 5px 10px; display: flex; justify-content: space-between; align-items: center; }
+.box h2 { margin: 0; background: #0e5f80; color: #fff; font-size: 18px; padding: 5px 10px; display: flex; justify-content: space-between; align-items: center; }
 .box p { margin: 4px 0; }
 .item ul { margin: 2px 0; padding-inline-start: 16px; }
 .box .body { padding: 6px 4px; }
 .item { border-bottom: 1px solid #dde5ea; padding: 6px 0; }
-.item h3 { margin: 0 0 2px; font-size: 14px; color: #0e6a91; }
-.item .new { display: inline-block; background: #0b4f6c; color: #fff; font-size: 13px; padding: 0 8px; border-radius: 10px; }
+.item h3 { margin: 0 0 2px; font-size: 16px; color: #0e6a91; }
+.item .new { display: inline-block; background: #0b4f6c; color: #fff; font-size: 14px; padding: 0 8px; border-radius: 10px; }
 .side .tile { display: block; background: #eef3f6; border: 1px solid #dde5ea; text-align: center; padding: 12px; font-size: 19px; color: #0b4f6c; margin-bottom: 8px; }
 .side .phone { background: #3f86a8; color: #fff; }
 .join { background: #f6f9fb; border: 1px solid #dde5ea; padding: 6px 10px; margin-top: 8px; }
-.join h3 { margin: 0; font-size: 14px; color: #0e6a91; }
+.join h3 { margin: 0; font-size: 16px; color: #0e6a91; }
 .join .field { display: block; margin: 6px 0 2px; font-weight: 700; }
 .join input { width: 100%; padding: 5px 8px; border: 1.5px solid #9fb6c1; border-radius: 4px; font: inherit; }
 .join button { margin-top: 8px; padding: 6px 14px; border: 0; border-radius: 4px; background: #0b4f6c; color: #fff; font: inherit; cursor: pointer; }
