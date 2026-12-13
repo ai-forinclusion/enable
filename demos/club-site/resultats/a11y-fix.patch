@@ -1,9 +1,9 @@
 diff --git a/site/fr.html b/site/fr.html
-index 79bf60c..9675ecf 100644
+index 4530146..4e513d4 100644
 --- a/site/fr.html
 +++ b/site/fr.html
 @@ -39,12 +39,12 @@
-       <h2>Rejoindre le club</h2>
+       <h2>Inscription en ligne</h2>
        <div class="body">
          <form id="join" onsubmit="event.preventDefault(); document.getElementById('ok').hidden = false;">
 -          <span class="field">Nom et prénom</span>
@@ -12,14 +12,14 @@ index 79bf60c..9675ecf 100644
 -          <span class="field">Adresse e-mail</span>
 +          <label class="field" for="email">Adresse e-mail</label>
            <input type="email" id="email" name="email">
-           <button type="submit">S'inscrire au club</button>
+           <button type="submit">Valider mon inscription</button>
 -          <p id="ok" class="ok" hidden>Inscription enregistrée</p>
 +          <p role="status" id="ok" class="ok" hidden>Inscription enregistrée</p>
          </form>
        </div>
      </section>
 diff --git a/site/index.html b/site/index.html
-index 3b2acd1..400fa5c 100644
+index 10c7273..8d9a5e0 100644
 --- a/site/index.html
 +++ b/site/index.html
 @@ -1,5 +1,5 @@
@@ -31,7 +31,7 @@ index 3b2acd1..400fa5c 100644
  <meta name="viewport" content="width=device-width, initial-scale=1">
 @@ -55,12 +55,12 @@
          <div class="join">
-           <h3>الانضمام إلى النادي</h3>
+           <h3>استمارة التسجيل</h3>
            <form id="join" onsubmit="event.preventDefault(); document.getElementById('ok').hidden = false;">
 -            <span class="field">الاسم واللقب</span>
 +            <label class="field" for="nom">الاسم واللقب</label>
@@ -39,7 +39,7 @@ index 3b2acd1..400fa5c 100644
 -            <span class="field">البريد الإلكتروني</span>
 +            <label class="field" for="email">البريد الإلكتروني</label>
              <input type="email" id="email" name="email">
-             <button type="submit">التسجيل في النادي</button>
+             <button type="submit">تأكيد التسجيل</button>
 -            <p id="ok" class="ok" hidden>تم التسجيل</p>
 +            <p role="status" id="ok" class="ok" hidden>تم التسجيل</p>
            </form>

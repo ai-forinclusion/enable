@@ -3,6 +3,6 @@
   <rect width="1200" height="220" fill="url(#g)"/>
   <circle cx="160" cy="120" r="70" fill="#f2b134" opacity=".55"/><circle cx="270" cy="80" r="40" fill="#fff" opacity=".35"/>
   <circle cx="360" cy="150" r="55" fill="#fff" opacity=".25"/><rect x="430" y="60" width="160" height="110" rx="14" fill="#fff" opacity=".2"/>
-  <text x="1160" y="110" text-anchor="end" font-family="Tahoma, sans-serif" font-size="46" font-weight="700" fill="#fff">نادي الأفق</text>
-  <text x="1160" y="160" text-anchor="end" font-family="Tahoma, sans-serif" font-size="26" fill="#e6f1f6">ورشات، خرجات، تعاون بين الطلبة</text>
+  <text x="1160" y="110" text-anchor="end" font-family="Tahoma, sans-serif" font-size="46" font-weight="700" fill="#fff">جامعة الأفق</text>
+  <text x="1160" y="160" text-anchor="end" font-family="Tahoma, sans-serif" font-size="26" fill="#e6f1f6">التسجيل الجامعي 2027-2026</text>
 </svg>

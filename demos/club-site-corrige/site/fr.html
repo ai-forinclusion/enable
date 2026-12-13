@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Club Horizon · Club étudiant (version corrigée, site de démonstration fictif)</title>
+<title>Université Horizon · Portail des inscriptions (version corrigée, site de démonstration fictif)</title>
 <link rel="stylesheet" href="style.css">
 </head>
 <body style="direction:ltr">
@@ -14,13 +14,13 @@
 </div></header>
 <main class="wrap" id="main">
   <div class="head">
-    <div class="logo"><span class="mark">H</span><h1 class="name">Club Horizon<br>des étudiants</h1></div>
+    <div class="logo"><span class="mark">H</span><h1 class="name">Université Horizon<br><small>Portail des inscriptions</small></h1></div>
     <div class="headtools"><a class="archive" href="#archive">Archives du site</a>
       <div class="prefs">
       <button type="button" class="prefs-btn" id="prefs-btn" aria-expanded="false" aria-controls="prefs-pop"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg><span>Lecture</span></button>
       <div class="prefs-pop" id="prefs-pop" role="group" aria-labelledby="prefs-h" hidden>
         <h2 id="prefs-h">Préférences de lecture</h2>
-        <p class="note">Ces réglages changent l'affichage pour vous seul, sur ce site. Ils ne rendent pas un site accessible : pour cela, il faut corriger son code. Le texte simplifié a été écrit par l'équipe du club.</p>
+        <p class="note">Ces réglages changent l'affichage pour vous seul, sur ce site. Ils ne rendent pas un site accessible : pour cela, il faut corriger son code. Le texte simplifié a été écrit par l'équipe de l'université.</p>
         <label>Contraste renforcé <input type="checkbox" data-pref="contrast"></label>
         <label>Texte plus espacé <input type="checkbox" data-pref="spacing"></label>
         <label>Arrêter les animations <input type="checkbox" data-pref="still"></label>
@@ -32,31 +32,31 @@
   </div>
   <div class="tools">
     <div class="links">
-      <a href="#events"><img src="icon.svg" alt="">Événements</a>
-      <a href="#posts"><img src="icon.svg" alt="">Publications</a>
+      <a href="#events"><img src="icon.svg" alt="">Calendrier des inscriptions</a>
+      <a href="#posts"><img src="icon.svg" alt="">Pièces à fournir</a>
       <a href="#rss"><img src="icon.svg" alt="">Flux RSS</a>
     </div>
     <div class="size"><button type="button">A-</button> <button type="button">A</button> <button type="button">A+</button></div>
   </div>
-  <nav class="menu" aria-label="Menu principal"><a href="#news">Actualités</a><a href="#bureau">Bureau</a><a href="#ateliers">Ateliers</a><a href="#sorties">Sorties</a></nav>
-  <img class="banner" src="banner.svg" alt="Club Horizon : ateliers, sorties, entraide entre étudiants">
+  <nav class="menu" aria-label="Menu principal"><a href="#news">Actualités</a><a href="#inscription">Inscription</a><a href="#filieres">Filières</a><a href="#bourses">Bourses</a><a href="#logement">Logement</a></nav>
+  <img class="banner" src="banner.svg" alt="Université Horizon : inscriptions 2026-2027 ouvertes">
   <div class="cols">
     <section class="box">
       <h2>Actualités</h2>
       <div class="body">
-        <div class="item"><h3>Atelier code</h3><p data-simple="Le mercredi à 14 h, salle B2.">Chaque mercredi à 14 h, salle B2. <a href="#atelier">Cliquez ici</a></p></div>
-        <div class="item"><h3>Communiqué</h3><p class="muted">L'assemblée générale aura lieu le 5 janvier.</p></div>
+        <div class="item"><h3>Calendrier</h3><p data-simple="Inscriptions du 2 au 10 janvier.">Inscriptions du 2 au 10 janvier, selon la filière. <a href="#atelier">Cliquez ici</a></p></div>
+        <div class="item"><h3>Communiqué</h3><p class="muted">La journée d'accueil des nouveaux étudiants aura lieu le 15 janvier.</p></div>
       </div>
     </section>
     <section class="box join">
-      <h2>Rejoindre le club</h2>
+      <h2>Inscription en ligne</h2>
       <div class="body">
         <form id="join" onsubmit="event.preventDefault(); document.getElementById('ok').textContent = 'Inscription enregistrée';">
           <label class="field" for="nom">Nom et prénom</label>
           <input type="text" id="nom" name="nom">
           <label class="field" for="email">Adresse e-mail</label>
           <input type="email" id="email" name="email">
-          <button type="submit">S'inscrire au club</button>
+          <button type="submit">Valider mon inscription</button>
           <p role="status" id="ok" class="ok"></p>
         </form>
       </div>
@@ -64,7 +64,7 @@
     <aside class="side"><a class="tile" href="#etudiant">Espace étudiant</a></aside>
   </div>
 </main>
-<footer class="wrap"><p class="muted">Club Horizon · version corrigée · site de démonstration fictif, créé pour le hackathon AI for Inclusion. Sans lien avec une institution réelle.</p></footer>
+<footer class="wrap"><p class="muted">Université Horizon · version corrigée · site de démonstration fictif, créé pour le hackathon AI for Inclusion. Sans lien avec une institution réelle.</p></footer>
 <script>
 /* Préférences de lecture : affichage personnel, gardé dans ce navigateur. Ce n'est pas une correction d'accessibilité. */
 (() => {

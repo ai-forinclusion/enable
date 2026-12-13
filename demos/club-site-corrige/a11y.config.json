@@ -8,9 +8,9 @@
     {
       "id": "accueil",
       "path": "/index.html",
-      "title": "نادي الأفق (AR)",
+      "title": "جامعة الأفق (AR)",
       "task": {
-        "goal": "الانضمام إلى النادي: الاسم أميرة بن صالح، البريد amira@example.tn، ثم التسجيل.",
+        "goal": "التسجيل في الجامعة: الاسم أميرة بن صالح، البريد amira@example.tn، ثم التسجيل.",
         "success_text": "تم التسجيل",
         "steps": [
           {
@@ -30,8 +30,8 @@
           {
             "do": "press",
             "role": "button",
-            "name": "التسجيل",
-            "label": "التسجيل في النادي"
+            "name": "تأكيد التسجيل",
+            "label": "تأكيد التسجيل"
           }
         ]
       }
@@ -39,9 +39,9 @@
     {
       "id": "francais",
       "path": "/fr.html",
-      "title": "Club Horizon (FR)",
+      "title": "Université Horizon (FR)",
       "task": {
-        "goal": "Rejoindre le club : nom Amira Ben Salah, e-mail amira@example.tn, puis valider.",
+        "goal": "S'inscrire à l'université : nom Amira Ben Salah, e-mail amira@example.tn, puis valider.",
         "success_text": "Inscription enregistrée",
         "steps": [
           {
@@ -61,8 +61,8 @@
           {
             "do": "press",
             "role": "button",
-            "name": "S'inscrire",
-            "label": "S'inscrire au club"
+            "name": "Valider",
+            "label": "Valider mon inscription"
           }
         ]
       }
