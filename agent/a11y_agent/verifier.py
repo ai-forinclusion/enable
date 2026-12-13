@@ -472,7 +472,8 @@ class Verifier:
                          + ", ".join(f"{pg} (content language: {langs.get(pg, '?')})" for pg in f.pages) for f in fs)
         try:
             v = await llm.ask_json(CriticVerdict, CRITIC_SYSTEM,
-                                   [{"type": "text", "text": f"{text}\n\nDiff:\n{u.diff}"}], budget("critic", self.c.get("budgets")), log)
+                                   [{"type": "text", "text": f"{text}\n\nDiff:\n{u.diff}"}], budget("critic", self.c.get("budgets")), log,
+                                   role="critic")
             return {"status": "ok" if v.approve else "rejected", **v.model_dump()}
         except (llm.LLMFailed, BudgetExceeded) as e:
             # API down / rate-limited is not a verdict: the measured checks stand, the report says the critic was unavailable.

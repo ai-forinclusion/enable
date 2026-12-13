@@ -1,7 +1,8 @@
 """One door to the LLM. Every call returns a pydantic-validated object or raises LLMFailed.
 
-Provider: Anthropic (ANTHROPIC_API_KEY, Anthropic SDK) or Gemini (GEMINI_API_KEY, REST); Anthropic wins
-if both are set, then Groq (GROQ_API_KEY, free tier), then Gemini. Model from A11Y_MODEL. Invalid JSON / schema → retry once with the
+Provider: Anthropic (ANTHROPIC_API_KEY, Anthropic SDK) wins if set; otherwise Groq (GROQ_API_KEY, free tier) and
+Gemini (GEMINI_API_KEY, REST), both used when both keys are set: the critic asks Gemini first and every other role asks
+Groq first, so the critic runs on another model than the fixer; a failed call goes to the other one. Model from A11Y_MODEL. Invalid JSON / schema → retry once with the
 exact validation error → LLMFailed. Token usage is charged to the caller's Budget.
 """
 from __future__ import annotations
@@ -47,14 +48,18 @@ def _sem():
     return _SEMS[loop]
 
 
-def provider() -> str | None:
+def providers(role: str = "default") -> list[str]:
+    """Providers that have a key, in the order to try them for this role."""
+    out = []
     if os.environ.get("ANTHROPIC_API_KEY") and not SPENT.get("dead_key"):
-        return "anthropic"   # once Claude refuses the key (401), the next provider takes over for this run
-    if os.environ.get("GROQ_API_KEY"):
-        return "groq"
-    if os.environ.get("GEMINI_API_KEY"):
-        return "gemini"
-    return None
+        out.append("anthropic")   # once Claude refuses the key (401), the next provider takes over for this run
+    order = ("gemini", "groq") if role == "critic" else ("groq", "gemini")
+    return out + [p for p in order if os.environ.get(f"{p.upper()}_API_KEY")]
+
+
+def provider(role: str = "default") -> str | None:
+    """First provider for this role (None without any key)."""
+    return next(iter(providers(role)), None)
 
 
 CACHE_DIR = Path(os.environ.get("A11Y_LLM_CACHE_DIR") or Path(__file__).resolve().parents[2] / ".a11y" / "llm-cache")
@@ -78,7 +83,7 @@ def label() -> str | None:
     if not USED:
         return model() if provider() else None
     live = [k for k in USED if k != "replay"]
-    parts = [f"{model()} ({USED[k]} appels {k}, {SPENT['usd']:.3f} $)" if k == "anthropic" else f"{model()} ({USED[k]} appels {k})"
+    parts = [f"{model(prov=k)} ({USED[k]} appels {k}, {SPENT['usd']:.3f} $)" if k == "anthropic" else f"{model(prov=k)} ({USED[k]} appels {k})"
              for k in live]
     if USED.get("replay"):
         parts.append(f"{USED['replay']} réponses IA rejouées depuis .a11y/llm-cache (enregistrées lors d'un run précédent)")
@@ -106,18 +111,19 @@ def _cache_key(sys: str, messages: list[dict[str, Any]]) -> str:
 
 
 async def _raw(sys: str, messages: list[dict[str, Any]], max_tokens: int, client: Any,
-               tier: str = "smart") -> tuple[str, int, str]:
-    """One model call → (text, tokens, source). source is the provider name or "replay"."""
+               tier: str = "smart", role: str = "default", log: Log | None = None) -> tuple[str, int, str]:
+    """One model call → (text, tokens, source). source is the provider actually used, or "replay"."""
     mode, key = cache_mode(), _cache_key(sys, messages)
     path = CACHE_DIR / f"{key}.json"
     if mode != "off" and path.exists():
         return json.loads(path.read_text(encoding="utf-8"))["text"], 0, "replay"
-    if mode == "replay" or provider() is None:
+    if mode == "replay" or not providers(role):
         raise LLMFailed(f"replay: no recorded answer ({key})")
     if client is not None:
         if SPENT["usd"] >= max_usd():
             raise LLMFailed(f"cost cap reached ({SPENT['usd']:.3f} $ >= A11Y_MAX_USD {max_usd()} $): rules only from here")
-        m = model(tier)
+        source = "anthropic"
+        m = model(tier, source)
         # thinking off: these are short structured answers, thinking tokens would be most of the bill
         thinking = {"type": "between_tools"} if m.startswith("claude-sonnet-5-5") else {"type": "disabled"}
         try:
@@ -135,23 +141,34 @@ async def _raw(sys: str, messages: list[dict[str, Any]], max_tokens: int, client
         SPENT["usd"] += cost(m, u.input_tokens + int(cw * 1.25), u.output_tokens, cr)
         text, tokens = "".join(getattr(b, "text", "") for b in r.content), u.input_tokens + u.output_tokens + cr + cw
     else:
-        name = provider() or "?"
-        try:
-            text, tokens = await (_groq if name == "groq" else _gemini)(sys, messages, max_tokens)
-        except Exception as e:   # HTTP / network errors: the caller marks the item failed
-            raise LLMFailed(f"{name}: {type(e).__name__}: {str(e)[:200]}") from e
+        chain = [p for p in providers(role) if p != "anthropic"]
+        errors: list[str] = []
+        for i, source in enumerate(chain):
+            try:
+                text, tokens = await (_groq if source == "groq" else _gemini)(sys, messages, max_tokens)
+                break
+            except Exception as e:   # HTTP 413/429/5xx, timeout: try the next provider, then the caller falls back to rules
+                errors.append(f"{source}: {type(e).__name__}: {str(e)[:200]}")
+                if log and i + 1 < len(chain):
+                    code = getattr(e, "code", None)
+                    reason = f"HTTP {code}" if isinstance(code, int) else (str(e).split("\n")[0][:120] or type(e).__name__)
+                    log("llm_fallback", **{"from": source, "to": chain[i + 1], "reason": reason})
+        else:
+            raise LLMFailed(" | ".join(errors))
     if mode != "off":
         CACHE_DIR.mkdir(parents=True, exist_ok=True)
-        path.write_text(json.dumps({"provider": provider(), "model": model(tier), "text": text}, ensure_ascii=False, indent=1), encoding="utf-8")
-    return text, tokens, provider() or "?"
+        path.write_text(json.dumps({"provider": source, "model": model(tier, source), "text": text}, ensure_ascii=False, indent=1), encoding="utf-8")
+    return text, tokens, source
 
 
-def model(tier: str = "smart") -> str:
-    """smart = A11Y_MODEL or Sonnet 5.5; cheap = A11Y_MODEL_CHEAP or Haiku 5.5. Gemini has one model."""
+def model(tier: str = "smart", prov: str | None = None) -> str:
+    """Model of `prov` (default: the first provider). smart = A11Y_MODEL or Sonnet 5.5; cheap = A11Y_MODEL_CHEAP or
+    Haiku 5.5. Gemini and Groq have one model each."""
     m = os.environ.get("A11Y_MODEL")
-    if provider() == "gemini":
+    p = prov if prov in ("anthropic", "groq", "gemini") else provider()
+    if p == "gemini":
         return m if m and m.startswith("gemini") else GEMINI_DEFAULT
-    if provider() == "groq":
+    if p == "groq":
         return m if m and not m.startswith(("claude", "gemini")) else GROQ_DEFAULT
     if tier == "cheap":
         return os.environ.get("A11Y_MODEL_CHEAP") or CHEAP_MODEL
@@ -179,7 +196,7 @@ async def _gemini(sys: str, messages: list[dict[str, Any]], max_tokens: int) -> 
                                  # Gemini's thinking tokens come out of maxOutputTokens: without this the JSON was cut mid-string
                                  "thinkingConfig": {"thinkingLevel": "low"}}}
     base = os.environ.get("A11Y_LLM_BASE_URL")
-    url = (base.rstrip("/") + "/models/{model}:generateContent" if base else GEMINI_URL).format(model=model())
+    url = (base.rstrip("/") + "/models/{model}:generateContent" if base else GEMINI_URL).format(model=model(prov="gemini"))
     req = urllib.request.Request(url, data=json.dumps(body).encode(), method="POST",
                                  headers={"content-type": "application/json", "x-goog-api-key": os.environ["GEMINI_API_KEY"]})
 
@@ -243,7 +260,7 @@ async def _groq(sys: str, messages: list[dict[str, Any]], max_tokens: int) -> tu
                 seen += 1
                 out.append({"type": "image_url", "image_url": {"url": f"data:{b['source']['media_type']};base64,{b['source']['data']}"}})
         return out
-    body = {"model": model(), "max_tokens": max_tokens, "response_format": {"type": "json_object"},
+    body = {"model": model(prov="groq"), "max_tokens": max_tokens, "response_format": {"type": "json_object"},
             "messages": [{"role": "system", "content": sys}] + [{"role": m["role"], "content": parts(m["content"])} for m in messages]}
     base = os.environ.get("A11Y_LLM_BASE_URL")
     url = base.rstrip("/") + "/chat/completions" if base else GROQ_URL
@@ -265,7 +282,7 @@ def _extract_json(text: str) -> str:
 
 
 async def ask_json(schema: type[T], system: str, content: list[dict[str, Any]], budget: Budget,
-                   log: Log, max_tokens: int = 2000, tier: str = "smart") -> T:
+                   log: Log, max_tokens: int = 2000, tier: str = "smart", role: str = "default") -> T:
     if not enabled():
         raise LLMFailed("no ANTHROPIC_API_KEY or GEMINI_API_KEY (or A11Y_LLM_CACHE=replay)")
     client = _client() if provider() == "anthropic" else None
@@ -275,12 +292,12 @@ async def ask_json(schema: type[T], system: str, content: list[dict[str, Any]], 
     last_err = ""
     for attempt in (1, 2):
         budget.check()
-        text, tokens, source = await _raw(sys, messages, max_tokens, client, tier)
+        text, tokens, source = await _raw(sys, messages, max_tokens, client, tier, role, log)
         USED[source] = USED.get(source, 0) + 1
         budget.spend_tokens(tokens)
         try:
             out = schema.model_validate_json(_extract_json(text))
-            log("llm_ok", schema=schema.__name__, attempt=attempt, tokens=tokens, provider=source, model=model(tier),
+            log("llm_ok", schema=schema.__name__, attempt=attempt, tokens=tokens, provider=source, model=model(tier, source),
                 usd=round(SPENT["usd"], 4))
             return out
         except (ValidationError, ValueError) as e:
