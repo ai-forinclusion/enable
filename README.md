@@ -45,9 +45,9 @@ Your project needs `a11y.config.json` and the line-tagging plugin in `vite.confi
 Outputs: `draft-pr-url`, `agent-seconds`, `reports-dir`. The run's report is also written to the job summary.
 `.github/workflows/action-selftest.yml` runs the action on a separate copy of the demo app on every change to it.
 
-## Démo : Club Horizon
+## Démo : Université Horizon (inscription)
 
-A fictional student-club site in plain HTML (Arabic RTL + French), with barriers on purpose: `demos/club-site/`.
+A fictional university registration portal in plain HTML (Arabic RTL + French), with barriers on purpose: `demos/club-site/`.
 Real run of the agent, rules only (no AI key), 4 personas:
 
 | Avant | Après l'agent | Copie entièrement corrigée |

@@ -1,25 +1,25 @@
 diff --git a/site/fr.html b/site/fr.html
-index 79bf60c..9675ecf 100644
+index c8c3029..96f2395 100644
 --- a/site/fr.html
 +++ b/site/fr.html
-@@ -39,12 +39,12 @@
-       <h2>Rejoindre le club</h2>
-       <div class="body">
-         <form id="join" onsubmit="event.preventDefault(); document.getElementById('ok').hidden = false;">
--          <span class="field">Nom et prénom</span>
-+          <label class="field" for="nom">Nom et prénom</label>
-           <input type="text" id="nom" name="nom">
--          <span class="field">Adresse e-mail</span>
-+          <label class="field" for="email">Adresse e-mail</label>
-           <input type="email" id="email" name="email">
-           <button type="submit">S'inscrire au club</button>
--          <p id="ok" class="ok" hidden>Inscription enregistrée</p>
-+          <p role="status" id="ok" class="ok" hidden>Inscription enregistrée</p>
-         </form>
+@@ -55,12 +55,12 @@
+         <div class="join">
+           <h3>Formulaire d'inscription</h3>
+           <form id="join" onsubmit="event.preventDefault(); document.getElementById('ok').hidden = false;">
+-            <span class="field">Nom et prénom</span>
++            <label class="field" for="nom">Nom et prénom</label>
+             <input type="text" id="nom" name="nom">
+-            <span class="field">Adresse e-mail</span>
++            <label class="field" for="email">Adresse e-mail</label>
+             <input type="email" id="email" name="email">
+             <button type="submit">Valider mon inscription</button>
+-            <p id="ok" class="ok" hidden>Inscription enregistrée</p>
++            <p role="status" id="ok" class="ok" hidden>Inscription enregistrée</p>
+           </form>
+         </div>
        </div>
-     </section>
 diff --git a/site/index.html b/site/index.html
-index 3b2acd1..400fa5c 100644
+index b83fea7..85171d7 100644
 --- a/site/index.html
 +++ b/site/index.html
 @@ -1,5 +1,5 @@
@@ -31,7 +31,7 @@ index 3b2acd1..400fa5c 100644
  <meta name="viewport" content="width=device-width, initial-scale=1">
 @@ -55,12 +55,12 @@
          <div class="join">
-           <h3>الانضمام إلى النادي</h3>
+           <h3>استمارة التسجيل</h3>
            <form id="join" onsubmit="event.preventDefault(); document.getElementById('ok').hidden = false;">
 -            <span class="field">الاسم واللقب</span>
 +            <label class="field" for="nom">الاسم واللقب</label>
@@ -39,17 +39,17 @@ index 3b2acd1..400fa5c 100644
 -            <span class="field">البريد الإلكتروني</span>
 +            <label class="field" for="email">البريد الإلكتروني</label>
              <input type="email" id="email" name="email">
-             <button type="submit">التسجيل في النادي</button>
+             <button type="submit">تأكيد التسجيل</button>
 -            <p id="ok" class="ok" hidden>تم التسجيل</p>
 +            <p role="status" id="ok" class="ok" hidden>تم التسجيل</p>
            </form>
          </div>
        </div>
 diff --git a/site/style.css b/site/style.css
-index e04c644..8484eb1 100644
+index 86c6be5..4c93db8 100644
 --- a/site/style.css
 +++ b/site/style.css
-@@ -9,8 +9,8 @@ a { color: #0e6a91; text-decoration: none; }
+@@ -9,13 +9,13 @@ a { color: #0e6a91; text-decoration: none; }
  .topbar { background: #0b4f6c; color: #fff; font-size: 14px; }
  .topbar .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; min-height: 36px; }
  .topbar a { display: inline-block; color: #fff; margin: 0 10px; }
@@ -60,3 +60,9 @@ index e04c644..8484eb1 100644
  .head { display: flex; flex-wrap: wrap; gap: 8px; justify-content: space-between; align-items: center; padding: 8px; }
  .logo { display: flex; align-items: center; gap: 12px; }
  .logo .mark { width: 52px; height: 52px; border-radius: 50%; background: #f2b134; display: grid; place-items: center; font-weight: 700; color: #0b4f6c; font-size: 22px; }
+ .logo .name { margin: 0; font-size: 22px; font-weight: 700; color: #0b4f6c; line-height: 1.2; }
+-.archive { background: #8fc1ab; color: #e8f3ee; padding: 6px 12px; border-radius: 4px; font-weight: 700; }
++.archive { background: #8fc1ab; color: #1d2b33; padding: 6px 12px; border-radius: 4px; font-weight: 700; }
+ .tools { background: #eef3f6; border-radius: 6px; display: flex; justify-content: space-between; align-items: center; padding: 6px 10px; flex-wrap: wrap; gap: 6px; }
+ .tools .links a { margin-inline-start: 12px; color: #1d2b33; display: inline-flex; gap: 6px; align-items: center; }
+ .size button { background: #fff; color: #c3ccd1; border: 1px solid #e6ecef; padding: 2px 8px; font: inherit; cursor: pointer; }
