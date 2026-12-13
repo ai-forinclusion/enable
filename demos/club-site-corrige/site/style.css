@@ -8,7 +8,7 @@ a { color: #0e6a91; text-decoration: none; }
 .wrap { max-width: 1200px; margin: 0 auto; padding: 0 8px; }
 .topbar { background: #0b4f6c; color: #fff; font-size: 14px; }
 .topbar .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; min-height: 36px; }
-.topbar a { color: #fff; margin: 0 10px; }
+.topbar a { display: inline-block; color: #fff; margin: 0 10px; }
 .muted { color: #4a6572; }
 .topbar .muted { color: #ffffff; }
 .head { display: flex; flex-wrap: wrap; gap: 8px; justify-content: space-between; align-items: center; padding: 8px; }
