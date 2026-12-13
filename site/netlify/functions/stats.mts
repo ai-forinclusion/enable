@@ -1,6 +1,6 @@
 // Client stats, logged in with the license key (Authorization: Bearer A11Y1.…).
 //   POST /api/stats {run}  the Action sends one run's NUMBERS (opt-in: stats-url input). Never code, never page text.
-//   GET  /api/stats        the organization's totals and its last runs, for site/client.html.
+//   GET  /api/stats        the organization's totals and its last runs, for site/public/client.html.
 import { verify, covers, PUBLIC_KEY, type License } from "../../lib/license.mts";
 import { addRun, recentRuns, totals } from "../../lib/db.mts";
 

@@ -1,4 +1,4 @@
-"""Opt-in: send this run's NUMBERS to the client's stats page (site/client.html, logged in with the license key).
+"""Opt-in: send this run's NUMBERS to the client's stats page (site/public/client.html, logged in with the license key).
 
 Only when the client sets A11Y_STATS_URL (Action input `stats-url`) and has a paid license. What leaves the CI is the
 dict built by payload(): counts and seconds, the repo name and the PR number. Never code, file names, page text or diffs.

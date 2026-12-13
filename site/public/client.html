@@ -23,7 +23,7 @@ h1,h2{font-family:var(--head);font-weight:600;letter-spacing:-.02em;line-height:
 h1{font-size:clamp(36px,5vw,56px)}h2{font-size:24px}
 p{margin:0 0 1em}a{color:inherit}code{font-family:var(--mono);font-size:.9em}
 :where(a,button,input):focus-visible{outline:3px solid var(--acc);outline-offset:3px;border-radius:8px}
-.wrap{max-width:1200px;margin-inline:auto;padding-inline:max(4vw,20px)}
+.wrap{max-width:1200px;margin-inline:auto;padding-inline:clamp(20px,4vw,48px)}
 header{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 85%,transparent);backdrop-filter:saturate(1.6) blur(14px);border-bottom:1px solid var(--line)}
 header nav{display:flex;align-items:center;gap:28px;height:72px}
 .logo{display:flex;align-items:center;gap:10px;min-height:44px;font:700 22px var(--head);letter-spacing:-.03em;text-decoration:none;margin-right:auto}
@@ -64,6 +64,7 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
 .side{border-right:1px solid var(--line);padding:22px 14px;display:grid;align-content:start;gap:2px}
 .side .who{padding:0 12px 16px;font-size:14px;color:var(--mute)}.side .who b{display:block;color:var(--ink);font:600 17px var(--head)}
 .side button{all:unset;box-sizing:border-box;cursor:pointer;padding:10px 12px;min-height:44px;border-radius:10px;font:500 15px var(--body);color:var(--mute)}
+.side a.ext{box-sizing:border-box;padding:10px 12px;min-height:44px;border-radius:10px;font:500 15px/24px var(--body);color:var(--mute);text-decoration:none}.side a.ext:hover{color:var(--ink);background:var(--soft)}
 .side button:hover{color:var(--ink)}.side button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 .side button[aria-current]{background:var(--soft);color:var(--ink);font-weight:600}
 .view[hidden]{display:none}
@@ -116,6 +117,8 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
         <button type="button" data-v="v-last" aria-current="page">Dernier run</button>
         <button type="button" data-v="v-runs">Rapports</button>
         <button type="button" data-v="v-dec">Déclaration</button>
+        <a class="ext" href="regard.html">Regard</a>
+        <button type="button" data-v="v-regard">Codes Regard Plus</button>
         <button type="button" data-v="v-set">Réglages</button>
       </nav>
 
@@ -160,6 +163,23 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
           <p><b>Résultats des tests automatiques :</b> <span id="d-res"></span></p>
           <p><b>Méthode :</b> 4 personas (aveugle, clavier seul, malvoyant 200 %, attention / dyslexie), axe-core, navigateur Chromium.</p>
           <p><b>Structure :</b> modèle RGAA (France) et tableau ACR / VPAT pour les clients internationaux. Le brouillon complet est joint à chaque PR de correctifs.</p>
+        </div>
+      </div>
+
+      <div class="main view" id="v-regard" hidden>
+        <div class="mh"><div><small>Pour vos équipes</small><h3 style="margin:2px 0 0;font-size:24px">Regard Plus</h3></div></div>
+        <div class="decl">
+          <p>Regard est notre extension pour Chrome et Edge : lecture à voix haute, suivi du regard par webcam, texte des images et police OpenDyslexic. Regard Plus est inclus dans votre licence.</p>
+          <p><b>1. Créez un code</b> et donnez-le à vos équipes. Il est valable 30 jours au plus, puis vous en créez un autre. Ne partagez pas votre clé de licence : elle ouvre cet espace.</p>
+          <div class="row"><button type="button" id="r-make">Créer un code</button></div>
+          <div id="r-out" style="margin:16px 0" hidden>
+            <label for="r-code">Code Regard Plus</label>
+            <div class="row" style="margin-top:6px"><input id="r-code" readonly spellcheck="false" style="flex:1 1 260px;width:auto"><button class="ghost" type="button" id="r-copy">Copier</button></div>
+          </div>
+          <p id="r-msg" role="status" aria-live="polite"></p>
+          <p><b>2. Installez l’extension.</b> <a href="regard-extension.zip" download>Télécharger Regard (19 Mo)</a>, décompressez le fichier, puis dans <code>chrome://extensions</code> activez le mode développeur et choisissez « Charger l’extension non empaquetée ».</p>
+          <p><b>3. Activez le code</b> dans Regard : « Passer à Plus », puis « Activer un code Regard Plus ».</p>
+          <p class="mute" style="margin:0">Les images de la caméra restent sur l’ordinateur de la personne. Qally ne reçoit rien de ce qu’elle lit.</p>
         </div>
       </div>
 
@@ -277,8 +297,30 @@ $("f").addEventListener("submit", (e) => {
   $("key").removeAttribute("aria-invalid");
   load(key);
 });
+let session = 0;   // a code that arrives after logging out must not show up for the next organization
+function clearCode() { session++; $("r-code").value = ""; $("r-out").hidden = true; $("r-msg").textContent = ""; $("r-msg").className = ""; }
+function codeMsg(text, bad) { $("r-msg").textContent = text; $("r-msg").className = bad ? "msg bad" : ""; }
+$("r-make").addEventListener("click", async () => {
+  clearCode();
+  const mine = session;
+  codeMsg("Création du code…");
+  let res, body;
+  try {
+    res = await fetch("/api/regard", { method: "POST", headers: { authorization: "Bearer " + sessionStorage.getItem("qally-key") } });
+    body = await res.json();
+  } catch { if (mine === session) codeMsg("Service injoignable. Réessayez plus tard.", true); return; }
+  if (mine !== session) return;
+  if (!res.ok) return codeMsg(body.error || `Erreur ${res.status}.`, true);
+  $("r-code").value = body.code; $("r-out").hidden = false;
+  codeMsg(`Code prêt, valable jusqu’au ${body.expires.split("-").reverse().join("/")}.`);
+});
+$("r-copy").addEventListener("click", async () => {
+  try { await navigator.clipboard.writeText($("r-code").value); codeMsg("Code copié."); }
+  catch { $("r-code").select(); codeMsg("Copie refusée par le navigateur : le code est sélectionné, faites Ctrl+C."); }
+});
 $("out").addEventListener("click", () => {
   sessionStorage.removeItem("qally-key");
+  clearCode();
   $("key").value = ""; $("stats").hidden = true; $("login").hidden = false; $("key").focus();
 });
 const saved = sessionStorage.getItem("qally-key");
