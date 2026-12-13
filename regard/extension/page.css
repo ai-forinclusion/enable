@@ -1,0 +1,11 @@
+/* Regard: the only styles added to the visited page. Everything else lives in Regard's own shadow root. */
+::highlight(regard-word) { background-color: rgba(21, 115, 71, .32); color: inherit; }
+::highlight(regard-hard) { background-color: rgba(196, 39, 27, .14); text-decoration: underline wavy #C4271B; }
+::highlight(regard-ocr-word) { background-color: rgba(21, 115, 71, .32); color: inherit; }
+
+html.regard-dys [data-regard-b], html.regard-dys [data-regard-b] * {
+  font-family: "Regard OpenDyslexic", "Regard Plex Arabic", sans-serif !important;
+}
+html.regard-dys [data-regard-b], html.regard-comfort [data-regard-b] {
+  line-height: 1.9 !important; letter-spacing: .04em !important; word-spacing: .16em !important; text-align: start !important;
+}
