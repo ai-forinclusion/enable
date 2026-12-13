@@ -20,7 +20,7 @@ export const PLANS = {
 export const CHECKOUT_URL = '';
 
 // Public key of the licence signer (ECDSA P-256). The private key never ships: see tools/license.mjs.
-const PUBLIC_JWK = { kty: 'EC', crv: 'P-256', x: 'KR9hJWX1RZ-EldnXDjDuurbjS8dUY_K_RMKkpWcMUvA', y: '-tBAXfAQRtfOAx9Y0TLa--yuivHDEiktCv-LbCWG4hw' };
+const PUBLIC_JWK = { kty: 'EC', crv: 'P-256', x: 'bwsnfYAhMbiZu6IK89iUx0_sfvko69M90xZIdEmSNqc', y: '1IwgBsHGccswrYPPHzo2ctUu-B1OmvSCfF_ncl-8jR0' };
 
 const today = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
 const b64u = s => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/') + '==='.slice((s.length + 3) % 4)), c => c.charCodeAt(0));
