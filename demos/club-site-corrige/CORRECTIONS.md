@@ -21,6 +21,7 @@ Source : `demos/club-site/resultats/rapport.md` et `a11y-fix.patch`. Aucun corre
 | Bouton « Valider / تأكيد التسجيل » trop pâle | 1.4.3 | couleur non traçable à une règle CSS sûre | fond #0b4f6c, texte blanc |
 | Boutons A- / A / A+ trop pâles | 1.4.3 | idem | texte foncé, bordure visible |
 | Bannière sans texte alternatif | 1.1.1 | image ambiguë (10 correspondances) | alt décrivant le message |
+| Boutons « Partager » et « Imprimer » sans nom (icônes seules) | 4.1.2 | bouton ambigu (4 boutons de même classe) | `aria-label` « Partager » / « Imprimer » |
 | Bouton recherche et lien RSS sans nom | 4.1.2 | pas de `data-src` pour l'élément | `aria-label="بحث"`, texte « تدفّق RSS » |
 | Interlignage et espacement serrés | 1.4.8 | réglage de page, pas une ligne précise | interligne 1,6, espacement normal |
 

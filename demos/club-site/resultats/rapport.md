@@ -1,6 +1,6 @@
 ## ♿ A11y Agent — correctifs d'accessibilité vérifiés
 
-**12 problème(s) corrigé(s) et vérifié(s)** sur 34 détecté(s) automatiquement · 22 laissé(s) à un humain · vérification en 26.2 s (2 build(s) + re-scan).
+**12 problème(s) corrigé(s) et vérifié(s)** sur 36 détecté(s) automatiquement · 24 laissé(s) à un humain · vérification en 25.6 s (2 build(s) + re-scan).
 
 > Ces chiffres ne mesurent que ce que les outils automatiques savent tester. Conformité : **non déterminée, audit complet requis.**
 
@@ -8,8 +8,8 @@
 
 | Page | Erreurs axe | dont critiques | Langue / sens | Cliquables hors clavier | Arrêts Tab |
 |---|---|---|---|---|---|
-| `accueil` | 7 → **4** ✅ | 5 → **3** ✅ | 2 → **0** ✅ | 0 → **0** | 40 → **40** |
-| `francais` | 18 → **11** ✅ | 5 → **3** ✅ | 0 → **0** | 0 → **0** | 40 → **40** |
+| `accueil` | 9 → **6** ✅ | 7 → **5** ✅ | 2 → **0** ✅ | 0 → **0** | 40 → **40** |
+| `francais` | 20 → **13** ✅ | 7 → **5** ✅ | 0 → **0** | 0 → **0** | 40 → **40** |
 
 ### 🧑‍🦯 La vraie tâche, par persona (clavier seul)
 
@@ -28,18 +28,18 @@ _Pilote des parcours : scripted (rejeu déterministe des étapes, sans LLM). La 
 
 ### 🎯 Priorités pour l'utilisateur
 
-**2 bloquant(s)** · 22 gênant(s) · 8 mineur(s) — « bloquant » = un parcours de persona a échoué dessus (mesuré).
+**2 bloquant(s)** · 24 gênant(s) · 8 mineur(s) — « bloquant » = un parcours de persona a échoué dessus (mesuré).
 
 | # | Niveau | Problème | Où | Pourquoi ça compte |
 |---|---|---|---|---|
 | 1 | bloquant | `name-missing` | _non localisé_ | bloque : aveugle |
 | 2 | bloquant | `name-missing` | _non localisé_ | bloque : aveugle |
 | 3 | gênant | `button-name` | `site/index.html:20` | Buttons must have discernible text |
-| 4 | gênant | `image-alt` | _non localisé_ | Images must have alternative text |
-| 5 | gênant | `image-alt` | `site/index.html:39` | Images must have alternative text |
-| 6 | gênant | `label` | `site/index.html:59` | Form elements must have labels |
-| 7 | gênant | `label` | `site/index.html:61` | Form elements must have labels |
-| 8 | gênant | `button-name` | `site/fr.html:20` | Buttons must have discernible text |
+| 4 | gênant | `button-name` | _non localisé_ | Buttons must have discernible text |
+| 5 | gênant | `button-name` | _non localisé_ | Buttons must have discernible text |
+| 6 | gênant | `image-alt` | _non localisé_ | Images must have alternative text |
+| 7 | gênant | `image-alt` | `site/index.html:39` | Images must have alternative text |
+| 8 | gênant | `label` | `site/index.html:59` | Form elements must have labels |
 
 _Niveaux mesurés par les parcours ; ordre par règles, sans IA._
 
@@ -261,8 +261,10 @@ _Niveaux mesurés par les parcours ; ordre par règles, sans IA._
 - `line-height-tight` · `site/fr.html:47` (WCAG 1.4.8) — Interligne de 1.25 : les lignes se mélangent (recommandé : 1,5). → absent au re-parcours.
 - `line-height-tight` · `site/fr.html:48` (WCAG 1.4.8) — Interligne de 1.25 : les lignes se mélangent (recommandé : 1,5). → absent au re-parcours.
 
-### 👤 À traiter par un humain (9)
+### 👤 À traiter par un humain (11)
 
+- [ ] `button-name` · `None:None` · WCAG 4.1.2 — 4 matches by class: ambiguous
+- [ ] `button-name` · `None:None` · WCAG 4.1.2 — 4 matches by class: ambiguous
 - [ ] `image-alt` · `None:None` · WCAG 1.1.1 — 14 matches by attribute src: ambiguous
 - [ ] `color-contrast` · `None:None` · WCAG 1.4.3 — 10 matches by attribute type: ambiguous
 - [ ] `color-contrast` · `None:None` · WCAG 1.4.3 — 10 matches by attribute type: ambiguous
@@ -297,7 +299,7 @@ _Récit construit uniquement sur les faits mesurés par le parcours (réussite, 
 
 ### 🔍 Non vérifié automatiquement
 
-- **Auditeur vision (qualité des alt, focus visible, ordre RTL)** — non exécuté (failed) : accueil: replay: no recorded answer (f50931b0e51bb29cd0b19064); francais: replay: no recorded answer (53ff4083bb1ca84a3d30b77c)
+- **Auditeur vision (qualité des alt, focus visible, ordre RTL)** — non exécuté (failed) : accueil: replay: no recorded answer (f122ade7e8923bee8d92eb69); francais: replay: no recorded answer (590bcff82d002ad9dabf0df5)
 - **1.1.1** — Pertinence des textes alternatifs proposés (relecture humaine)
 - **1.3.1** — Structure et relations au-delà des étiquettes de formulaire
 - **2.4.3** — Ordre de focus cohérent au-delà des parcours testés
@@ -308,27 +310,27 @@ _Récit construit uniquement sur les faits mesurés par le parcours (réussite, 
 <details><summary>Journal de l'agent</summary>
 
 ```
-perceiver    page               {"page": "francais", "violations": 4, "lang_issues": 0, "unreachable": 0, "tab_stops": 40, "reading": 4, "duration_s": 2.61}
-walker       walk               {"page": "accueil", "persona": "attention", "driver": "scripted", "success": true, "steps": 39, "findings": []}
-walker       walk               {"page": "accueil", "persona": "keyboard", "driver": "scripted", "success": true, "steps": 39, "findings": []}
-walker       walk               {"page": "francais", "persona": "keyboard", "driver": "scripted", "success": true, "steps": 39, "findings": []}
+perceiver    page               {"page": "francais", "violations": 4, "lang_issues": 0, "unreachable": 0, "tab_stops": 40, "reading": 4, "duration_s": 2.66}
 walker       walk               {"page": "accueil", "persona": "low_vision", "driver": "scripted", "success": true, "steps": 39, "findings": []}
-walker       walk               {"page": "francais", "persona": "blind", "driver": "scripted", "success": true, "steps": 39, "findings": ["status-not-announced"]}
-walker       walk               {"page": "francais", "persona": "low_vision", "driver": "scripted", "success": true, "steps": 39, "findings": []}
 walker       walk               {"page": "francais", "persona": "attention", "driver": "scripted", "success": true, "steps": 39, "findings": []}
-walker       walk               {"page": "accueil", "persona": "blind", "driver": "scripted", "success": true, "steps": 39, "findings": ["status-not-announced"]}
-perceiver    page               {"page": "accueil", "violations": 3, "lang_issues": 0, "unreachable": 0, "tab_stops": 40, "reading": 3, "duration_s": 2.76}
-perceiver    page               {"page": "francais", "violations": 4, "lang_issues": 0, "unreachable": 0, "tab_stops": 40, "reading": 4, "duration_s": 2.63}
-walker       walk               {"page": "accueil", "persona": "keyboard", "driver": "scripted", "success": true, "steps": 39, "findings": []}
 walker       walk               {"page": "francais", "persona": "keyboard", "driver": "scripted", "success": true, "steps": 39, "findings": []}
-walker       walk               {"page": "accueil", "persona": "low_vision", "driver": "scripted", "success": true, "steps": 39, "findings": []}
 walker       walk               {"page": "francais", "persona": "low_vision", "driver": "scripted", "success": true, "steps": 39, "findings": []}
+walker       walk               {"page": "accueil", "persona": "keyboard", "driver": "scripted", "success": true, "steps": 39, "findings": []}
 walker       walk               {"page": "accueil", "persona": "attention", "driver": "scripted", "success": true, "steps": 39, "findings": []}
 walker       walk               {"page": "accueil", "persona": "blind", "driver": "scripted", "success": true, "steps": 39, "findings": ["status-not-announced"]}
-walker       walk               {"page": "francais", "persona": "attention", "driver": "scripted", "success": true, "steps": 39, "findings": []}
 walker       walk               {"page": "francais", "persona": "blind", "driver": "scripted", "success": true, "steps": 39, "findings": ["status-not-announced"]}
-verifier     verified           {"kept": 8, "dropped": 0, "evaluations": 2, "seconds": 25.6}
-graph        exit               {"state": "VERIFY", "next": "RETRY", "seconds": 25.57}
+perceiver    page               {"page": "accueil", "violations": 3, "lang_issues": 0, "unreachable": 0, "tab_stops": 40, "reading": 3, "duration_s": 2.85}
+perceiver    page               {"page": "francais", "violations": 4, "lang_issues": 0, "unreachable": 0, "tab_stops": 40, "reading": 4, "duration_s": 2.67}
+walker       walk               {"page": "francais", "persona": "attention", "driver": "scripted", "success": true, "steps": 39, "findings": []}
+walker       walk               {"page": "francais", "persona": "low_vision", "driver": "scripted", "success": true, "steps": 39, "findings": []}
+walker       walk               {"page": "accueil", "persona": "low_vision", "driver": "scripted", "success": true, "steps": 39, "findings": []}
+walker       walk               {"page": "accueil", "persona": "attention", "driver": "scripted", "success": true, "steps": 39, "findings": []}
+walker       walk               {"page": "francais", "persona": "keyboard", "driver": "scripted", "success": true, "steps": 39, "findings": []}
+walker       walk               {"page": "accueil", "persona": "keyboard", "driver": "scripted", "success": true, "steps": 39, "findings": []}
+walker       walk               {"page": "francais", "persona": "blind", "driver": "scripted", "success": true, "steps": 39, "findings": ["status-not-announced"]}
+walker       walk               {"page": "accueil", "persona": "blind", "driver": "scripted", "success": true, "steps": 39, "findings": ["status-not-announced"]}
+verifier     verified           {"kept": 8, "dropped": 0, "evaluations": 2, "seconds": 25.5}
+graph        exit               {"state": "VERIFY", "next": "RETRY", "seconds": 25.5}
 graph        enter              {"state": "RETRY"}
 locator      located            {"finding": "status-not-announced-8a3d258b", "file": "site/index.html", "line": 63, "how": "source search (walker)"}
 locator      located            {"finding": "status-not-announced-f72b703e", "file": "site/fr.html", "line": 63, "how": "source search (walker)"}
@@ -338,30 +340,30 @@ graph        exit               {"state": "RETRY", "next": "FIX", "seconds": 0.0
 graph        enter              {"state": "FIX"}
 fixer        file_fixed         {"file": "site/index.html", "backend": "rules", "edits": 1, "rejected": 0, "skipped": 0}
 fixer        file_fixed         {"file": "site/fr.html", "backend": "rules", "edits": 1, "rejected": 0, "skipped": 0}
-graph        exit               {"state": "FIX", "next": "VERIFY", "seconds": 0.05}
+graph        exit               {"state": "FIX", "next": "VERIFY", "seconds": 0.06}
 graph        enter              {"state": "VERIFY"}
-perceiver    page               {"page": "accueil", "violations": 3, "lang_issues": 0, "unreachable": 0, "tab_stops": 40, "reading": 3, "duration_s": 2.72}
-perceiver    page               {"page": "francais", "violations": 4, "lang_issues": 0, "unreachable": 0, "tab_stops": 40, "reading": 4, "duration_s": 2.67}
-walker       walk               {"page": "accueil", "persona": "low_vision", "driver": "scripted", "success": true, "steps": 39, "findings": []}
+perceiver    page               {"page": "accueil", "violations": 3, "lang_issues": 0, "unreachable": 0, "tab_stops": 40, "reading": 3, "duration_s": 2.63}
+perceiver    page               {"page": "francais", "violations": 4, "lang_issues": 0, "unreachable": 0, "tab_stops": 40, "reading": 4, "duration_s": 2.65}
 walker       walk               {"page": "accueil", "persona": "keyboard", "driver": "scripted", "success": true, "steps": 39, "findings": []}
-walker       walk               {"page": "accueil", "persona": "attention", "driver": "scripted", "success": true, "steps": 39, "findings": []}
-walker       walk               {"page": "francais", "persona": "keyboard", "driver": "scripted", "success": true, "steps": 39, "findings": []}
-walker       walk               {"page": "francais", "persona": "low_vision", "driver": "scripted", "success": true, "steps": 39, "findings": []}
-walker       walk               {"page": "francais", "persona": "attention", "driver": "scripted", "success": true, "steps": 39, "findings": []}
-walker       walk               {"page": "accueil", "persona": "blind", "driver": "scripted", "success": true, "steps": 39, "findings": []}
-walker       walk               {"page": "francais", "persona": "blind", "driver": "scripted", "success": true, "steps": 39, "findings": []}
-perceiver    page               {"page": "accueil", "violations": 3, "lang_issues": 0, "unreachable": 0, "tab_stops": 40, "reading": 3, "duration_s": 2.73}
-perceiver    page               {"page": "francais", "violations": 4, "lang_issues": 0, "unreachable": 0, "tab_stops": 40, "reading": 4, "duration_s": 2.71}
-walker       walk               {"page": "accueil", "persona": "keyboard", "driver": "scripted", "success": true, "steps": 39, "findings": []}
-walker       walk               {"page": "accueil", "persona": "low_vision", "driver": "scripted", "success": true, "steps": 39, "findings": []}
-walker       walk               {"page": "francais", "persona": "low_vision", "driver": "scripted", "success": true, "steps": 39, "findings": []}
-walker       walk               {"page": "accueil", "persona": "attention", "driver": "scripted", "success": true, "steps": 39, "findings": []}
 walker       walk               {"page": "francais", "persona": "keyboard", "driver": "scripted", "success": true, "steps": 39, "findings": []}
 walker       walk               {"page": "accueil", "persona": "blind", "driver": "scripted", "success": true, "steps": 39, "findings": []}
+walker       walk               {"page": "accueil", "persona": "attention", "driver": "scripted", "success": true, "steps": 39, "findings": []}
+walker       walk               {"page": "francais", "persona": "low_vision", "driver": "scripted", "success": true, "steps": 39, "findings": []}
+walker       walk               {"page": "accueil", "persona": "low_vision", "driver": "scripted", "success": true, "steps": 39, "findings": []}
 walker       walk               {"page": "francais", "persona": "attention", "driver": "scripted", "success": true, "steps": 39, "findings": []}
 walker       walk               {"page": "francais", "persona": "blind", "driver": "scripted", "success": true, "steps": 39, "findings": []}
-verifier     verified           {"kept": 10, "dropped": 0, "evaluations": 2, "seconds": 26.2}
-graph        exit               {"state": "VERIFY", "next": "RETRY", "seconds": 51.75}
+perceiver    page               {"page": "accueil", "violations": 3, "lang_issues": 0, "unreachable": 0, "tab_stops": 40, "reading": 3, "duration_s": 2.65}
+perceiver    page               {"page": "francais", "violations": 4, "lang_issues": 0, "unreachable": 0, "tab_stops": 40, "reading": 4, "duration_s": 2.58}
+walker       walk               {"page": "accueil", "persona": "attention", "driver": "scripted", "success": true, "steps": 39, "findings": []}
+walker       walk               {"page": "accueil", "persona": "keyboard", "driver": "scripted", "success": true, "steps": 39, "findings": []}
+walker       walk               {"page": "francais", "persona": "keyboard", "driver": "scripted", "success": true, "steps": 39, "findings": []}
+walker       walk               {"page": "accueil", "persona": "blind", "driver": "scripted", "success": true, "steps": 39, "findings": []}
+walker       walk               {"page": "accueil", "persona": "low_vision", "driver": "scripted", "success": true, "steps": 39, "findings": []}
+walker       walk               {"page": "francais", "persona": "blind", "driver": "scripted", "success": true, "steps": 39, "findings": []}
+walker       walk               {"page": "francais", "persona": "attention", "driver": "scripted", "success": true, "steps": 39, "findings": []}
+walker       walk               {"page": "francais", "persona": "low_vision", "driver": "scripted", "success": true, "steps": 39, "findings": []}
+verifier     verified           {"kept": 10, "dropped": 0, "evaluations": 2, "seconds": 25.6}
+graph        exit               {"state": "VERIFY", "next": "RETRY", "seconds": 51.07}
 graph        enter              {"state": "RETRY"}
 graph        exit               {"state": "RETRY", "next": "REPORT", "seconds": 0.0}
 graph        enter              {"state": "REPORT"}
