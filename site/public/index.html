@@ -487,32 +487,6 @@ html.pref-font{--body:"Atkinson Hyperlegible","IBM Plex Sans Arabic",system-ui,s
   </div>
 </section>
 
-<!-- REGARD -->
-<style>
-.rg{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(32px,5vw,80px);align-items:center}
-.rg .lede{margin:0 0 28px}.rg-n{margin:14px 0 0;max-width:58ch}.rg-d{margin-top:14px}.rg-d summary{cursor:pointer;min-height:44px;display:list-item;padding:10px 0;font-weight:600}.rg-d ol{margin:0;padding-inline-start:22px;display:grid;gap:8px}.rg .row{display:flex;gap:12px;flex-wrap:wrap}
-.rg ul{list-style:none;margin:0;padding:32px;display:grid;gap:20px;border:1px solid var(--line);border-radius:24px;background:var(--card);box-shadow:var(--shadow)}
-.rg li{color:var(--mute);font-size:16px}.rg li b{display:block;color:var(--ink);font:600 18px var(--head)}
-@media(max-width:900px){.rg{grid-template-columns:minmax(0,1fr)}}
-</style>
-<section class="band" id="regard" style="padding-top:0">
-  <div class="wrap rg">
-    <div class="reveal"><h2>Regard, pour la personne qui lit.</h2>
-      <p class="lede" data-simple="Regard vous aide à lire toutes les pages web. C'est gratuit. Il ne faut pas de compte.">Notre extension pour Chrome et Edge vous aide à lire toutes les pages web. Gratuite, sans compte et sans clé.</p>
-      <div class="row"><a class="btn btn-acc" href="regard-extension.zip" download>Télécharger Regard gratuitement</a><a class="btn btn-line" href="regard.html">Fonctionnalités et tarifs</a></div>
-      <p class="small rg-n">Fichier ZIP, 19 Mo, pour ordinateur.</p>
-      <details class="rg-d"><summary>Comment l’installer</summary>
-        <ol><li>Décompressez le fichier téléchargé.</li><li>Ouvrez <code>chrome://extensions</code> (ou <code>edge://extensions</code>) et activez le mode développeur.</li><li>Cliquez sur « Charger l’extension non empaquetée » et choisissez le dossier décompressé.</li><li>Sur une page web, cliquez sur l’icône Regard ou faites Alt+Maj+R.</li></ol></details>
-      <p class="small rg-n"><b>Gratuit :</b> lecture à voix haute, navigation et police OpenDyslexic sans limite, plus 50 jetons par jour pour le suivi du regard et le texte des images (par exemple 30 minutes et 4 images).<br><b>Regard Plus :</b> 1000 jetons par jour, inclus pour les équipes clientes de Qally. <a href="client.html">Obtenir un code</a></p></div>
-    <ul class="reveal">
-      <li><b>Suivi du regard</b>Une webcam suffit : le paragraphe lu s’éclaire, le reste s’efface.</li>
-      <li><b>Lecture à voix haute</b>En français et en arabe, avec le mot prononcé surligné.</li>
-      <li><b>Texte des images</b>Une affiche ou un document scanné devient un texte lisible.</li>
-      <li><b>Vie privée</b>Les images de la caméra sont analysées sur l’ordinateur et ne sont jamais envoyées.</li>
-    </ul>
-  </div>
-</section>
-
 <!-- TARIFS -->
 <style>
 .plans{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;margin-top:56px;text-align:left;align-items:stretch}
@@ -628,7 +602,7 @@ footer .logo{font-size:18px}footer .logo svg{width:24px;height:24px}
 </style>
 <footer>
   <div class="wrap"><a class="logo" href="#top"><svg aria-hidden="true"><use href="#mark"/></svg>Qally</a>
-    <p class="small" style="margin:0">AI for Inclusion Hackathon, Tunis, 2026 · <a href="https://github.com/ai-forinclusion/enable">Code source</a> · <a href="#regard">Regard gratuit</a> · <a href="#faq">FAQ</a> · <a href="#quote">Contact</a></p></div>
+    <p class="small" style="margin:0">AI for Inclusion Hackathon, Tunis, 2026 · <a href="https://github.com/ai-forinclusion/enable">Code source</a> · <a href="regard.html">Regard</a> · <a href="#faq">FAQ</a> · <a href="#quote">Contact</a></p></div>
 </footer>
 
 <script>
