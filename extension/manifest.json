@@ -1,0 +1,28 @@
+{
+  "manifest_version": 3,
+  "name": "Regard par Qally",
+  "short_name": "Regard",
+  "version": "0.1.0",
+  "description": "Lecteur pour toute page web : suivi du regard par webcam, lecture à voix haute, navigation au clavier, OCR des images, scanner dyslexie (FR/AR).",
+  "minimum_chrome_version": "116",
+  "icons": { "16": "icons/16.png", "32": "icons/32.png", "48": "icons/48.png", "128": "icons/128.png" },
+  "action": {
+    "default_title": "Ouvrir Regard sur cette page (Alt+Maj+R)",
+    "default_icon": { "16": "icons/16.png", "32": "icons/32.png" }
+  },
+  "background": { "service_worker": "background.js", "type": "module" },
+  "permissions": ["activeTab", "scripting", "storage", "contextMenus", "offscreen"],
+  "optional_host_permissions": ["https://*/*", "http://*/*"],
+  "commands": {
+    "_execute_action": {
+      "suggested_key": { "default": "Alt+Shift+R" },
+      "description": "Ouvrir ou fermer Regard sur la page"
+    }
+  },
+  "web_accessible_resources": [
+    { "resources": ["panel.css", "fonts/*", "icons/*"], "matches": ["<all_urls>"] }
+  ],
+  "content_security_policy": {
+    "extension_pages": "script-src 'self' 'wasm-unsafe-eval'; object-src 'self'"
+  }
+}
