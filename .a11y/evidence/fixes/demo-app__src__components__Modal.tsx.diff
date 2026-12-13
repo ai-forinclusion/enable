@@ -1,0 +1,13 @@
+--- a/demo-app/src/components/Modal.tsx
++++ b/demo-app/src/components/Modal.tsx
+@@ -22,8 +22,8 @@
+ 
+   return (
+     <div className="overlay">
+-      <div className="modal" ref={box} onKeyDown={trap}>
+-        <div className="close" onClick={onClose}>×</div>
++      <div className="modal" ref={box} onKeyDown={(e) => { if (e.key === 'Escape') onClose(); else trap(e) }}>
++        <button type="button" className="close" onClick={onClose} aria-label="إغلاق">×</button>
+         <h2>{title}</h2>
+         {children}
+       </div>

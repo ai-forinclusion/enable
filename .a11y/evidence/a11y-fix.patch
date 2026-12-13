@@ -1,0 +1,120 @@
+diff --git a/demo-app/src/App.tsx b/demo-app/src/App.tsx
+index 21ef859..f863eb3 100644
+--- a/demo-app/src/App.tsx
++++ b/demo-app/src/App.tsx
+@@ -9,7 +9,7 @@ export default function App() {
+         <Link to="/inscription">Inscription universitaire</Link>
+         <Link to="/facture">دفع فاتورة</Link>
+         {/* PLANTED barrier: icon-only button with no accessible name */}
+-        <button type="button" className="icon-btn" onClick={() => alert('Aucune notification')}>
++        <button type="button" className="icon-btn" aria-label="Notifications" onClick={() => alert('Aucune notification')}>
+           <svg width="22" height="22" viewBox="0 0 24 24" fill="#fff"><path d="M12 22a2.5 2.5 0 0 0 2.5-2.5h-5A2.5 2.5 0 0 0 12 22Zm7-6V11a7 7 0 0 0-5.5-6.84V3a1.5 1.5 0 0 0-3 0v1.16A7 7 0 0 0 5 11v5l-2 2v1h18v-1Z"/></svg>
+         </button>
+       </nav>
+diff --git a/demo-app/src/components/Modal.tsx b/demo-app/src/components/Modal.tsx
+index ff57b40..03a085d 100644
+--- a/demo-app/src/components/Modal.tsx
++++ b/demo-app/src/components/Modal.tsx
+@@ -22,8 +22,8 @@ export default function Modal({ title, onClose, children }: { title: string; onC
+ 
+   return (
+     <div className="overlay">
+-      <div className="modal" ref={box} onKeyDown={trap}>
+-        <div className="close" onClick={onClose}>×</div>
++      <div className="modal" ref={box} onKeyDown={(e) => { if (e.key === 'Escape') onClose(); else trap(e) }}>
++        <button type="button" className="close" onClick={onClose} aria-label="إغلاق">×</button>
+         <h2>{title}</h2>
+         {children}
+       </div>
+diff --git a/demo-app/src/index.css b/demo-app/src/index.css
+index 1cd690b..f7101f1 100644
+--- a/demo-app/src/index.css
++++ b/demo-app/src/index.css
+@@ -12,7 +12,7 @@ h1 { margin: 0; font-size: 24px; color: #0b4f6c; }
+ .form label, .lbl { font-weight: 600; margin-top: 10px; }
+ input, select { padding: 10px 12px; font-size: 16px; border: 1.5px solid #9fb6c1; border-radius: 8px; font-family: inherit; }
+ input[type=checkbox] { width: 20px; height: 20px; }
+-.hint { margin: 2px 0 0; font-size: 13px; color: #b4bcc2; }
++.hint { margin: 2px 0 0; font-size: 13px; color: #4a6572; }
+ .facture { width: 260px; margin-top: 16px; }
+ .btn { align-self: flex-start; margin-top: 16px; display: inline-block; border: none; font: inherit; font-size: 17px; font-weight: 600; background: #0b4f6c; color: #fff; padding: 12px 26px; border-radius: 10px; cursor: pointer; }
+ .link { align-self: flex-start; background: none; border: none; padding: 0; margin-top: 12px; color: #0b4f6c; text-decoration: underline; font: inherit; cursor: pointer; }
+@@ -26,4 +26,4 @@ input[type=checkbox] { width: 20px; height: 20px; }
+ .ticker { overflow: hidden; white-space: nowrap; background: #fff7e0; color: #6b4e00; border-radius: 8px; padding: 6px 0; margin: 0 0 12px; font-size: 14px; }
+ .ticker span { display: inline-block; padding-left: 100%; animation: defile 18s linear infinite; }
+ @keyframes defile { to { transform: translateX(-100%); } }
+-.notice { text-align: justify; line-height: 1.1; font-size: 15px; color: #33464f; margin-top: 14px; }
++.notice { text-align: start; line-height: 1.5; font-size: 15px; color: #33464f; margin-top: 14px; }
+diff --git a/demo-app/src/pages/Facture.tsx b/demo-app/src/pages/Facture.tsx
+index 2fd703c..ccaad16 100644
+--- a/demo-app/src/pages/Facture.tsx
++++ b/demo-app/src/pages/Facture.tsx
+@@ -19,18 +19,18 @@ export default function Facture() {
+   }
+ 
+   return (
+-    <main className="card rtl">
++    <main lang="ar" dir="rtl" className="card rtl">
+       <h1>دفع فاتورة الكهرباء والغاز</h1>
+       <p className="sub">ادفع فاتورتك من غير ما تتنقل.</p>
+ 
+-      <img src="/img/facture-steg.svg" className="facture" />
++      <img src="/img/facture-steg.svg" className="facture" alt="نموذج فاتورة الكهرباء والغاز" />
+ 
+       <form className="form" onSubmit={(e) => { e.preventDefault(); payer() }}>
+         <label htmlFor="reference">مرجع الفاتورة</label>
+         <input id="reference" value={reference} onChange={(e) => setReference(e.target.value)} inputMode="numeric" maxLength={12} />
+ 
+-        <div className="lbl">المبلغ (د.ت)</div>
+-        <input value={montant} onChange={(e) => setMontant(e.target.value)} inputMode="decimal" />
++        <label className="lbl" htmlFor="facture-33">المبلغ (د.ت)</label>
++        <input id="facture-33" value={montant} onChange={(e) => setMontant(e.target.value)} inputMode="decimal" />
+ 
+         <button type="button" className="link" onClick={() => setOuvert(true)}>اقرأ شروط الدفع</button>
+         <p className="hint">{accord ? 'وافقت على الشروط ✓' : 'لازم توافق على الشروط قبل الدفع.'}</p>
+@@ -38,7 +38,7 @@ export default function Facture() {
+         <button type="submit" className="btn">ادفع</button>
+       </form>
+ 
+-      <p className="resultat">{message}</p>
++      <p role="status" className="resultat">{message}</p>
+ 
+       {ouvert && (
+         <Modal title="شروط الدفع" onClose={() => setOuvert(false)}>
+diff --git a/demo-app/src/pages/Inscription.tsx b/demo-app/src/pages/Inscription.tsx
+index 51c4dca..2667afa 100644
+--- a/demo-app/src/pages/Inscription.tsx
++++ b/demo-app/src/pages/Inscription.tsx
+@@ -18,7 +18,7 @@ export default function Inscription() {
+   return (
+     <main className="card">
+       <header className="brand">
+-        <img src="/img/logo.svg" className="logo" />
++        <img src="/img/logo.svg" className="logo" alt="Logo de l'Université El Amal" />
+         <div>
+           <h1>Inscription universitaire 2026-2027</h1>
+           <p className="sub">Université El Amal — site de démonstration</p>
+@@ -32,8 +32,8 @@ export default function Inscription() {
+         <label htmlFor="nom">Nom et prénom</label>
+         <input id="nom" value={nom} onChange={(e) => setNom(e.target.value)} autoComplete="name" />
+ 
+-        <div className="lbl">Numéro de CIN</div>
+-        <input value={cin} onChange={(e) => setCin(e.target.value)} inputMode="numeric" maxLength={8} />
++        <label className="lbl" htmlFor="numero-de-cin">Numéro de CIN</label>
++        <input id="numero-de-cin" value={cin} onChange={(e) => setCin(e.target.value)} inputMode="numeric" maxLength={8} />
+         <p className="hint">8 chiffres, tels qu'ils figurent au recto de la carte.</p>
+ 
+         <label htmlFor="faculte">Faculté</label>
+@@ -48,10 +48,10 @@ export default function Inscription() {
+             PLANTED (advice only): a 40-word administrative sentence the simplifier should flag, never rewrite in code */}
+         <p className="notice">Conformément aux dispositions réglementaires en vigueur relatives à l'organisation des études universitaires, toute inscription dont les informations s'avéreraient inexactes ou incomplètes après vérification par les services compétents de l'établissement sera considérée comme nulle et non avenue, sans préjudice d'éventuelles poursuites. Les données sont traitées par l'université pour la seule gestion de votre dossier.</p>
+ 
+-        <div className="btn" onClick={envoyer}>Valider l'inscription</div>
++        <button type="button" className="btn" onClick={envoyer}>Valider l'inscription</button>
+       </form>
+ 
+-      <p className="resultat">{message}</p>
++      <p role="status" className="resultat">{message}</p>
+     </main>
+   )
+ }
