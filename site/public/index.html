@@ -25,7 +25,7 @@ h1,h2,h3{font-family:var(--head);margin:0 0 .4em;line-height:1.08;letter-spacing
 h1{font-size:clamp(42px,7vw,88px);letter-spacing:-.035em}h2{font-size:clamp(32px,4.4vw,56px)}h3{font-size:22px;letter-spacing:-.01em}
 p{margin:0 0 1em}a{color:inherit}code{font-family:var(--mono)}
 :where(a,button,input,select,textarea,summary,[tabindex]):focus-visible{outline:3px solid var(--acc);outline-offset:3px;border-radius:8px}
-.wrap{max-width:1200px;margin-inline:auto;padding-inline:max(4vw,20px)}
+.wrap{max-width:1200px;margin-inline:auto;padding-inline:clamp(20px,4vw,48px)}
 .band{padding-block:clamp(72px,10vw,140px)}
 .center{text-align:center}
 .lede{font-size:clamp(18px,1.8vw,22px);color:var(--mute);max-width:58ch;margin-inline:auto}
@@ -53,7 +53,7 @@ p{margin:0 0 1em}a{color:inherit}code{font-family:var(--mono)}
 .prefs-pop input{width:20px;height:20px;accent-color:var(--acc);flex:none}
 .prefs-pop .reset{margin-top:8px;background:none;border:0;color:var(--acc);font:600 13px var(--body);text-decoration:underline;cursor:pointer;padding:8px 0;min-height:44px}
 .links a{white-space:nowrap;flex:none}
-@media(min-width:1121px) and (max-width:1200px){.top nav{gap:18px}.links{gap:18px}.prefs-btn span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}.prefs-btn{width:44px;padding:0;justify-content:center}}
+@media(min-width:1121px) and (max-width:1279px){.top nav{gap:18px}.links{gap:18px}.prefs-btn span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}.prefs-btn{width:44px;padding:0;justify-content:center}}
 .top .logo{flex:none}
 @media(max-width:480px){.top nav{gap:6px}.top .btn{padding:10px 14px;font-size:14px}}
 @media(max-width:420px){.top nav > .btn{display:none}}

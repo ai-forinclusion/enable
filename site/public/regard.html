@@ -23,7 +23,7 @@ h1,h2{font-family:var(--head);font-weight:600;letter-spacing:-.02em;line-height:
 h1{font-size:clamp(36px,5vw,56px)}h2{font-size:24px}
 p{margin:0 0 1em}a{color:inherit}code{font-family:var(--mono);font-size:.9em}
 :where(a,button,input):focus-visible{outline:3px solid var(--acc);outline-offset:3px;border-radius:8px}
-.wrap{max-width:1200px;margin-inline:auto;padding-inline:max(4vw,20px)}
+.wrap{max-width:1200px;margin-inline:auto;padding-inline:clamp(20px,4vw,48px)}
 header{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 85%,transparent);backdrop-filter:saturate(1.6) blur(14px);border-bottom:1px solid var(--line)}
 header nav{display:flex;align-items:center;gap:28px;height:72px}
 .logo{display:flex;align-items:center;gap:10px;min-height:44px;font:700 22px var(--head);letter-spacing:-.03em;text-decoration:none;margin-right:auto}
@@ -130,16 +130,13 @@ ol{padding-inline-start:24px;display:grid;gap:10px;max-width:64ch}
 
   <section id="tarifs" aria-labelledby="t-h"><h2 id="t-h">Tarifs</h2>
     <p class="mute">Les jetons servent seulement au suivi du regard (1 jeton par minute) et au texte des images (5 jetons par image). Ils reviennent chaque jour à minuit.</p>
-    <div class="grid">
+    <div class="grid" style="max-width:800px">
       <div class="card offer"><h3>Gratuit</h3><p class="price">0 DT</p><p>Pour tout le monde</p>
         <ul><li>50 jetons par jour, par exemple 30 minutes de suivi du regard et 4 images</li><li>Lecture à voix haute, navigation et OpenDyslexic sans limite</li><li>Sans compte et sans clé</li></ul>
         <a class="btn line" href="regard-extension.zip" download>Télécharger</a></div>
       <div class="card offer plus"><h3>Regard Plus</h3><p class="price">19 DT <small>par mois</small></p><p>Pour un usage quotidien</p>
         <ul><li>1000 jetons par jour, par exemple 8 heures de suivi du regard et 100 images</li><li>Tout ce que contient l’offre gratuite</li><li>Paiement en ligne pas encore ouvert : écrivez-nous</li></ul>
         <a class="btn" href="index.html#quote">Nous contacter</a></div>
-      <div class="card offer"><h3>Entreprises</h3><p class="price">Inclus</p><p>Pour les clients de Qally</p>
-        <ul><li>Regard Plus pour vos équipes, compris dans votre licence</li><li>Un code à créer chaque mois dans l’Espace client</li></ul>
-        <a class="btn line" href="client.html">Créer un code</a></div>
     </div></section>
 
   <section id="installer" aria-labelledby="i-h"><h2 id="i-h">Comment l’installer</h2>
