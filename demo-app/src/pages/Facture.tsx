@@ -19,18 +19,18 @@ export default function Facture() {
   }
 
   return (
-    <main className="card rtl">
+    <main lang="ar" dir="rtl" className="card rtl">
       <h1>دفع فاتورة الكهرباء والغاز</h1>
       <p className="sub">ادفع فاتورتك من غير ما تتنقل.</p>
 
-      <img src="/img/facture-steg.svg" className="facture" />
+      <img src="/img/facture-steg.svg" className="facture" alt="مثال على فاتورة الكهرباء والغاز" />
 
       <form className="form" onSubmit={(e) => { e.preventDefault(); payer() }}>
         <label htmlFor="reference">مرجع الفاتورة</label>
         <input id="reference" value={reference} onChange={(e) => setReference(e.target.value)} inputMode="numeric" maxLength={12} />
 
-        <div className="lbl">المبلغ (د.ت)</div>
-        <input value={montant} onChange={(e) => setMontant(e.target.value)} inputMode="decimal" />
+        <label className="lbl" htmlFor="facture-33">المبلغ (د.ت)</label>
+        <input id="facture-33" value={montant} onChange={(e) => setMontant(e.target.value)} inputMode="decimal" />
 
         <button type="button" className="link" onClick={() => setOuvert(true)}>اقرأ شروط الدفع</button>
         <p className="hint">{accord ? 'وافقت على الشروط ✓' : 'لازم توافق على الشروط قبل الدفع.'}</p>
@@ -38,7 +38,7 @@ export default function Facture() {
         <button type="submit" className="btn">ادفع</button>
       </form>
 
-      <p className="resultat">{message}</p>
+      <p role="status" className="resultat">{message}</p>
 
       {ouvert && (
         <Modal title="شروط الدفع" onClose={() => setOuvert(false)}>

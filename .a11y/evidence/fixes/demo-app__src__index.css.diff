@@ -1,0 +1,17 @@
+--- a/demo-app/src/index.css
++++ b/demo-app/src/index.css
+@@ -12,7 +12,7 @@
+ .form label, .lbl { font-weight: 600; margin-top: 10px; }
+ input, select { padding: 10px 12px; font-size: 16px; border: 1.5px solid #9fb6c1; border-radius: 8px; font-family: inherit; }
+ input[type=checkbox] { width: 20px; height: 20px; }
+-.hint { margin: 2px 0 0; font-size: 13px; color: #b4bcc2; }
++.hint { margin: 2px 0 0; font-size: 13px; color: #4a6572; }
+ .facture { width: 260px; margin-top: 16px; }
+ .btn { align-self: flex-start; margin-top: 16px; display: inline-block; border: none; font: inherit; font-size: 17px; font-weight: 600; background: #0b4f6c; color: #fff; padding: 12px 26px; border-radius: 10px; cursor: pointer; }
+ .link { align-self: flex-start; background: none; border: none; padding: 0; margin-top: 12px; color: #0b4f6c; text-decoration: underline; font: inherit; cursor: pointer; }
+@@ -26,4 +26,4 @@
+ .ticker { overflow: hidden; white-space: nowrap; background: #fff7e0; color: #6b4e00; border-radius: 8px; padding: 6px 0; margin: 0 0 12px; font-size: 14px; }
+ .ticker span { display: inline-block; padding-left: 100%; animation: defile 18s linear infinite; }
+ @keyframes defile { to { transform: translateX(-100%); } }
+-.notice { text-align: justify; line-height: 1.1; font-size: 15px; color: #33464f; margin-top: 14px; }
++.notice { text-align: start; line-height: 1.5; font-size: 15px; color: #33464f; margin-top: 14px; }
