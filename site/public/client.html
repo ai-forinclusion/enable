@@ -66,6 +66,7 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
 .side button{all:unset;box-sizing:border-box;cursor:pointer;padding:10px 12px;min-height:44px;border-radius:10px;font:500 15px var(--body);color:var(--mute)}
 .side a.ext{box-sizing:border-box;padding:10px 12px;min-height:44px;border-radius:10px;font:500 15px/24px var(--body);color:var(--mute);text-decoration:none}.side a.ext:hover{color:var(--ink);background:var(--soft)}
 .side button:hover{color:var(--ink)}.side button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.side button.logout{margin-top:14px;border-top:1px solid var(--line);border-radius:0 0 10px 10px;color:var(--ink);font-weight:600}
 .side button[aria-current]{background:var(--soft);color:var(--ink);font-weight:600}
 .view[hidden]{display:none}
 .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
@@ -120,6 +121,7 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
         <a class="ext" href="regard.html">Regard</a>
         <button type="button" data-v="v-regard">Codes Regard Plus</button>
         <button type="button" data-v="v-set">Réglages</button>
+        <button type="button" class="logout" id="out-side">Se déconnecter</button>
       </nav>
 
       <div class="main view" id="v-last">
@@ -318,11 +320,13 @@ $("r-copy").addEventListener("click", async () => {
   try { await navigator.clipboard.writeText($("r-code").value); codeMsg("Code copié."); }
   catch { $("r-code").select(); codeMsg("Copie refusée par le navigateur : le code est sélectionné, faites Ctrl+C."); }
 });
-$("out").addEventListener("click", () => {
+function logout() {
   sessionStorage.removeItem("qally-key");
   clearCode();
   $("key").value = ""; $("stats").hidden = true; $("login").hidden = false; $("key").focus();
-});
+}
+$("out").addEventListener("click", logout);
+$("out-side").addEventListener("click", logout);
 const saved = sessionStorage.getItem("qally-key");
 if (saved) load(saved);
 </script>
