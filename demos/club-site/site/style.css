@@ -1,5 +1,5 @@
 * { box-sizing: border-box; }
-body { direction: rtl; margin: 0; font-family: Tahoma, "Segoe UI", Arial, sans-serif; color: #1d2b33; background: #ffffff; font-size: 16px; line-height: 1.5; }
+body { direction: rtl; margin: 0; font-family: Tahoma, "Segoe UI", Arial, sans-serif; color: #1d2b33; background: #ffffff; font-size: 16px; line-height: 1.25; word-spacing: -0.12em; }
 a:focus-visible, button:focus-visible, input:focus-visible { outline: 3px solid #f2b134; outline-offset: 2px; }
 .skip { position: absolute; inset-inline-start: 8px; top: -60px; background: #0b4f6c; color: #fff; padding: 8px 12px; z-index: 10; }
 .skip:focus { top: 8px; }
