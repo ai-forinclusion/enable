@@ -1,0 +1,121 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1500 1010" width="1500" height="1010" role="img" aria-labelledby="t d" font-family="Segoe UI, Arial, sans-serif">
+<title id="t">Fonctionnalités de Qally · A11y Agent</title>
+<desc id="d">Cinq étapes : tester, localiser, corriger, vérifier, prouver. Un correctif refusé repart une fois à l'étape corriger, puis va à un humain. Fonctions transverses et services autour de l'agent en bas.</desc>
+<defs><marker id="a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="#55565f"/></marker><marker id="b" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="#c4271b"/></marker></defs>
+<rect width="1500" height="1010" fill="#fff"/>
+<text x="40" y="50" font-size="27" font-weight="700" fill="#0b0b0f" text-anchor="start">Qally · A11y Agent : les fonctionnalités, de la pull request à la PR brouillon</text>
+<text x="40" y="78" font-size="15" font-weight="400" fill="#55565f" text-anchor="start">Violet : IA possible. Blanc : code déterministe, sans IA.</text>
+<rect x="40" y="104" width="1420" height="52" rx="12" fill="#f5f5f7" stroke="#d5d5dc" stroke-width="1.5" />
+<text x="60" y="136" font-size="13" font-weight="700" fill="#55565f" text-anchor="start">ENTRÉE</text>
+<text x="140" y="136" font-size="16" font-weight="600" fill="#0b0b0f" text-anchor="start">Pull request GitHub  →  build de l’app avec data-src=&quot;fichier:ligne&quot;  →  serveur local :4173</text>
+<rect x="40" y="190" width="260" height="500" rx="12" fill="#fafafc" stroke="#d5d5dc" stroke-width="1.5" />
+<text x="56" y="222" font-size="20" font-weight="700" fill="#0b0b0f" text-anchor="start">1 · Tester</text>
+<text x="56" y="243" font-size="12" font-weight="600" fill="#55565f" text-anchor="start">PERCEIVE · WALK · AUDIT</text>
+<rect x="52" y="260" width="236" height="94" rx="9" fill="#fff" stroke="#c9c9d1" stroke-width="1.5" />
+<text x="64" y="287" font-size="16" font-weight="700" fill="#0b0b0f" text-anchor="start">Scan automatique</text>
+<text x="64" y="310" font-size="14.5" font-weight="400" fill="#33343b" text-anchor="start">axe-core, langue et direction,</text>
+<text x="64" y="330" font-size="14.5" font-weight="400" fill="#33343b" text-anchor="start">parcours Tab, confort de lecture</text>
+<rect x="52" y="365" width="236" height="94" rx="9" fill="#f1edff" stroke="#5b34e0" stroke-width="1.5" />
+<text x="64" y="392" font-size="16" font-weight="700" fill="#4522bd" text-anchor="start">4 personas au clavier</text>
+<text x="64" y="415" font-size="14.5" font-weight="400" fill="#33343b" text-anchor="start">aveugle, clavier seul, malvoyant,</text>
+<text x="64" y="435" font-size="14.5" font-weight="400" fill="#33343b" text-anchor="start">attention / dyslexie</text>
+<rect x="52" y="470" width="236" height="94" rx="9" fill="#f1edff" stroke="#5b34e0" stroke-width="1.5" />
+<text x="64" y="497" font-size="16" font-weight="700" fill="#4522bd" text-anchor="start">Audit visuel</text>
+<text x="64" y="520" font-size="14.5" font-weight="400" fill="#33343b" text-anchor="start">qualité des alt, focus visible,</text>
+<text x="64" y="540" font-size="14.5" font-weight="400" fill="#33343b" text-anchor="start">ordre du focus en RTL</text>
+<rect x="52" y="575" width="236" height="94" rx="9" fill="#f1edff" stroke="#5b34e0" stroke-width="1.5" />
+<text x="64" y="602" font-size="16" font-weight="700" fill="#4522bd" text-anchor="start">Conseils de lecture</text>
+<text x="64" y="625" font-size="14.5" font-weight="400" fill="#33343b" text-anchor="start">textes plus simples proposés,</text>
+<text x="64" y="645" font-size="14.5" font-weight="400" fill="#33343b" text-anchor="start">jamais appliqués au code</text>
+<path d="M302 220H326" fill="none" stroke="#55565f" stroke-width="2.5" marker-end="url(#a)" />
+<rect x="330" y="190" width="260" height="500" rx="12" fill="#fafafc" stroke="#d5d5dc" stroke-width="1.5" />
+<text x="346" y="222" font-size="20" font-weight="700" fill="#0b0b0f" text-anchor="start">2 · Localiser</text>
+<text x="346" y="243" font-size="12" font-weight="600" fill="#55565f" text-anchor="start">LOCATE · TRIAGE</text>
+<rect x="342" y="260" width="236" height="94" rx="9" fill="#fff" stroke="#c9c9d1" stroke-width="1.5" />
+<text x="354" y="287" font-size="16" font-weight="700" fill="#0b0b0f" text-anchor="start">Fichier et ligne exacts</text>
+<text x="354" y="310" font-size="14.5" font-weight="400" fill="#33343b" text-anchor="start">data-src, sinon texte, id,</text>
+<text x="354" y="330" font-size="14.5" font-weight="400" fill="#33343b" text-anchor="start">classe ; ambigu → humain</text>
+<rect x="342" y="365" width="236" height="94" rx="9" fill="#f1edff" stroke="#5b34e0" stroke-width="1.5" />
+<text x="354" y="392" font-size="16" font-weight="700" fill="#4522bd" text-anchor="start">Priorités utilisateur</text>
+<text x="354" y="415" font-size="14.5" font-weight="400" fill="#33343b" text-anchor="start">bloquant / gênant / mineur,</text>
+<text x="354" y="435" font-size="14.5" font-weight="400" fill="#33343b" text-anchor="start">mesuré par les parcours</text>
+<path d="M592 220H616" fill="none" stroke="#55565f" stroke-width="2.5" marker-end="url(#a)" />
+<rect x="620" y="190" width="260" height="500" rx="12" fill="#fafafc" stroke="#d5d5dc" stroke-width="1.5" />
+<text x="636" y="222" font-size="20" font-weight="700" fill="#0b0b0f" text-anchor="start">3 · Corriger</text>
+<text x="636" y="243" font-size="12" font-weight="600" fill="#55565f" text-anchor="start">FIX</text>
+<rect x="632" y="260" width="236" height="94" rx="9" fill="#f1edff" stroke="#5b34e0" stroke-width="1.5" />
+<text x="644" y="287" font-size="16" font-weight="700" fill="#4522bd" text-anchor="start">Un correcteur par fichier</text>
+<text x="644" y="310" font-size="14.5" font-weight="400" fill="#33343b" text-anchor="start">en parallèle : règles sans clé,</text>
+<text x="644" y="330" font-size="14.5" font-weight="400" fill="#33343b" text-anchor="start">IA pour alt et noms</text>
+<rect x="632" y="365" width="236" height="94" rx="9" fill="#fff" stroke="#c9c9d1" stroke-width="1.5" />
+<text x="644" y="392" font-size="16" font-weight="700" fill="#0b0b0f" text-anchor="start">Contraste à la marque</text>
+<text x="644" y="415" font-size="14.5" font-weight="400" fill="#33343b" text-anchor="start">couleur la plus proche</text>
+<text x="644" y="435" font-size="14.5" font-weight="400" fill="#33343b" text-anchor="start">dans la palette, par calcul</text>
+<rect x="632" y="470" width="236" height="94" rx="9" fill="#fff" stroke="#c9c9d1" stroke-width="1.5" />
+<text x="644" y="497" font-size="16" font-weight="700" fill="#0b0b0f" text-anchor="start">Garde-fous codés</text>
+<text x="644" y="520" font-size="14.5" font-weight="400" fill="#33343b" text-anchor="start">AST avant / après : texte,</text>
+<text x="644" y="540" font-size="14.5" font-weight="400" fill="#33343b" text-anchor="start">logique et imports intouchés</text>
+<path d="M882 220H906" fill="none" stroke="#55565f" stroke-width="2.5" marker-end="url(#a)" />
+<rect x="910" y="190" width="260" height="500" rx="12" fill="#fafafc" stroke="#d5d5dc" stroke-width="1.5" />
+<text x="926" y="222" font-size="20" font-weight="700" fill="#0b0b0f" text-anchor="start">4 · Vérifier</text>
+<text x="926" y="243" font-size="12" font-weight="600" fill="#55565f" text-anchor="start">VERIFY · RETRY</text>
+<rect x="922" y="260" width="236" height="94" rx="9" fill="#fff" stroke="#c9c9d1" stroke-width="1.5" />
+<text x="934" y="287" font-size="16" font-weight="700" fill="#0b0b0f" text-anchor="start">Copie isolée</text>
+<text x="934" y="310" font-size="14.5" font-weight="400" fill="#33343b" text-anchor="start">worktree git, build,</text>
+<text x="934" y="330" font-size="14.5" font-weight="400" fill="#33343b" text-anchor="start">serveur :4174</text>
+<rect x="922" y="365" width="236" height="94" rx="9" fill="#fff" stroke="#c9c9d1" stroke-width="1.5" />
+<text x="934" y="392" font-size="16" font-weight="700" fill="#0b0b0f" text-anchor="start">Nouveau test complet</text>
+<text x="934" y="415" font-size="14.5" font-weight="400" fill="#33343b" text-anchor="start">rescan + personas,</text>
+<text x="934" y="435" font-size="14.5" font-weight="400" fill="#33343b" text-anchor="start">mise en page à ± 4 px</text>
+<rect x="922" y="470" width="236" height="94" rx="9" fill="#f1edff" stroke="#5b34e0" stroke-width="1.5" />
+<text x="934" y="497" font-size="16" font-weight="700" fill="#4522bd" text-anchor="start">Critique IA séparé</text>
+<text x="934" y="520" font-size="14.5" font-weight="400" fill="#33343b" text-anchor="start">relit chaque diff ; requis pour</text>
+<text x="934" y="540" font-size="14.5" font-weight="400" fill="#33343b" text-anchor="start">tout correctif écrit par l’IA</text>
+<path d="M1172 220H1196" fill="none" stroke="#55565f" stroke-width="2.5" marker-end="url(#a)" />
+<rect x="1200" y="190" width="260" height="500" rx="12" fill="#fafafc" stroke="#d5d5dc" stroke-width="1.5" />
+<text x="1216" y="222" font-size="20" font-weight="700" fill="#0b0b0f" text-anchor="start">5 · Prouver</text>
+<text x="1216" y="243" font-size="12" font-weight="600" fill="#55565f" text-anchor="start">REPORT</text>
+<rect x="1212" y="260" width="236" height="94" rx="9" fill="#fff" stroke="#c9c9d1" stroke-width="1.5" />
+<text x="1224" y="287" font-size="16" font-weight="700" fill="#0b0b0f" text-anchor="start">PR brouillon</text>
+<text x="1224" y="310" font-size="14.5" font-weight="400" fill="#33343b" text-anchor="start">patch vérifié, preuves,</text>
+<text x="1224" y="330" font-size="14.5" font-weight="400" fill="#33343b" text-anchor="start">tableau avant / après</text>
+<rect x="1212" y="365" width="236" height="94" rx="9" fill="#fff" stroke="#c9c9d1" stroke-width="1.5" />
+<text x="1224" y="392" font-size="16" font-weight="700" fill="#0b0b0f" text-anchor="start">Aperçu vocal</text>
+<text x="1224" y="415" font-size="14.5" font-weight="400" fill="#33343b" text-anchor="start">ce que dit le lecteur d’écran,</text>
+<text x="1224" y="435" font-size="14.5" font-weight="400" fill="#33343b" text-anchor="start">avant et après</text>
+<rect x="1212" y="470" width="236" height="94" rx="9" fill="#f1edff" stroke="#5b34e0" stroke-width="1.5" />
+<text x="1224" y="497" font-size="16" font-weight="700" fill="#4522bd" text-anchor="start">Récit d’Amira</text>
+<text x="1224" y="520" font-size="14.5" font-weight="400" fill="#33343b" text-anchor="start">français + derja, limité</text>
+<text x="1224" y="540" font-size="14.5" font-weight="400" fill="#33343b" text-anchor="start">aux faits mesurés</text>
+<rect x="1212" y="575" width="236" height="94" rx="9" fill="#fff" stroke="#c9c9d1" stroke-width="1.5" />
+<text x="1224" y="602" font-size="16" font-weight="700" fill="#0b0b0f" text-anchor="start">Projet de déclaration</text>
+<text x="1224" y="625" font-size="14.5" font-weight="400" fill="#33343b" text-anchor="start">RGAA + WCAG ; conformité</text>
+<text x="1224" y="645" font-size="14.5" font-weight="400" fill="#33343b" text-anchor="start">« non déterminée »</text>
+<path d="M1040.0 690V720H750.0V695" fill="none" stroke="#c4271b" stroke-width="2.5" marker-end="url(#b)" stroke-dasharray="7 5"/>
+<text x="895.0" y="742" font-size="14" font-weight="600" fill="#c4271b" text-anchor="middle">Échec : un nouvel essai, puis un humain</text>
+<path d="M170 156V186" fill="none" stroke="#55565f" stroke-width="2.5" marker-end="url(#a)" />
+<rect x="40" y="770" width="1420" height="98" rx="12" fill="#f5f5f7" stroke="#d5d5dc" stroke-width="1.5" />
+<text x="60" y="800" font-size="17" font-weight="700" fill="#0b0b0f" text-anchor="start">Toujours actif</text>
+<text x="60.0" y="828" font-size="15" font-weight="700" fill="#0b0b0f" text-anchor="start">Budgets par agent</text>
+<text x="60.0" y="849" font-size="14" font-weight="400" fill="#33343b" text-anchor="start">temps, jetons, plafond 0,40 $</text>
+<text x="336.0" y="828" font-size="15" font-weight="700" fill="#0b0b0f" text-anchor="start">Écriture limitée</text>
+<text x="336.0" y="849" font-size="14" font-weight="400" fill="#33343b" text-anchor="start">au seul dossier src_dir</text>
+<text x="612.0" y="828" font-size="15" font-weight="700" fill="#0b0b0f" text-anchor="start">Mémoire</text>
+<text x="612.0" y="849" font-size="14" font-weight="400" fill="#33343b" text-anchor="start">palette, conventions, refus</text>
+<text x="888.0" y="828" font-size="15" font-weight="700" fill="#0b0b0f" text-anchor="start">Mode replay</text>
+<text x="888.0" y="849" font-size="14" font-weight="400" fill="#33343b" text-anchor="start">réponses IA enregistrées</text>
+<text x="1164.0" y="828" font-size="15" font-weight="700" fill="#0b0b0f" text-anchor="start">Journal JSONL</text>
+<text x="1164.0" y="849" font-size="14" font-weight="400" fill="#33343b" text-anchor="start">chaque étape est tracée</text>
+<rect x="40" y="888" width="1420" height="98" rx="12" fill="#f5f5f7" stroke="#d5d5dc" stroke-width="1.5" />
+<text x="60" y="918" font-size="17" font-weight="700" fill="#0b0b0f" text-anchor="start">Autour de l’agent</text>
+<text x="60.0" y="946" font-size="15" font-weight="700" fill="#0b0b0f" text-anchor="start">GitHub Action</text>
+<text x="60.0" y="967" font-size="14" font-weight="400" fill="#33343b" text-anchor="start">réutilisable, une étape</text>
+<text x="336.0" y="946" font-size="15" font-weight="700" fill="#0b0b0f" text-anchor="start">Licences hors ligne</text>
+<text x="336.0" y="967" font-size="14" font-weight="400" fill="#33343b" text-anchor="start">Free, Team, Enterprise</text>
+<text x="612.0" y="946" font-size="15" font-weight="700" fill="#0b0b0f" text-anchor="start">Site Qally</text>
+<text x="612.0" y="967" font-size="14" font-weight="400" fill="#33343b" text-anchor="start">clé d’essai et devis</text>
+<text x="888.0" y="946" font-size="15" font-weight="700" fill="#0b0b0f" text-anchor="start">Espace client</text>
+<text x="888.0" y="967" font-size="14" font-weight="400" fill="#33343b" text-anchor="start">chiffres des runs, sans code</text>
+<text x="1164.0" y="946" font-size="15" font-weight="700" fill="#0b0b0f" text-anchor="start">Scan d’URL publiques</text>
+<text x="1164.0" y="967" font-size="14" font-weight="400" fill="#33343b" text-anchor="start">lecture seule</text>
+</svg>

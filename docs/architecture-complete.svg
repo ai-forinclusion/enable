@@ -1,0 +1,175 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1720 1070" width="1720" height="1070" role="img" aria-labelledby="t d" font-family="Segoe UI, Arial, sans-serif">
+<title id="t">Architecture complète de Qally</title>
+<desc id="d">À gauche, le site en trois tiers : navigateur, fonctions Netlify, base Neon PostgreSQL. À droite, dans la CI du client, un orchestrateur appelle sept sous-agents. Six peuvent utiliser l'IA par une passerelle unique. Le vérificateur renvoie ses erreurs aux correcteurs par la mémoire partagée.</desc>
+<defs><marker id="v" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#5b34e0"/></marker><marker id="g" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#55565f"/></marker><marker id="r" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#c4271b"/></marker></defs><rect width="1720" height="1070" fill="#fff"/>
+<text x="40" y="48" font-size="27" font-weight="700" fill="#0b0b0f" text-anchor="start">Qally · architecture complète : site 3-tiers, orchestrateur et sous-agents</text>
+<text x="40" y="76" font-size="15" font-weight="400" fill="#55565f" text-anchor="start">Violet : appel à l’IA. Rouge : retour d’erreur. Gris : échange sans IA. Pointillés : lien optionnel ou manuel.</text>
+<rect x="40" y="100" width="350" height="810" rx="14" fill="#fafafc" stroke="#d5d5dc" stroke-width="1.5"/>
+<text x="58" y="130" font-size="19" font-weight="700" fill="#0b0b0f" text-anchor="start">Site Qally : 3-tiers</text>
+<rect x="58" y="150" width="314" height="100" rx="10" fill="#fff" stroke="#c9c9d1" stroke-width="1.5"/>
+<text x="74" y="178" font-size="16" font-weight="700" fill="#0b0b0f" text-anchor="start">1 · Présentation</text>
+<text x="74" y="202" font-size="14" font-weight="400" fill="#0b0b0f" text-anchor="start">Navigateur : HTML, CSS, JavaScript</text>
+<text x="74" y="224" font-size="13" font-weight="400" fill="#55565f" text-anchor="start">index.html (vitrine), client.html (espace client)</text>
+<path d="M215 252V316" fill="none" stroke="#55565f" stroke-width="2.2" marker-end="url(#g)" marker-start="url(#g)"/>
+<text x="228" y="280" font-size="13" font-weight="600" fill="#55565f" text-anchor="start">HTTPS, JSON</text>
+<text x="228" y="298" font-size="13" font-weight="400" fill="#55565f" text-anchor="start">clé en Bearer pour /stats</text>
+<rect x="58" y="320" width="314" height="300" rx="10" fill="#fff" stroke="#c9c9d1" stroke-width="1.5"/>
+<text x="74" y="348" font-size="16" font-weight="700" fill="#0b0b0f" text-anchor="start">2 · Logique métier</text>
+<text x="74" y="370" font-size="14" font-weight="400" fill="#0b0b0f" text-anchor="start">Fonctions Netlify en TypeScript</text>
+<text x="74" y="402" font-size="14" font-weight="700" fill="#0b0b0f" text-anchor="start">POST /api/trial</text>
+<text x="74" y="420" font-size="13" font-weight="400" fill="#55565f" text-anchor="start">signe une clé Team de 14 jours</text>
+<text x="74" y="444" font-size="14" font-weight="700" fill="#0b0b0f" text-anchor="start">POST /api/quote</text>
+<text x="74" y="462" font-size="13" font-weight="400" fill="#55565f" text-anchor="start">enregistre une demande de devis</text>
+<text x="74" y="486" font-size="14" font-weight="700" fill="#0b0b0f" text-anchor="start">POST /api/stats</text>
+<text x="74" y="504" font-size="13" font-weight="400" fill="#55565f" text-anchor="start">reçoit les chiffres d’un run</text>
+<text x="74" y="528" font-size="14" font-weight="700" fill="#0b0b0f" text-anchor="start">GET /api/stats</text>
+<text x="74" y="546" font-size="13" font-weight="400" fill="#55565f" text-anchor="start">rend totaux et derniers runs</text>
+<text x="74" y="580" font-size="13" font-weight="400" fill="#55565f" text-anchor="start">lib/license.mts : signatures Ed25519</text>
+<text x="74" y="600" font-size="13" font-weight="400" fill="#55565f" text-anchor="start">lib/db.mts : toutes les requêtes SQL</text>
+<path d="M215 622V696" fill="none" stroke="#55565f" stroke-width="2.2" marker-end="url(#g)" marker-start="url(#g)"/>
+<text x="228" y="655" font-size="13" font-weight="600" fill="#55565f" text-anchor="start">SQL paramétré</text>
+<text x="228" y="673" font-size="13" font-weight="400" fill="#55565f" text-anchor="start">par HTTP</text>
+<rect x="58" y="700" width="314" height="130" rx="10" fill="#fff" stroke="#c9c9d1" stroke-width="1.5"/>
+<text x="74" y="728" font-size="16" font-weight="700" fill="#0b0b0f" text-anchor="start">3 · Données</text>
+<text x="74" y="752" font-size="14" font-weight="400" fill="#0b0b0f" text-anchor="start">Neon PostgreSQL</text>
+<text x="74" y="778" font-size="13" font-weight="400" fill="#55565f" text-anchor="start">trials : clés d’essai</text>
+<text x="74" y="797" font-size="13" font-weight="400" fill="#55565f" text-anchor="start">quotes : demandes de devis</text>
+<text x="74" y="816" font-size="13" font-weight="400" fill="#55565f" text-anchor="start">runs : chiffres des runs, sans code</text>
+<text x="74" y="870" font-size="14" font-weight="700" fill="#0b0b0f" text-anchor="start">Le site ne lance pas l’agent</text>
+<text x="74" y="891" font-size="14" font-weight="400" fill="#0b0b0f" text-anchor="start">et ne reçoit jamais le code du client.</text>
+<rect x="560" y="100" width="1120" height="780" rx="14" fill="#fafafc" stroke="#d5d5dc" stroke-width="1.5"/>
+<text x="576" y="130" font-size="19" font-weight="700" fill="#0b0b0f" text-anchor="start">Composante IA : s’exécute dans la CI GitHub du client</text>
+<rect x="576" y="150" width="330" height="56" rx="10" fill="#fff" stroke="#c9c9d1" stroke-width="1.5"/>
+<text x="592" y="174" font-size="15" font-weight="700" fill="#0b0b0f" text-anchor="start">Pull request</text>
+<text x="592" y="194" font-size="13" font-weight="400" fill="#55565f" text-anchor="start">déclenche le workflow</text>
+<rect x="1334" y="150" width="330" height="56" rx="10" fill="#fff" stroke="#c9c9d1" stroke-width="1.5"/>
+<text x="1350" y="174" font-size="15" font-weight="700" fill="#0b0b0f" text-anchor="start">PR brouillon + commentaire</text>
+<text x="1350" y="194" font-size="13" font-weight="400" fill="#55565f" text-anchor="start">ouverte par le workflow avec gh</text>
+<path d="M741 208V256" fill="none" stroke="#55565f" stroke-width="2.2" marker-end="url(#g)"/>
+<path d="M1499 260V210" fill="none" stroke="#55565f" stroke-width="2.2" marker-end="url(#g)"/>
+<text x="1511" y="239" font-size="13" font-weight="600" fill="#55565f" text-anchor="start">patch + rapport</text>
+<rect x="576" y="260" width="1088" height="120" rx="10" fill="#17171c" stroke="#17171c" stroke-width="1.5"/>
+<text x="596" y="291" font-size="18" font-weight="700" fill="#fff" text-anchor="start">Orchestrateur · orchestrator.py + graph.py (LangGraph)</text>
+<text x="596" y="318" font-size="14.5" font-weight="400" fill="#fff" text-anchor="start">Machine à états en code : appelle un sous-agent, lit son résultat, choisit l’étape suivante. Aucune IA ne décide du flux.</text>
+<text x="596" y="341" font-size="14.5" font-weight="400" fill="#fff" text-anchor="start">État du run en mémoire (Run.ctx) : scan, constats, correctifs, vérification. Échanges : appels de fonctions Python.</text>
+<text x="596" y="364" font-size="14.5" font-weight="400" fill="#fff" text-anchor="start">Vérifie la licence hors ligne, puis limite les fonctions selon le plan.</text>
+<path d="M574 310H376" fill="none" stroke="#55565f" stroke-width="2.2" marker-end="url(#g)" stroke-dasharray="7 5"/>
+<text x="475" y="278" font-size="13" font-weight="600" fill="#55565f" text-anchor="middle">POST /api/stats</text>
+<text x="475" y="296" font-size="13" font-weight="400" fill="#55565f" text-anchor="middle">chiffres seuls, si activé</text>
+<path d="M374 360H572" fill="none" stroke="#55565f" stroke-width="2.2" marker-end="url(#g)" stroke-dasharray="7 5"/>
+<text x="475" y="382" font-size="13" font-weight="600" fill="#55565f" text-anchor="middle">Clé de licence</text>
+<text x="475" y="400" font-size="13" font-weight="400" fill="#55565f" text-anchor="middle">copiée par le client</text>
+<text x="475" y="418" font-size="13" font-weight="400" fill="#55565f" text-anchor="middle">dans ses secrets GitHub</text>
+<rect x="576" y="430" width="146" height="270" rx="10" fill="#fff" stroke="#c9c9d1" stroke-width="1.5"/>
+<path d="M649.0 384V426" fill="none" stroke="#55565f" stroke-width="2.2" marker-end="url(#g)" marker-start="url(#g)"/>
+<text x="586" y="455" font-size="15.5" font-weight="700" fill="#0b0b0f" text-anchor="start">1 Percepteur</text>
+<text x="586" y="474" font-size="12.5" font-weight="400" fill="#55565f" text-anchor="start">perceiver.py</text>
+<text x="586" y="512" font-size="12" font-weight="700" fill="#55565f" text-anchor="start">Reçoit</text>
+<text x="586" y="529" font-size="13" font-weight="400" fill="#0b0b0f" text-anchor="start">URL, pages</text>
+<text x="586" y="552" font-size="12" font-weight="700" fill="#55565f" text-anchor="start">Rend</text>
+<text x="586" y="569" font-size="13" font-weight="400" fill="#0b0b0f" text-anchor="start">scan : axe, ARIA,</text>
+<text x="586" y="586" font-size="13" font-weight="400" fill="#0b0b0f" text-anchor="start">langue, Tab</text>
+<text x="586" y="609" font-size="12" font-weight="700" fill="#55565f" text-anchor="start">Outil</text>
+<text x="586" y="626" font-size="13" font-weight="400" fill="#0b0b0f" text-anchor="start">Playwright, axe-core</text>
+<text x="586" y="688" font-size="12.5" font-weight="700" fill="#55565f" text-anchor="start">Sans IA</text>
+<rect x="733" y="430" width="146" height="270" rx="10" fill="#f1edff" stroke="#5b34e0" stroke-width="1.5"/>
+<path d="M806.0 384V426" fill="none" stroke="#55565f" stroke-width="2.2" marker-end="url(#g)" marker-start="url(#g)"/>
+<text x="743" y="455" font-size="15.5" font-weight="700" fill="#4522bd" text-anchor="start">2 Testeur</text>
+<text x="743" y="474" font-size="12.5" font-weight="400" fill="#55565f" text-anchor="start">walker.py · 4 personas</text>
+<text x="743" y="512" font-size="12" font-weight="700" fill="#55565f" text-anchor="start">Reçoit</text>
+<text x="743" y="529" font-size="13" font-weight="400" fill="#0b0b0f" text-anchor="start">tâche à réussir</text>
+<text x="743" y="552" font-size="12" font-weight="700" fill="#55565f" text-anchor="start">Rend</text>
+<text x="743" y="569" font-size="13" font-weight="400" fill="#0b0b0f" text-anchor="start">réussite, étapes,</text>
+<text x="743" y="586" font-size="13" font-weight="400" fill="#0b0b0f" text-anchor="start">blocages</text>
+<text x="743" y="609" font-size="12" font-weight="700" fill="#55565f" text-anchor="start">Outil</text>
+<text x="743" y="626" font-size="13" font-weight="400" fill="#0b0b0f" text-anchor="start">clavier (Playwright)</text>
+<text x="743" y="688" font-size="12.5" font-weight="700" fill="#4522bd" text-anchor="start">IA : Haiku</text>
+<rect x="890" y="430" width="146" height="270" rx="10" fill="#f1edff" stroke="#5b34e0" stroke-width="1.5"/>
+<path d="M963.0 384V426" fill="none" stroke="#55565f" stroke-width="2.2" marker-end="url(#g)" marker-start="url(#g)"/>
+<text x="900" y="455" font-size="15.5" font-weight="700" fill="#4522bd" text-anchor="start">3 Auditeur</text>
+<text x="900" y="474" font-size="12.5" font-weight="400" fill="#55565f" text-anchor="start">auditor, simplifier</text>
+<text x="900" y="512" font-size="12" font-weight="700" fill="#55565f" text-anchor="start">Reçoit</text>
+<text x="900" y="529" font-size="13" font-weight="400" fill="#0b0b0f" text-anchor="start">scan, captures</text>
+<text x="900" y="552" font-size="12" font-weight="700" fill="#55565f" text-anchor="start">Rend</text>
+<text x="900" y="569" font-size="13" font-weight="400" fill="#0b0b0f" text-anchor="start">constats visuels,</text>
+<text x="900" y="586" font-size="13" font-weight="400" fill="#0b0b0f" text-anchor="start">conseils</text>
+<text x="900" y="609" font-size="12" font-weight="700" fill="#55565f" text-anchor="start">Outil</text>
+<text x="900" y="626" font-size="13" font-weight="400" fill="#0b0b0f" text-anchor="start">Playwright</text>
+<text x="900" y="688" font-size="12.5" font-weight="700" fill="#4522bd" text-anchor="start">IA : Sonnet, Haiku</text>
+<rect x="1047" y="430" width="146" height="270" rx="10" fill="#f1edff" stroke="#5b34e0" stroke-width="1.5"/>
+<path d="M1120.0 384V426" fill="none" stroke="#55565f" stroke-width="2.2" marker-end="url(#g)" marker-start="url(#g)"/>
+<text x="1057" y="455" font-size="15.5" font-weight="700" fill="#4522bd" text-anchor="start">4 Localisateur</text>
+<text x="1057" y="474" font-size="12.5" font-weight="400" fill="#55565f" text-anchor="start">locator, triage</text>
+<text x="1057" y="512" font-size="12" font-weight="700" fill="#55565f" text-anchor="start">Reçoit</text>
+<text x="1057" y="529" font-size="13" font-weight="400" fill="#0b0b0f" text-anchor="start">scan, parcours</text>
+<text x="1057" y="552" font-size="12" font-weight="700" fill="#55565f" text-anchor="start">Rend</text>
+<text x="1057" y="569" font-size="13" font-weight="400" fill="#0b0b0f" text-anchor="start">Finding[] : fichier,</text>
+<text x="1057" y="586" font-size="13" font-weight="400" fill="#0b0b0f" text-anchor="start">ligne, priorité</text>
+<text x="1057" y="609" font-size="12" font-weight="700" fill="#55565f" text-anchor="start">Outil</text>
+<text x="1057" y="626" font-size="13" font-weight="400" fill="#0b0b0f" text-anchor="start">recherche source</text>
+<text x="1057" y="688" font-size="12.5" font-weight="700" fill="#4522bd" text-anchor="start">IA : Haiku (tri)</text>
+<rect x="1204" y="430" width="146" height="270" rx="10" fill="#f1edff" stroke="#5b34e0" stroke-width="1.5"/>
+<path d="M1277.0 384V426" fill="none" stroke="#55565f" stroke-width="2.2" marker-end="url(#g)" marker-start="url(#g)"/>
+<text x="1214" y="455" font-size="15.5" font-weight="700" fill="#4522bd" text-anchor="start">5 Correcteurs</text>
+<text x="1214" y="474" font-size="12.5" font-weight="400" fill="#55565f" text-anchor="start">fixer · 1 par fichier</text>
+<text x="1214" y="512" font-size="12" font-weight="700" fill="#55565f" text-anchor="start">Reçoit</text>
+<text x="1214" y="529" font-size="13" font-weight="400" fill="#0b0b0f" text-anchor="start">Finding[], mémoire</text>
+<text x="1214" y="552" font-size="12" font-weight="700" fill="#55565f" text-anchor="start">Rend</text>
+<text x="1214" y="569" font-size="13" font-weight="400" fill="#0b0b0f" text-anchor="start">FileFix[] : diffs</text>
+<text x="1214" y="586" font-size="13" font-weight="400" fill="#0b0b0f" text-anchor="start">filtrés (garde-fous)</text>
+<text x="1214" y="609" font-size="12" font-weight="700" fill="#55565f" text-anchor="start">Outil</text>
+<text x="1214" y="626" font-size="13" font-weight="400" fill="#0b0b0f" text-anchor="start">Babel par Node</text>
+<text x="1214" y="688" font-size="12.5" font-weight="700" fill="#4522bd" text-anchor="start">IA : Sonnet</text>
+<rect x="1361" y="430" width="146" height="270" rx="10" fill="#f1edff" stroke="#5b34e0" stroke-width="1.5"/>
+<path d="M1434.0 384V426" fill="none" stroke="#55565f" stroke-width="2.2" marker-end="url(#g)" marker-start="url(#g)"/>
+<text x="1371" y="455" font-size="15.5" font-weight="700" fill="#4522bd" text-anchor="start">6 Vérificateur</text>
+<text x="1371" y="474" font-size="12.5" font-weight="400" fill="#55565f" text-anchor="start">verifier.py</text>
+<text x="1371" y="512" font-size="12" font-weight="700" fill="#55565f" text-anchor="start">Reçoit</text>
+<text x="1371" y="529" font-size="13" font-weight="400" fill="#0b0b0f" text-anchor="start">diffs, scan initial</text>
+<text x="1371" y="552" font-size="12" font-weight="700" fill="#55565f" text-anchor="start">Rend</text>
+<text x="1371" y="569" font-size="13" font-weight="400" fill="#0b0b0f" text-anchor="start">patch, gardés,</text>
+<text x="1371" y="586" font-size="13" font-weight="400" fill="#0b0b0f" text-anchor="start">refusés + erreur</text>
+<text x="1371" y="609" font-size="12" font-weight="700" fill="#55565f" text-anchor="start">Outil</text>
+<text x="1371" y="626" font-size="13" font-weight="400" fill="#0b0b0f" text-anchor="start">worktree ; relance</text>
+<text x="1371" y="643" font-size="13" font-weight="400" fill="#0b0b0f" text-anchor="start">1 et 2 sur :4174</text>
+<text x="1371" y="688" font-size="12.5" font-weight="700" fill="#4522bd" text-anchor="start">IA : Sonnet (critique)</text>
+<rect x="1518" y="430" width="146" height="270" rx="10" fill="#f1edff" stroke="#5b34e0" stroke-width="1.5"/>
+<path d="M1591.0 384V426" fill="none" stroke="#55565f" stroke-width="2.2" marker-end="url(#g)" marker-start="url(#g)"/>
+<text x="1528" y="455" font-size="15.5" font-weight="700" fill="#4522bd" text-anchor="start">7 Rapporteur</text>
+<text x="1528" y="474" font-size="12.5" font-weight="400" fill="#55565f" text-anchor="start">reporter, statement,</text>
+<text x="1528" y="490" font-size="12.5" font-weight="400" fill="#55565f" text-anchor="start">narrator</text>
+<text x="1528" y="512" font-size="12" font-weight="700" fill="#55565f" text-anchor="start">Reçoit</text>
+<text x="1528" y="529" font-size="13" font-weight="400" fill="#0b0b0f" text-anchor="start">avant / après</text>
+<text x="1528" y="552" font-size="12" font-weight="700" fill="#55565f" text-anchor="start">Rend</text>
+<text x="1528" y="569" font-size="13" font-weight="400" fill="#0b0b0f" text-anchor="start">PR, aperçu vocal,</text>
+<text x="1528" y="586" font-size="13" font-weight="400" fill="#0b0b0f" text-anchor="start">déclaration</text>
+<text x="1528" y="609" font-size="12" font-weight="700" fill="#55565f" text-anchor="start">Outil</text>
+<text x="1528" y="626" font-size="13" font-weight="400" fill="#0b0b0f" text-anchor="start">fichiers reports/</text>
+<text x="1528" y="688" font-size="12.5" font-weight="700" fill="#4522bd" text-anchor="start">IA : Haiku (récit)</text>
+<path d="M768.0 702V728" fill="none" stroke="#5b34e0" stroke-width="2.2"/>
+<path d="M925.0 702V728" fill="none" stroke="#5b34e0" stroke-width="2.2"/>
+<path d="M1082.0 702V728" fill="none" stroke="#5b34e0" stroke-width="2.2"/>
+<path d="M1239.0 702V728" fill="none" stroke="#5b34e0" stroke-width="2.2"/>
+<path d="M1396.0 702V728" fill="none" stroke="#5b34e0" stroke-width="2.2"/>
+<path d="M1553.0 702V728" fill="none" stroke="#5b34e0" stroke-width="2.2"/>
+<path d="M1553.0 728H680V756" fill="none" stroke="#5b34e0" stroke-width="2.2" marker-end="url(#v)"/>
+<rect x="576" y="760" width="600" height="104" rx="10" fill="#f1edff" stroke="#5b34e0" stroke-width="1.5"/>
+<text x="592" y="787" font-size="16" font-weight="700" fill="#4522bd" text-anchor="start">Passerelle IA · llm.py</text>
+<text x="592" y="811" font-size="14" font-weight="400" fill="#0b0b0f" text-anchor="start">Seule porte vers les modèles : ask_json(schéma, consigne, contenu)</text>
+<text x="592" y="831" font-size="14" font-weight="400" fill="#0b0b0f" text-anchor="start">JSON validé par pydantic, un nouvel essai, puis repli sur les règles</text>
+<text x="592" y="851" font-size="14" font-weight="400" fill="#0b0b0f" text-anchor="start">Budgets par agent, plafond 0,40 $ (Claude), cache .a11y/llm-cache</text>
+<rect x="1206" y="760" width="458" height="104" rx="10" fill="#fff" stroke="#c9c9d1" stroke-width="1.5"/>
+<text x="1222" y="787" font-size="16" font-weight="700" fill="#0b0b0f" text-anchor="start">Mémoire partagée · memory.py, harness.py</text>
+<text x="1222" y="811" font-size="14" font-weight="400" fill="#0b0b0f" text-anchor="start">run_state.json : essais, erreur exacte, 2 essais au plus</text>
+<text x="1222" y="831" font-size="14" font-weight="400" fill="#0b0b0f" text-anchor="start">repo_memory.json : palette, conventions, refus</text>
+<text x="1222" y="851" font-size="14" font-weight="400" fill="#0b0b0f" text-anchor="start">reports/*.json et agent-log.jsonl : traces du run</text>
+<path d="M1464.0 702V756" fill="none" stroke="#c4271b" stroke-width="2.2" marker-end="url(#r)"/>
+<path d="M1307.0 758V704" fill="none" stroke="#c4271b" stroke-width="2.2" marker-end="url(#r)"/>
+<text x="1385.5" y="749" font-size="12.5" font-weight="700" fill="#c4271b" text-anchor="middle">erreur exacte</text>
+<path d="M876 866V936" fill="none" stroke="#5b34e0" stroke-width="2.2" marker-end="url(#v)" marker-start="url(#v)"/>
+<text x="890" y="906" font-size="13" font-weight="600" fill="#4522bd" text-anchor="start">HTTPS : extraits de code, textes, captures ↔ JSON</text>
+<rect x="560" y="940" width="1120" height="60" rx="10" fill="#f1edff" stroke="#5b34e0" stroke-width="1.5"/>
+<text x="576" y="976" font-size="16" font-weight="700" fill="#4522bd" text-anchor="start">Fournisseurs d’IA, au choix</text>
+<text x="820" y="976" font-size="15" font-weight="400" fill="#0b0b0f" text-anchor="start">Claude Sonnet et Haiku   ·   sinon Groq   ·   sinon Gemini   ·   aucune clé : règles seules</text>
+<text x="40" y="1040" font-size="14" font-weight="400" fill="#55565f" text-anchor="start">Haiku et Sonnet : modèles utilisés avec une clé Claude. Avec Groq ou Gemini, un seul modèle sert à tous, et le testeur rejoue par défaut les étapes écrites, sans IA.</text>
+</svg>
