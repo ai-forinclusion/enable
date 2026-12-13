@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Club Horizon · Club étudiant (version corrigée, site de démonstration fictif)</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body style="direction:ltr">
+<a class="skip" href="#main">Aller au contenu</a>
+<header class="topbar"><div class="wrap">
+  <span class="muted">Mis à jour le 2026-12-12</span>
+  <nav aria-label="Liens rapides"><a href="fr.html">Accueil</a><a href="#liens">Liens utiles</a><a href="#contact">Contact</a><a href="index.html">العربية</a></nav>
+</div></header>
+<main class="wrap" id="main">
+  <div class="head">
+    <div class="logo"><span class="mark">H</span><h1 class="name">Club Horizon<br>des étudiants</h1></div>
+    <div class="headtools"><a class="archive" href="#archive">Archives du site</a>
+      <div class="prefs">
+      <button type="button" class="prefs-btn" id="prefs-btn" aria-expanded="false" aria-controls="prefs-pop"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg><span>Lecture</span></button>
+      <div class="prefs-pop" id="prefs-pop" role="group" aria-labelledby="prefs-h" hidden>
+        <h2 id="prefs-h">Préférences de lecture</h2>
+        <p class="note">Ces réglages changent l'affichage pour vous seul, sur ce site. Ils ne rendent pas un site accessible : pour cela, il faut corriger son code. Le texte simplifié a été écrit par l'équipe du club.</p>
+        <label>Contraste renforcé <input type="checkbox" data-pref="contrast"></label>
+        <label>Texte plus espacé <input type="checkbox" data-pref="spacing"></label>
+        <label>Arrêter les animations <input type="checkbox" data-pref="still"></label>
+        <label>Police très lisible <input type="checkbox" data-pref="font"></label>
+        <label>Texte simplifié (phrases courtes, mots simples) <input type="checkbox" data-pref="simple"></label>
+        <button type="button" class="reset" id="prefs-reset">Tout réinitialiser</button>
+      </div>
+    </div></div>
+  </div>
+  <div class="tools">
+    <div class="links">
+      <a href="#events"><img src="icon.svg" alt="">Événements</a>
+      <a href="#posts"><img src="icon.svg" alt="">Publications</a>
+      <a href="#rss"><img src="icon.svg" alt="">Flux RSS</a>
+    </div>
+    <div class="size"><button type="button">A-</button> <button type="button">A</button> <button type="button">A+</button></div>
+  </div>
+  <nav class="menu" aria-label="Menu principal"><a href="#news">Actualités</a><a href="#bureau">Bureau</a><a href="#ateliers">Ateliers</a><a href="#sorties">Sorties</a></nav>
+  <img class="banner" src="banner.svg" alt="Club Horizon : ateliers, sorties, entraide entre étudiants">
+  <div class="cols">
+    <section class="box">
+      <h2>Actualités</h2>
+      <div class="body">
+        <div class="item"><h3>Atelier code</h3><p data-simple="Le mercredi à 14 h, salle B2.">Chaque mercredi à 14 h, salle B2. <a href="#atelier">Cliquez ici</a></p></div>
+        <div class="item"><h3>Communiqué</h3><p class="muted">L'assemblée générale aura lieu le 5 janvier.</p></div>
+      </div>
+    </section>
+    <section class="box join">
+      <h2>Rejoindre le club</h2>
+      <div class="body">
+        <form id="join" onsubmit="event.preventDefault(); document.getElementById('ok').textContent = 'Inscription enregistrée';">
+          <label class="field" for="nom">Nom et prénom</label>
+          <input type="text" id="nom" name="nom">
+          <label class="field" for="email">Adresse e-mail</label>
+          <input type="email" id="email" name="email">
+          <button type="submit">S'inscrire au club</button>
+          <p role="status" id="ok" class="ok"></p>
+        </form>
+      </div>
+    </section>
+    <aside class="side"><a class="tile" href="#etudiant">Espace étudiant</a></aside>
+  </div>
+</main>
+<footer class="wrap"><p class="muted">Club Horizon · version corrigée · site de démonstration fictif, créé pour le hackathon AI for Inclusion. Sans lien avec une institution réelle.</p></footer>
+<script>
+/* Préférences de lecture : affichage personnel, gardé dans ce navigateur. Ce n'est pas une correction d'accessibilité. */
+(() => {
+  const btn = document.getElementById("prefs-btn"), pop = document.getElementById("prefs-pop"), KEY = "club-reading-prefs";
+  const saved = (() => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch { return {}; } })();
+  const boxes = [...pop.querySelectorAll("input[data-pref]")];
+  const apply = () => {
+    const st = {};
+    boxes.forEach((b) => { st[b.dataset.pref] = b.checked; document.documentElement.classList.toggle("pref-" + b.dataset.pref, b.checked); });
+    document.querySelectorAll("[data-simple]").forEach((el) => {
+      if (!("orig" in el.dataset)) el.dataset.orig = el.innerHTML;
+      if (st.simple) el.textContent = el.dataset.simple; else el.innerHTML = el.dataset.orig;
+    });
+    try { localStorage.setItem(KEY, JSON.stringify(st)); } catch {}
+  };
+  boxes.forEach((b) => { b.checked = !!saved[b.dataset.pref]; b.addEventListener("change", apply); });
+  apply();
+  const close = (back) => { pop.hidden = true; btn.setAttribute("aria-expanded", "false"); if (back) btn.focus(); };
+  btn.addEventListener("click", () => { const open = pop.hidden; pop.hidden = !open; btn.setAttribute("aria-expanded", String(open)); if (open) boxes[0].focus(); });
+  pop.addEventListener("keydown", (e) => { if (e.key === "Escape") close(true); });
+  document.addEventListener("click", (e) => { if (!pop.hidden && !e.target.closest(".prefs")) close(false); });
+  document.getElementById("prefs-reset").addEventListener("click", () => { boxes.forEach((b) => (b.checked = false)); apply(); });
+})();
+</script>
+
+</body>
+</html>

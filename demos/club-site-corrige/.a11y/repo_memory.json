@@ -1,0 +1,18 @@
+{
+  "palette": [
+    "#0b4f6c",
+    "#0e6a91",
+    "#1d2b33",
+    "#3c4f58",
+    "#4a6572",
+    "#6b7f88",
+    "#f2b134",
+    "#ffffff"
+  ],
+  "conventions": [
+    "Plain HTML + one CSS file (style.css), no framework",
+    "French on index.html, Arabic (RTL) on ar.html",
+    "Prefer native HTML (<label for>) over ARIA"
+  ],
+  "refused": []
+}
