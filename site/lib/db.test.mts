@@ -31,17 +31,17 @@ before(async () => {
 beforeEach(async () => { useDb(); await pg.exec("TRUNCATE trials, quotes, runs"); });
 after(() => pg.close());
 
-test("trial: one key per organization, whatever the case", async () => {
+test("trial: one per organization, whatever the case; the key is never given again", async () => {
   const a = await (await trial(post({ org: "Acme", email: "a@b.tn" }))).json();
   assert.equal(verify(a.key, pub)?.org, "Acme");
-  const b = await (await trial(post({ org: "ACME", email: "c@d.tn" }))).json();
-  assert.deepEqual(b, { key: a.key, expires: a.expires, repos: ["Acme/*"], reused: true });
+  const res = await trial(post({ org: "ACME", email: "c@d.tn" }));
+  assert.equal(res.status, 409);
+  assert.ok(!(await res.text()).includes(a.key));
 });
 
-test("trial: simultaneous requests all get the same key", async () => {
-  const keys = await Promise.all([1, 2, 3, 4].map(async (i) =>
-    (await (await trial(post({ org: i % 2 ? "acme" : "Acme", email: "a@b.tn" }))).json()).key));
-  assert.equal(new Set(keys).size, 1);
+test("trial: of simultaneous requests, only one gets a key", async () => {
+  const all = await Promise.all([1, 2, 3, 4].map((i) => trial(post({ org: i % 2 ? "acme" : "Acme", email: "a@b.tn" }))));
+  assert.deepEqual(all.map((r) => r.status).sort(), [200, 409, 409, 409]);
 });
 
 test("quote: stored as text, SQL in a field is not executed", async () => {

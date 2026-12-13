@@ -22,10 +22,8 @@ function db(): Query {
 
 export type Trial = { key: string; expires: string; repos: string[] };
 
-export async function findTrial(org: string): Promise<Trial | null> {
-  const rows = await db()(
-    "SELECT license_key AS key, expires::text AS expires, repos FROM trials WHERE org_id = $1", [org.toLowerCase()]);
-  return (rows[0] as Trial) ?? null;
+export async function hasTrial(org: string): Promise<boolean> {
+  return (await db()("SELECT 1 FROM trials WHERE org_id = $1", [org.toLowerCase()])).length > 0;
 }
 
 /** False if the organization already had a trial, even when two requests arrive together. */

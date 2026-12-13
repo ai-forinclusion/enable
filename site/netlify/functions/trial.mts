@@ -1,6 +1,7 @@
 // POST /api/trial {org, email} → a 14-day Team key for <org>/*. One trial per organization.
+// The key is shown once: whoever types the organization's name later must not get it (it also opens its statistics).
 import { issue } from "../../lib/license.mts";
-import { createTrial, findTrial, type Trial } from "../../lib/db.mts";
+import { createTrial, hasTrial } from "../../lib/db.mts";
 
 const ORG = /^[A-Za-z0-9][A-Za-z0-9-]{0,38}$/;
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -15,13 +16,11 @@ export default async (req: Request) => {
   if (!ORG.test(org)) return json(400, { error: "Nom d'organisation GitHub invalide." });
   if (!EMAIL.test(email)) return json(400, { error: "Adresse e-mail invalide." });
 
-  const reused = (t: Trial) => json(200, { key: t.key, expires: t.expires, repos: t.repos, reused: true });
+  const taken = () => json(409, { error: "Cette organisation a déjà eu son essai. Clé perdue ? Écrivez-nous par le formulaire de contact." });
   try {
-    const prev = await findTrial(org);
-    if (prev) return reused(prev);
-
+    if (await hasTrial(org)) return taken();
     const lic = issue(priv, org, "team", [`${org}/*`], 14);
-    if (!(await createTrial(org, email, lic))) return reused((await findTrial(org))!);   // another request won the race
+    if (!(await createTrial(org, email, lic))) return taken();   // another request won the race
     return json(200, { key: lic.key, expires: lic.expires, repos: lic.repos });
   } catch (e) {
     console.error("trial:", e);
